@@ -279,7 +279,7 @@ async function monkey(phone) {
     const skip = el => el.id === 'leaveRoom' || el.closest('header, nav, footer, .lang, .language, [data-lang]');
     const pick = [];
     for (const el of document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea')) {
-      if (visible(el) && !skip(el) && !el.value) pick.push({ kind: 'text', sel: cssPath(el) });
+      if (visible(el) && !skip(el) && !el.value) pick.push({ kind: 'text', sel: cssPath(el), numeric: el.inputMode === 'numeric' });
     }
     for (const el of document.querySelectorAll('canvas')) {
       if (visible(el) && el.getBoundingClientRect().width > 120) pick.push({ kind: 'canvas', sel: cssPath(el) });
@@ -309,7 +309,7 @@ async function monkey(phone) {
   const text = target.find(t => t.kind === 'text');
   if (text) {
     const el = page.locator(text.sel).first();
-    await el.fill(WORDS[Math.floor(random() * WORDS.length)]);
+    await el.fill(text.numeric ? String(Math.floor(random() * 2000)) : WORDS[Math.floor(random() * WORDS.length)]);
     await el.press('Enter');
     return true;
   }
