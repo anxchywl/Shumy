@@ -269,7 +269,7 @@
 #telephoneCards .telephone-comparison > :first-child p { overflow-wrap:break-word; min-width:0; max-width:100%; }
 #telephoneCards .telephone-comparison > .duel-card { padding:1.2vh 1vw; }
 #telephoneCards:not(.is-result) .telephone-comparison > .duel-card { min-height:55vh; }
-#telephoneCards:not(.is-result) .telephone-comparison > :first-child p { font-size:clamp(1.5rem, 5.8vh, 4.5rem); }
+#telephoneCards:not(.is-result) .telephone-comparison > :first-child p { font-size:clamp(1.2rem, min(5.8vh, 2.9vw), 4.5rem); }
 #telephoneCards:not(.is-result) .telephone-comparison > .telephone-ending p { font-size:clamp(1.65rem, 7.6vh, 5.25rem); }
 #telephoneCards:not(.is-result) .telephone-comparison:has(> :nth-child(3)) > .telephone-ending p { font-size:clamp(1.65rem, 6.9vh, 5.25rem); }
 #telephoneCards .telephone-comparison .telephone-canvas { width:100%; }
