@@ -16,260 +16,497 @@ GameModes.quiz = (() => {
 <section class="screen quiz-screen" id="s-quiz">
   <div class="top"><span id="quizRound"></span><span class="sketch-clock" id="quizClock"></span></div>
   <div class="quiz-main">
-    <h1 id="quizQuestion"></h1><p id="quizRule"></p>
-    <div id="quizReveal" hidden><p id="quizCorrect" role="status"></p><p id="quizFact"></p><p id="quizTopBet"></p></div>
-    <ol id="quizOptions"></ol>
+    <h1 id="quizQuestion"></h1>
+    <p id="quizAnswer" role="status" hidden></p>
+    <ol id="quizStakes" hidden></ol>
+    <ol id="quizOptions" hidden></ol>
+    <ol id="quizNumbers" hidden></ol>
+    <p id="quizFact" hidden></p>
+    <ol id="quizTable" hidden></ol>
+    <div class="podium" id="quizPodium" role="list" hidden></div>
     <p id="quizStatus" role="status"></p>
   </div>
-  <div class="bar"><button class="btn" id="quizAdvance"></button><button class="btn" id="quizNext"></button><button class="btn quiet" id="quizLobby"></button></div>
+  <div class="bar"><button class="btn" id="quizAdvance"></button><button class="btn quiet" id="quizPause"></button><button class="btn quiet" id="quizVoid"></button><button class="btn quiet" id="quizLobby"></button></div>
 </section>`;
   const phoneScreen = `
 <section id="quiz" hidden>
-  <p class="eyebrow" id="quizPhase"></p>
+  <p class="quiz-head"><span id="quizPhase"></span><span id="quizClock" role="timer"></span></p>
   <h1 id="quizQuestion" tabindex="-1"></h1>
-  <p class="muted" id="quizLead" role="status"></p>
-  <p class="quiz-rule" id="quizRule"></p>
-  <div class="choices" id="quizOptions"></div>
-  <fieldset class="quiz-confidence" id="quizConfidence"><legend id="quizConfidenceLabel"></legend><div id="quizConfidenceOptions"></div></fieldset>
-  <button type="button" id="quizSubmit"></button>
-  <p id="quizClock" role="timer"></p>
+  <p id="quizLead" role="status"></p>
+  <ol id="quizRules" hidden></ol>
+  <div id="quizAsk" hidden>
+    <div id="quizOptions"></div>
+    <form id="quizNumberForm" novalidate><label for="quizNumber" id="quizUnit"></label><input id="quizNumber" type="text" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="done"></form>
+    <fieldset id="quizConfidence"><legend id="quizConfidenceLabel"></legend><div id="quizConfidenceOptions"></div></fieldset>
+    <button type="button" id="quizDone"></button>
+  </div>
+  <div id="quizForecast" hidden>
+    <p id="quizForecastLabel"></p>
+    <div id="quizForecastOptions"></div>
+    <button type="button" class="quiz-quiet" id="quizEdit"></button>
+  </div>
+  <div id="quizOutcome" hidden><strong id="quizPoints"></strong><p id="quizDetails"></p></div>
+  <ol id="quizHistory" hidden></ol>
   <p id="quizFeedback" role="alert"></p>
-  <div class="card" id="quizResult" hidden></div>
 </section>`;
 
   const copy = {
     ru: {
-      game: 'Квиз с уверенностью', lobbyMode: 'Выбери ответ и степень уверенности. Верный ответ даёт очки, неверный снимает ставку.',
-      intro: 'Правила раунда', answer: 'Ответ и уверенность', result: 'Верный ответ',
-      rule: 'Уверенность: 50, 100 или 200 очков. Верно: плюс ставка. Неверно: минус ставка. Пропуск: 0.',
-      introLead: 'Сначала прочитай правило. Ведущий откроет вопрос.', answerLead: 'Выбери ответ и уверенность. Можно изменить до закрытия времени.',
-      audience: 'Ты зритель этого раунда. Смотри общий экран.', confidence: 'Насколько уверен?',
-      stake: '{points} очков', submit: 'Зафиксировать ответ', update: 'Изменить ответ', sent: 'Ответ принят. Можно изменить до закрытия времени.',
-      noAnswer: 'Ты пропустил вопрос: 0 очков.', gained: 'Изменение счёта: {points}', correct: 'Правильный ответ: {answer}',
-      answered: 'Ответили: {count} из {total}', start: 'Открыть вопрос', reveal: 'Показать ответ', next: 'Следующий вопрос', lobby: 'В лобби',
-      closing: 'Последние секунды, чтобы изменить ответ или ставку',
-      suspense: 'Какой ответ верный?', topBet: 'Выиграли ставку 200: {names}',
-      round: 'Вопрос {number}', time: 'Осталось {seconds} с', sendFailed: 'Не удалось отправить. Проверь связь и нажми ещё раз.',
+      game: 'Квиз с уверенностью', rule: 'Выбери ответ и поставь на него очки', rulePhone: 'Чем смелее ставка, тем больше выигрыш и потеря',
+      stake0: 'Наугад', stake1: 'Думаю', stake2: 'Точно', right: 'верно {points}', wrong: 'мимо {points}',
+      round: 'Вопрос {number} из {total}', last: 'Последний вопрос, ставки вдвое', time: '{seconds} с',
+      answered: 'Ответили: {count} из {total}', numberHint: 'Напиши число на телефоне', betHint: 'Поставь на любое, можно чужое', betCount: 'Поставили: {count} из {total}',
+      closing: 'Ещё можно передумать', suspense: 'Какой ответ верный?', suspenseNumber: 'Какое число ближе?', look: 'Смотри на ТВ',
+      sure: '«Точно»: {total}, верно {right}', nobody: 'Никто не ответил', noNumber: 'Никто не назвал число', betsOn: 'ставок: {count}',
+      voided: 'Вопрос снят, очки вернулись', pausedHost: 'Пауза', pausedTv: 'Ждём, когда вернётся ТВ',
+      table: 'Кто впереди', final: 'Итоги квиза', noPoints: 'Никто не набрал очков', more: 'и ещё {count}', points: 'Очков: {points}', place: '{place}-е место',
+      intuition: 'Чутьё: {names}. Ближе всех к верному числу', intuitionTimes: 'Чутьё: {names}. Дважды ближе всех к верному числу',
+      start: 'Открыть вопрос', close: 'Закрыть ответы', closeBets: 'Закрыть ставки', next: 'Дальше', showAll: 'Показать всех', finish: 'К итогам',
+      pause: 'Пауза', resume: 'Продолжить', void: 'Снять вопрос', lobby: 'В лобби',
+      pick: 'Выбери ответ и ставку', stakeLabel: 'Твоя ставка', noStake: 'Без ставки: +{points}, если верно', done: 'Готово', send: 'Отправить число', edit: 'Изменить', mine: 'твоё',
+      your: 'Твой ответ: {answer}', yourBet: 'Ставка на {answer}', saved: 'Принято, можно изменить',
+      ask_answer: 'А сколько игроков ответят верно?', answer0: 'Никто', answer1: 'Меньше половины', answer2: 'Половина или больше', answer3: 'Все',
+      ask_number: 'Какие числа назовёт зал?', number0: 'Меньше верного', number1: 'Больше верного', ask_bet: 'На какое число поставят чаще?',
+      hit: 'Прогноз про зал сбылся', miss: 'Прогноз про зал не сбылся', correct: 'Верно', incorrect: 'Мимо', skipped: 'Без ответа', skippedBet: 'Без ставки', bonus: 'за ближайшее число', score: 'Всего очков: {score}',
+      practice: 'Пока разминка без очков', practiceRight: 'Верно: {answer}', practiceWrong: 'Верный ответ: {answer}', check: 'Проверить', wait: 'Следующий вопрос уже с тобой',
+      yourPlace: 'Твоё место: {place}', placeSoon: 'Место узнаешь на ТВ', yourAnswers: 'Твои ответы', rightAnswer: 'Верно: {answer}',
+      offline: 'Нет связи. Отправим, когда она вернётся', late: 'Не успело дойти, ответы уже закрыты',
     },
     en: {
-      game: 'Confident Quiz', lobbyMode: 'Choose an answer and confidence. A correct answer gains points; a wrong one loses the stake.',
-      intro: 'Round rules', answer: 'Answer and confidence', result: 'Correct answer',
-      rule: 'Confidence stakes 50, 100 or 200 points. Correct: gain the stake. Wrong: lose it. No answer: 0.',
-      introLead: 'Read the rule first. The host opens the question.', answerLead: 'Choose an answer and confidence. You can change both until time closes.',
-      audience: 'You are watching this round. Follow the shared screen.', confidence: 'How confident are you?',
-      stake: '{points} points', submit: 'Lock answer', update: 'Change answer', sent: 'Answer received. You can change it until time closes.',
-      noAnswer: 'You skipped this question: 0 points.', gained: 'Score change: {points}', correct: 'Correct answer: {answer}',
-      answered: 'Answered: {count} of {total}', start: 'Open question', reveal: 'Show answer', next: 'Next question', lobby: 'Back to lobby',
-      closing: 'Last seconds to change your answer or stake',
-      suspense: 'Which answer is right?', topBet: 'Won the 200-point bet: {names}',
-      round: 'Question {number}', time: '{seconds} s left', sendFailed: 'Could not send. Check your connection and try again.',
+      game: 'Confident Quiz', rule: 'Pick an answer and bet points on it', rulePhone: 'The bolder the bet, the more you win or lose',
+      stake0: 'Guess', stake1: 'I think so', stake2: 'Certain', right: 'right {points}', wrong: 'wrong {points}',
+      round: 'Question {number} of {total}', last: 'Last question, double bets', time: '{seconds} s',
+      answered: 'Answered: {count} of {total}', numberHint: 'Type a number on your phone', betHint: "Bet on any number, even someone else's", betCount: 'Bets in: {count} of {total}',
+      closing: 'You can still change your mind', suspense: 'Which answer is right?', suspenseNumber: 'Which number is closest?', look: 'Look at the TV',
+      sure: '“Certain”: {total}, right {right}', nobody: 'Nobody answered', noNumber: 'Nobody named a number', betsOn: 'bets: {count}',
+      voided: 'Question cancelled, points restored', pausedHost: 'Paused', pausedTv: 'Waiting for the TV to come back',
+      table: 'Who is ahead', final: 'Quiz results', noPoints: 'Nobody scored any points', more: 'and {count} more', points: 'Points: {points}', place: 'Place {place}',
+      intuition: 'Best instinct: {names}. Closest to the right number', intuitionTimes: 'Best instinct: {names}. Closest to the right number twice',
+      start: 'Open question', close: 'Close answers', closeBets: 'Close bets', next: 'Next', showAll: 'Show everyone', finish: 'To results',
+      pause: 'Pause', resume: 'Resume', void: 'Cancel question', lobby: 'Back to lobby',
+      pick: 'Pick an answer and a bet', stakeLabel: 'Your bet', noStake: 'No bet: +{points} if right', done: 'Done', send: 'Send number', edit: 'Change', mine: 'yours',
+      your: 'Your answer: {answer}', yourBet: 'Your bet is on {answer}', saved: 'Saved, you can change it',
+      ask_answer: 'How many players will get it right?', answer0: 'Nobody', answer1: 'Less than half', answer2: 'Half or more', answer3: 'Everyone',
+      ask_number: 'What numbers will the room name?', number0: 'Too low', number1: 'Too high', ask_bet: 'Which number will get the most bets?',
+      hit: 'You read the room right', miss: 'The room surprised you', correct: 'Right', incorrect: 'Wrong', skipped: 'No answer', skippedBet: 'No bet', bonus: 'for the closest number', score: 'Total points: {score}',
+      practice: 'A warm-up without points', practiceRight: 'Right: {answer}', practiceWrong: 'Right answer: {answer}', check: 'Check', wait: 'You are in from the next question',
+      yourPlace: 'Your place: {place}', placeSoon: 'Your place appears on the TV', yourAnswers: 'Your answers', rightAnswer: 'Right: {answer}',
+      offline: 'No connection. We will send it when you are back', late: 'Too late, answers are closed',
     },
     kk: {
-      game: 'Сенімді квиз', lobbyMode: 'Жауап пен сенімділікті таңда. Дұрыс жауап ұпай қосады, қате жауап ұпай шегереді.',
-      intro: 'Раунд ережесі', answer: 'Жауап және сенімділік', result: 'Дұрыс жауап',
-      rule: 'Ставка: 50, 100 немесе 200 ұпай. Дұрыс: қосылады. Қате: шегеріледі. Жауапсыз: 0.',
-      introLead: 'Ережені оқы. Жүргізуші сұрақты ашады.', answerLead: 'Жауап пен сенімділікті таңда. Уақыт біткенше өзгертуге болады.',
-      audience: 'Сен бұл раундта көрерменсің. Ортақ экранға қара.', confidence: 'Қаншалықты сенімдісің?',
-      stake: '{points} ұпай', submit: 'Жауапты бекіту', update: 'Жауапты өзгерту', sent: 'Жауап қабылданды. Уақыт біткенше өзгертуге болады.',
-      noAnswer: 'Сұрақты өткіздің: 0 ұпай.', gained: 'Ұпай өзгерісі: {points}', correct: 'Дұрыс жауап: {answer}',
-      answered: 'Жауап берді: {count}/{total}', start: 'Сұрақты ашу', reveal: 'Жауапты көрсету', next: 'Келесі сұрақ', lobby: 'Бөлмеге оралу',
-      closing: 'Жауапты не ставканы өзгертуге санаулы секунд қалды',
-      suspense: 'Қай жауап дұрыс?', topBet: '200 ұпайлық ставка ұтқандар: {names}',
-      round: 'Сұрақ {number}', time: '{seconds} с қалды', sendFailed: 'Жіберілмеді. Байланысты тексеріп, қайта бас.',
+      game: 'Сенімді квиз', rule: 'Жауапты таңда да, оған ұпай тік', rulePhone: 'Ставка батыл болған сайын ұтыс та, шығын да көп',
+      stake0: 'Жобалап', stake1: 'Ойлаймын', stake2: 'Анық', right: 'дұрыс {points}', wrong: 'қате {points}',
+      round: 'Сұрақ {number}/{total}', last: 'Соңғы сұрақ, ставка екі есе', time: '{seconds} с',
+      answered: 'Жауап берді: {count}/{total}', numberHint: 'Санды телефонға жаз', betHint: 'Кез келген санға ставка қой, өзгенікі де болады', betCount: 'Ставка қойды: {count}/{total}',
+      closing: 'Әлі де өзгертуге болады', suspense: 'Қай жауап дұрыс?', suspenseNumber: 'Қай сан жақынырақ?', look: 'Теледидарға қара',
+      sure: '«Анық»: {total}, дұрысы {right}', nobody: 'Ешкім жауап бермеді', noNumber: 'Ешкім сан атамады', betsOn: 'ставка: {count}',
+      voided: 'Сұрақ алынып тасталды, ұпай қайтарылды', pausedHost: 'Үзіліс', pausedTv: 'Теледидардың қосылуын күтеміз',
+      table: 'Кім алда', final: 'Квиз қорытындысы', noPoints: 'Ешкім ұпай жинамады', more: 'тағы {count}', points: 'Ұпай: {points}', place: '{place}-орын',
+      intuition: 'Түйсігі мықты: {names}. Дұрыс санға ең жақын', intuitionTimes: 'Түйсігі мықты: {names}. Дұрыс санға екі рет ең жақын',
+      start: 'Сұрақты ашу', close: 'Жауапты жабу', closeBets: 'Ставканы жабу', next: 'Әрі қарай', showAll: 'Бәрін көрсету', finish: 'Қорытындыға',
+      pause: 'Үзіліс', resume: 'Жалғастыру', void: 'Сұрақты алып тастау', lobby: 'Бөлмеге оралу',
+      pick: 'Жауап пен ставканы таңда', stakeLabel: 'Сенің ставкаң', noStake: 'Ставкасыз: дұрыс болса +{points}', done: 'Дайын', send: 'Санды жіберу', edit: 'Өзгерту', mine: 'сенікі',
+      your: 'Жауабың: {answer}', yourBet: 'Ставкаң: {answer}', saved: 'Қабылданды, өзгертуге болады',
+      ask_answer: 'Қанша ойыншы дұрыс жауап береді?', answer0: 'Ешкім', answer1: 'Жартысынан азы', answer2: 'Жартысы не көбі', answer3: 'Бәрі',
+      ask_number: 'Зал қандай сандар атайды?', number0: 'Дұрысынан аз', number1: 'Дұрысынан көп', ask_bet: 'Қай санға көбірек ставка қойылады?',
+      hit: 'Зал туралы болжамың дұрыс', miss: 'Зал туралы болжамың қате', correct: 'Дұрыс', incorrect: 'Қате', skipped: 'Жауап жоқ', skippedBet: 'Ставка жоқ', bonus: 'ең жақын сан үшін', score: 'Барлық ұпай: {score}',
+      practice: 'Әзірге ұпайсыз жаттығу', practiceRight: 'Дұрыс: {answer}', practiceWrong: 'Дұрыс жауап: {answer}', check: 'Тексеру', wait: 'Келесі сұрақтан бастап ойнайсың',
+      yourPlace: 'Сенің орның: {place}', placeSoon: 'Орныңды теледидардан көресің', yourAnswers: 'Сенің жауаптарың', rightAnswer: 'Дұрысы: {answer}',
+      offline: 'Байланыс жоқ. Қосылған соң жібереміз', late: 'Үлгермеді, жауап қабылдау жабылды',
     },
   };
+  const hostText = {
+    ru: { quizEmpty: 'Новые вопросы в этой комнате закончились. Выбери другую игру' },
+    en: { quizEmpty: 'This room has no new questions left. Pick another game' },
+    kk: { quizEmpty: 'Бұл бөлмеде жаңа сұрақ қалмады. Басқа ойын таңда' },
+  };
+  const phoneText = hostText;
   const t = (locale, key, values = {}) => (copy[locale] ?? copy.ru)[key].replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
   const pick = (value, locale) => value?.[locale] ?? value?.ru ?? '';
+  const signed = points => points > 0 ? `+${points}` : points < 0 ? `−${-points}` : '0';
+  // тонкий пробел между тысячами не даёт длинному числу переноситься
+  const spaced = number => String(number).replace(/\B(?=(\d{3})+$)/g, '\u202f');
+  const unitLabel = (unit, locale) => {
+    const word = pick(unit, locale);
+    return `${word.charAt(0).toLocaleUpperCase(locale)}${word.slice(1)}:`;
+  };
+  const answerText = ({ kind, options, unit }, answer, locale) => kind === 'number' ? `${unitLabel(unit, locale)} ${spaced(answer)}` : pick(options[answer], locale);
+  function make(tag, text, className) {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  }
+  function stakeItem(stake, index, locale) {
+    const item = make('li');
+    item.append(make('strong', t(locale, `stake${index}`)), make('span', t(locale, 'right', { points: signed(stake.win) })), make('span', t(locale, 'wrong', { points: signed(-stake.lose) })));
+    return item;
+  }
   let host = null;
   let phone = null;
 
   function initHost(options) {
-    host = { ...options, deadline: 0, revealId: null, revealed: false };
-    const { $, api, state } = host;
-    $('quizAdvance').onclick = () => {
-      const current = state();
-      const round = current?.quiz;
-      if (!round || $('quizAdvance').hidden) return;
-      if (round.phase === 'result') revealHost(round.id);
-      else api('quizAdvance', { round: round.id, v: round.version });
+    host = { ...options, deadline: 0 };
+    const { $, api, state, transition } = host;
+    const send = (action, extra) => {
+      const round = state()?.quiz;
+      if (round) api(action, { round: round.id, v: round.version, ...extra?.(round) });
     };
-    $('quizNext').onclick = () => { const round = state().quiz; api('quizNext', { round: round.id, v: round.version }); };
-    $('quizLobby').onclick = () => api('lobby');
+    $('quizAdvance').onclick = () => { if (!$('quizAdvance').hidden) send('quizAdvance'); };
+    $('quizPause').onclick = () => send('quizPause', round => ({ paused: !round.paused }));
+    $('quizVoid').onclick = () => send('quizVoid');
+    $('quizLobby').onclick = () => transition('lobby');
     requestAnimationFrame(tickHost);
   }
-  function revealHost(id) {
-    const current = host.state();
-    if (current?.phase !== 'quiz' || current.quiz?.id !== id || host.revealed) return;
-    host.revealed = true;
-    renderHost(current);
-  }
+
   function renderHost(state) {
     if (!host || !state.quiz) return;
     const { $, locale } = host;
     const round = state.quiz;
-    const intro = round.phase === 'intro';
-    const result = round.phase === 'result';
-    if (result && host.revealId !== round.id) {
-      host.revealId = round.id;
-      host.revealed = false;
-      setTimeout(() => revealHost(round.id), 2000);
-    }
-    const showAnswer = result && host.revealed;
-    $('s-quiz').dataset.quizPhase = showAnswer ? 'reveal' : round.phase;
+    const { phase, question, result, numbers } = round;
+    const byNumber = question?.kind === 'number';
+    const suspense = phase === 'result' && !result;
+    const shown = result && !result.voided;
     host.deadline = performance.now() + round.deadlineInMs;
-    $('quizRound').textContent = t(locale, 'round', { number: round.number });
-    $('quizQuestion').textContent = intro ? t(locale, 'game') : pick(round.question, locale);
-    $('quizRule').hidden = !intro;
-    $('quizRule').textContent = t(locale, 'rule');
-    $('quizOptions').hidden = intro;
-    if (!intro) $('quizOptions').replaceChildren(...round.options.map((option, index) => {
-      const item = document.createElement('li');
-      if (showAnswer && round.result.correct === index) item.className = 'correct';
-      const label = document.createElement('strong');
-      label.textContent = pick(option, locale);
-      item.append(label);
-      if (result) {
-        const count = document.createElement('span');
-        count.textContent = String(round.result.counts[index]);
-        item.append(count);
-      }
+    $('s-quiz').dataset.quizPhase = suspense ? 'suspense' : phase;
+    $('quizRound').textContent = !question ? t(locale, 'game')
+      : `${t(locale, 'round', round)}${round.number === round.total && !result ? `. ${t(locale, 'last')}` : ''}`;
+    $('quizQuestion').textContent = phase === 'intro' ? t(locale, 'rule') : phase === 'table' ? t(locale, 'table') : phase === 'final' ? t(locale, 'final') : pick(question?.text, locale);
+
+    $('quizAnswer').hidden = !(shown && byNumber);
+    if (shown && byNumber) $('quizAnswer').textContent = answerText(question, result.answer, locale);
+    $('quizFact').hidden = !shown;
+    if (shown) $('quizFact').textContent = pick(result.fact, locale);
+
+    $('quizStakes').hidden = phase !== 'intro';
+    if (phase === 'intro') $('quizStakes').replaceChildren(...round.stakes.map((stake, index) => stakeItem(stake, index, locale)));
+
+    $('quizOptions').hidden = !question?.options;
+    if (question?.options) {
+      $('quizOptions').dataset.count = String(question.options.length);
+      $('quizOptions').replaceChildren(...question.options.map((option, index) => {
+        const item = make('li', undefined, shown ? result.right.includes(index) ? 'is-right' : 'is-wrong' : '');
+        item.append(make('strong', pick(option, locale)));
+        if (shown) item.append(make('span', String(result.counts[index])));
+        return item;
+      }));
+    }
+    $('quizNumbers').hidden = !numbers?.length;
+    if (numbers?.length) $('quizNumbers').replaceChildren(...numbers.map((number, index) => {
+      const item = make('li', undefined, shown ? result.right.includes(index) ? 'is-right' : 'is-wrong' : '');
+      item.append(make('strong', spaced(number)));
+      if (shown && numbers.length > 1) item.append(make('span', t(locale, 'betsOn', { count: result.counts[index] })));
       return item;
     }));
-    $('quizReveal').hidden = !showAnswer;
-    if (showAnswer) {
-      $('quizCorrect').textContent = t(locale, 'correct', { answer: pick(round.options[round.result.correct], locale) });
-      $('quizFact').textContent = pick(round.result.fact, locale);
-      const topBet = round.stakes.at(-1);
-      const names = state.players.filter(player => round.result.gained[player.id] === topBet).map(player => player.name);
-      $('quizTopBet').hidden = !names.length;
-      $('quizTopBet').textContent = t(locale, 'topBet', { names: names.join(', ') });
-    }
-    $('quizStatus').hidden = showAnswer;
-    $('quizStatus').textContent = intro ? t(locale, 'introLead') : result ? t(locale, 'suspense')
-      : round.closing ? t(locale, 'closing') : t(locale, 'answered', { count: round.answered, total: round.eligible });
-    $('quizClock').hidden = result;
-    $('quizAdvance').hidden = showAnswer || round.closing;
-    $('quizAdvance').textContent = t(locale, intro ? 'start' : 'reveal');
-    $('quizNext').hidden = !showAnswer;
-    $('quizNext').textContent = t(locale, 'next');
+
+    $('quizTable').hidden = phase !== 'table';
+    if (phase === 'table') $('quizTable').replaceChildren(...round.table.filter(entry => host.byId(entry.id)).map(entry => {
+      const player = host.byId(entry.id);
+      const item = make('li');
+      item.append(make('b', entry.place ?? ''));
+      item.insertAdjacentHTML('beforeend', host.avatar(player));
+      item.append(make('strong', player.name), make('span', String(entry.score)));
+      return item;
+    }));
+    renderPodium(round.final);
+
+    $('quizStatus').textContent = round.paused ? t(locale, round.paused === 'tv' ? 'pausedTv' : 'pausedHost') : statusText(round, locale);
+    $('quizStatus').hidden = !$('quizStatus').textContent;
+    $('quizClock').hidden = !['intro', 'answer', 'number', 'bet'].includes(phase);
+    $('quizAdvance').hidden = suspense || round.closing;
+    $('quizAdvance').textContent = t(locale, phase === 'intro' ? 'start' : phase === 'bet' ? 'closeBets' : ['answer', 'number'].includes(phase) ? 'close'
+      : phase === 'final' ? round.final.step < round.final.steps.length ? 'showAll' : 'finish' : 'next');
+    $('quizPause').hidden = !result && phase !== 'table';
+    $('quizPause').textContent = t(locale, round.paused ? 'resume' : 'pause');
+    $('quizVoid').hidden = !shown;
+    $('quizVoid').textContent = t(locale, 'void');
     $('quizLobby').textContent = t(locale, 'lobby');
   }
+  function statusText(round, locale) {
+    const { phase, question, result } = round;
+    if (phase === 'result') {
+      if (!result) return t(locale, question.kind === 'number' ? 'suspenseNumber' : 'suspense');
+      if (result.voided) return t(locale, 'voided');
+      if (!result.answered) return t(locale, question.kind === 'number' ? 'noNumber' : 'nobody');
+      return result.sure.total ? t(locale, 'sure', result.sure) : '';
+    }
+    if (phase === 'final') return !round.final.scored ? t(locale, 'noPoints') : intuitionText(round.final.intuition, host.state().players, locale);
+    if (!question) return '';
+    if (round.closing) return t(locale, 'closing');
+    const values = { count: round.answered, total: round.eligible };
+    if (phase === 'bet') return `${t(locale, 'betHint')}. ${t(locale, 'betCount', values)}`;
+    return phase === 'number' ? `${t(locale, 'numberHint')}. ${t(locale, 'answered', values)}` : t(locale, 'answered', values);
+  }
+  function nameList(ids, players, locale, limit) {
+    const names = ids.map(id => players.find(player => player.id === id)?.name).filter(Boolean);
+    const rest = names.length - limit;
+    return names.slice(0, limit).join(', ') + (rest > 0 ? ` ${t(locale, 'more', { count: rest })}` : '');
+  }
+  function intuitionText(intuition, players, locale) {
+    const names = intuition && nameList(intuition.ids, players, locale, 3);
+    return names ? t(locale, intuition.count > 1 ? 'intuitionTimes' : 'intuition', { names }) : '';
+  }
+  // место стоит на экране заранее, имя появляется в свою очередь
+  function renderPodium(final) {
+    const { $, locale, byId, avatar } = host;
+    $('quizPodium').hidden = !final?.scored;
+    if (!final?.scored) return;
+    // снимок приходит и без нового шага, повторная отрисовка запустила бы появление заново
+    const key = JSON.stringify([final.steps, final.places]);
+    if (host.podium === key) return;
+    host.podium = key;
+    const taken = [2, 1, 3].filter(place => final.steps.includes(place));
+    $('quizPodium').dataset.count = String(taken.length);
+    $('quizPodium').replaceChildren(...taken.map(place => {
+      const winners = final.places.filter(entry => entry.place === place && byId(entry.id));
+      const step = make('div', undefined, `step place-${place}`);
+      step.setAttribute('role', 'listitem');
+      const who = make('div', undefined, 'step-player');
+      if (winners.length) {
+        who.insertAdjacentHTML('beforeend', winners.slice(0, 3).map(({ id }) => avatar(byId(id))).join(''));
+        who.append(make('strong', nameList(winners.map(({ id }) => id), host.state().players, locale, 3)), make('span', t(locale, 'points', { points: winners[0].score })));
+      }
+      const block = make('div', undefined, 'block');
+      block.append(make('span', String(place), 'rank'));
+      step.append(who, block);
+      return step;
+    }));
+  }
   function tickHost() {
-    if (host) host.$('quizClock').textContent = t(host.locale, 'time', { seconds: Math.ceil(Math.max(0, host.deadline - performance.now()) / 1000) });
+    if (host) showTime(host);
     requestAnimationFrame(tickHost);
+  }
+  function showTime({ $, locale, deadline }) {
+    const label = t(locale, 'time', { seconds: Math.ceil(Math.max(0, deadline - performance.now()) / 1000) });
+    if ($('quizClock').textContent !== label) $('quizClock').textContent = label;
   }
 
   function initPhone(options) {
-    phone = { ...options, state: null, connected: false, key: '', choicesKey: '', answer: null, confidence: null, pending: false, retry: null, deadline: 0 };
+    phone = { ...options, state: null, connected: false, key: '', built: '', choice: null, confidence: null, guess: null, done: false, sent: '', outbox: new Map(), sending: false, deadline: 0, practice: '', tried: null };
     const { $ } = phone;
-    $('quizOptions').onclick = event => {
-      const button = event.target.closest('[data-answer]');
-      if (!button) return;
-      phone.answer = Number(button.dataset.answer);
-      phone.retry = null;
-      renderPhone(phone.state, phone.connected);
+    const onPick = (id, name, act) => {
+      $(id).onclick = event => {
+        const button = event.target.closest(`[data-${name}]`);
+        if (!button) return;
+        act(Number(button.dataset[name]));
+        redraw();
+      };
     };
-    $('quizConfidenceOptions').onclick = event => {
-      const button = event.target.closest('[data-confidence]');
-      if (!button) return;
-      phone.confidence = Number(button.dataset.confidence);
-      phone.retry = null;
-      renderPhone(phone.state, phone.connected);
+    onPick('quizOptions', 'answer', answer => {
+      phone.choice = answer;
+      if (!phone.practice) queueChoice();
+    });
+    onPick('quizConfidenceOptions', 'confidence', confidence => {
+      phone.confidence = confidence;
+      if (phone.choice !== null) queueChoice();
+    });
+    onPick('quizForecastOptions', 'guess', guess => {
+      phone.guess = guess;
+      queue('quizGuess', { guess });
+    });
+    $('quizNumber').oninput = () => {
+      $('quizNumber').value = $('quizNumber').value.replace(/\D/g, '');
+      redraw();
     };
-    $('quizSubmit').onclick = submit;
+    $('quizNumberForm').onsubmit = event => {
+      event.preventDefault();
+      if (!$('quizDone').disabled) finishStep();
+    };
+    $('quizDone').onclick = finishStep;
+    $('quizEdit').onclick = () => {
+      phone.done = false;
+      redraw();
+    };
     requestAnimationFrame(tickPhone);
   }
-  async function submit() {
-    const { $, state, room, pid, locale } = phone;
-    const round = state.quiz;
-    if (phone.pending || !phone.connected || state.selfActive === false || round.phase !== 'answer' || state.quizMine?.audience || phone.answer === null || phone.confidence === null) return;
-    const payload = { answer: phone.answer, confidence: phone.confidence };
-    const same = phone.retry?.answer === payload.answer && phone.retry?.confidence === payload.confidence;
-    const actionId = same ? phone.retry.actionId : crypto.randomUUID();
-    phone.retry = { ...payload, actionId };
-    phone.pending = true;
-    $('quizFeedback').textContent = '';
-    renderPhone(state, phone.connected);
-    try {
-      const response = await fetch('./api/quizSubmit', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ room, pid, round: round.id, v: round.version, ...payload, actionId }),
-        signal: AbortSignal.timeout(8000),
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        phone.retry = null;
-        $('quizFeedback').textContent = result.error || t(locale, 'sendFailed');
-      } else phone.retry = null;
-    } catch { $('quizFeedback').textContent = t(locale, 'sendFailed'); }
-    phone.pending = false;
-    renderPhone(phone.state, phone.connected);
+  const redraw = () => renderPhone(phone.state, phone.connected);
+  const queueChoice = () => queue('quizSubmit', { answer: phone.choice, confidence: phone.confidence });
+  function queueNumber() {
+    const { value } = phone.$('quizNumber');
+    if (!value || value === phone.sent) return;
+    phone.sent = value;
+    queue('quizSubmit', { answer: Number(value) });
   }
+  function finishStep() {
+    if (phone.practice) phone.tried = phone.state.quizMine.practice.kind === 'number' ? Number(phone.$('quizNumber').value) : phone.choice;
+    else {
+      if (phone.state.quiz.phase === 'number') queueNumber();
+      phone.done = true;
+      phone.$('quizNumber').blur();
+    }
+    redraw();
+  }
+
+  // последний выбор ждёт в очереди и уходит повторно, пока шаг не закрылся
+  function queue(action, payload) {
+    const { id, version } = phone.state.quiz;
+    phone.outbox.set(action, { round: id, v: version, ...payload, actionId: crypto.randomUUID() });
+    flush();
+  }
+  async function flush() {
+    if (phone.sending) return;
+    phone.sending = true;
+    const { $, room, pid, locale, outbox } = phone;
+    while (outbox.size) {
+      const [action, payload] = outbox.entries().next().value;
+      const current = () => phone.state.quiz?.version === payload.v && phone.state.quiz.id === payload.round;
+      if (!current()) {
+        outbox.delete(action);
+        continue;
+      }
+      try {
+        const response = await fetch(`./api/${action}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ room, pid, ...payload }), signal: AbortSignal.timeout(4000),
+        });
+        if (response.status >= 500) throw new Error();
+        if (outbox.get(action) === payload) outbox.delete(action);
+        $('quizFeedback').textContent = response.ok ? '' : t(locale, 'late');
+      } catch {
+        if (current()) $('quizFeedback').textContent = t(locale, 'offline');
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+    }
+    phone.sending = false;
+  }
+
+  function buttons(id, name, labels, selected, disabled) {
+    const { $ } = phone;
+    const list = $(id);
+    const key = JSON.stringify(labels);
+    if (list.dataset.built !== key) {
+      list.dataset.built = key;
+      list.replaceChildren(...labels.map((label, index) => {
+        const button = make('button');
+        button.type = 'button';
+        button.dataset[name] = String(index);
+        if (/[^\s-]{13,}/.test([label].flat()[0])) button.className = 'is-long';
+        button.append(...[label].flat().map((part, line) => make(line ? 'small' : 'span', part)));
+        return button;
+      }));
+    }
+    for (const button of list.children) {
+      button.setAttribute('aria-pressed', String(selected === Number(button.dataset[name])));
+      button.disabled = disabled;
+    }
+  }
+
   function renderPhone(state, connected) {
-    if (!phone || !state.quiz) return;
+    if (!phone || !state?.quiz) return;
     const { $, locale } = phone;
     phone.state = state;
     phone.connected = connected;
     const round = state.quiz;
-    const mine = state.quizMine ?? { audience: true };
+    const mine = state.quizMine ?? {};
+    const { phase, question, result } = round;
+    const asking = ['answer', 'number', 'bet'].includes(phase);
     phone.deadline = performance.now() + round.deadlineInMs;
-    if (phone.key !== round.id) {
-      phone.key = round.id;
-      phone.answer = mine.submission?.answer ?? null;
-      phone.confidence = mine.submission?.confidence ?? null;
-      phone.retry = null;
+    phone.phase = phase;
+    const practice = asking ? null : mine.practice;
+    const key = asking ? `${round.id}:${round.version}` : practice ? `practice:${JSON.stringify(practice.text)}` : '';
+    if (phone.key !== key) {
+      phone.key = key;
+      phone.practice = practice ? key : '';
+      phone.tried = null;
+      phone.done = false;
+      phone.choice = asking && phase !== 'number' ? mine.submission?.answer ?? null : null;
+      phone.confidence = asking ? mine.submission?.confidence ?? null : null;
+      phone.guess = mine.guess ?? null;
+      phone.sent = phase === 'number' && mine.submission ? String(mine.submission.answer) : '';
+      $('quizNumber').value = phone.sent;
       $('quizFeedback').textContent = '';
     }
-    const phase = round.phase;
-    $('quizPhase').textContent = `${t(locale, 'round', { number: round.number })} · ${t(locale, phase)}`;
-    $('quizQuestion').textContent = phase === 'intro' ? t(locale, 'game') : pick(round.question, locale);
-    $('quizRule').textContent = t(locale, 'rule');
-    $('quizLead').textContent = mine.audience ? t(locale, 'audience') : phase === 'intro' ? t(locale, 'introLead') : phase === 'answer' ? round.closing ? t(locale, 'closing') : mine.submission ? t(locale, 'sent') : t(locale, 'answerLead')
-      : t(locale, 'correct', { answer: pick(round.options[round.result.correct], locale) });
-    const editing = phase === 'answer' && !mine.audience;
-    $('quizOptions').hidden = !editing;
-    $('quizConfidence').hidden = !editing;
-    $('quizSubmit').hidden = !editing;
-    $('quizConfidenceLabel').textContent = t(locale, 'confidence');
-    if (editing) {
-      if (phone.choicesKey !== round.id) {
-        phone.choicesKey = round.id;
-        $('quizOptions').replaceChildren(...round.options.map((option, index) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.answer = String(index);
-        button.setAttribute('aria-pressed', String(phone.answer === index));
-        button.textContent = pick(option, locale);
-        return button;
-        }));
+    const blocked = state.selfActive === false;
+    const step = practice ? practice.kind === 'number' ? 'number' : 'answer' : phase;
+    const answering = asking && !phone.done || Boolean(practice) && phone.tried === null;
+
+    $('quiz').classList.toggle('is-bet', phase === 'bet');
+    $('quizPhase').textContent = practice ? t(locale, 'practice') : question ? t(locale, 'round', round) : phase === 'intro' ? t(locale, 'game') : t(locale, phase === 'table' ? 'table' : 'final');
+    $('quizClock').hidden = !asking && phase !== 'intro';
+    $('quizQuestion').textContent = practice ? pick(practice.text, locale) : question ? pick(question.text, locale) : phase === 'intro' ? t(locale, 'rule')
+      : mine.place ? t(locale, 'yourPlace', { place: mine.place }) : t(locale, phase === 'final' ? round.final.scored ? 'placeSoon' : 'noPoints' : 'wait');
+    $('quizLead').textContent = leadText(round, mine, practice, locale);
+    $('quizLead').hidden = !$('quizLead').textContent;
+
+    $('quizRules').hidden = phase !== 'intro';
+    if (phase === 'intro') $('quizRules').replaceChildren(...round.stakes.map((stake, index) => stakeItem(stake, index, locale)));
+
+    $('quizAsk').hidden = !answering;
+    if (answering) {
+      const typing = step === 'number';
+      $('quizOptions').hidden = typing;
+      $('quizNumberForm').hidden = !typing;
+      $('quizConfidence').hidden = typing || Boolean(practice);
+      if (typing) $('quizUnit').textContent = unitLabel((practice ?? question).unit, locale);
+      else {
+        const labels = phase === 'bet' ? round.numbers.map(number => number === mine.own ? [spaced(number), t(locale, 'mine')] : spaced(number)) : (practice ?? question).options.map(option => pick(option, locale));
+        buttons('quizOptions', 'answer', labels, phone.choice, blocked);
       }
-      if (!$('quizConfidenceOptions').children.length) $('quizConfidenceOptions').replaceChildren(...round.stakes.map((stake, index) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.confidence = String(index);
-        button.setAttribute('aria-pressed', String(phone.confidence === index));
-        button.textContent = t(locale, 'stake', { points: stake });
-        return button;
-      }));
-      for (const button of $('quizOptions').children) button.setAttribute('aria-pressed', String(phone.answer === Number(button.dataset.answer)));
-      for (const button of $('quizConfidenceOptions').children) button.setAttribute('aria-pressed', String(phone.confidence === Number(button.dataset.confidence)));
-      $('quizSubmit').textContent = t(locale, mine.submission ? 'update' : 'submit');
-      $('quizSubmit').disabled = !connected || state.selfActive === false || phone.pending || phone.answer === null || phone.confidence === null;
+      $('quizConfidenceLabel').textContent = t(locale, 'stakeLabel');
+      buttons('quizConfidenceOptions', 'confidence', round.stakes.map(({ win, lose }, index) => [t(locale, `stake${index}`), `${signed(win)}/${signed(-lose)}`]), phone.confidence, blocked);
+      $('quizDone').textContent = t(locale, practice ? 'check' : typing ? 'send' : 'done');
+      $('quizDone').disabled = blocked || (typing ? !$('quizNumber').value : phone.choice === null);
     }
-    $('quizClock').hidden = phase === 'result';
-    $('quizResult').hidden = phase !== 'result';
-    if (phase === 'result') {
-      const points = round.result.gained[state.selfId];
-      $('quizResult').textContent = points === undefined ? t(locale, 'noAnswer') : t(locale, 'gained', { points: points > 0 ? `+${points}` : points });
+    const forecasting = asking && phone.done;
+    $('quizForecast').hidden = !forecasting;
+    if (forecasting) {
+      $('quizForecastLabel').textContent = t(locale, `ask_${phase}`);
+      buttons('quizForecastOptions', 'guess', phase === 'bet' ? round.numbers.map(spaced) : Array.from({ length: phase === 'number' ? 2 : 4 }, (_, index) => t(locale, `${phase}${index}`)), phone.guess, blocked);
+      $('quizEdit').textContent = t(locale, 'edit');
     }
+    renderOutcome(phase === 'result' && result && !practice ? mine : null);
+    $('quizHistory').hidden = !mine.history || Boolean(practice);
+    if (!$('quizHistory').hidden) $('quizHistory').replaceChildren(...mine.history.map(entry => {
+      const item = make('li');
+      const points = entry.voided ? '' : signed(entry.points + entry.bonus);
+      item.append(make('span', pick(entry.text, locale)), make('b', points), make('small', entry.voided ? t(locale, 'voided') : t(locale, 'rightAnswer', { answer: answerText(entry, entry.right, locale) })));
+      return item;
+    }));
+  }
+  function leadText(round, mine, practice, locale) {
+    const { phase, question, result } = round;
+    if (practice) return phone.tried === null ? '' : `${t(locale, phone.tried === practice.answer ? 'practiceRight' : 'practiceWrong', { answer: answerText(practice, practice.answer, locale) })}. ${pick(practice.fact, locale)}`;
+    if (round.paused) return t(locale, round.paused === 'tv' ? 'pausedTv' : 'pausedHost');
+    if (phase === 'intro') return t(locale, 'rulePhone');
+    if (phase === 'table') return t(locale, 'score', { score: mine.score ?? 0 });
+    if (phase === 'final') return mine.score === null ? '' : t(locale, 'score', { score: mine.score });
+    if (phase === 'result') return result ? '' : t(locale, 'look');
+    if (round.closing) return t(locale, 'closing');
+    if (phone.done) {
+      const chosen = phase === 'number' ? answerText(question, Number(phone.sent), locale) : phase === 'bet' ? spaced(round.numbers[phone.choice]) : pick(question.options[phone.choice], locale);
+      return t(locale, phase === 'bet' ? 'yourBet' : 'your', { answer: chosen });
+    }
+    if (phase === 'number') return '';
+    if (phone.choice !== null && phone.confidence === null) return t(locale, 'noStake', { points: round.stakes[0].win });
+    return t(locale, phase === 'bet' ? 'betHint' : phone.choice === null ? 'pick' : 'saved');
+  }
+  function renderOutcome(mine) {
+    const { $, locale } = phone;
+    $('quizOutcome').hidden = !mine;
+    if (!mine) return;
+    const { outcome, score } = mine;
+    const byNumber = phone.state.quiz.question.kind === 'number';
+    $('quizPoints').textContent = outcome.voided ? t(locale, 'voided') : signed(outcome.points + outcome.bonus);
+    $('quizPoints').classList.toggle('is-text', outcome.voided);
+    const verdict = outcome.correct === null ? byNumber ? outcome.own === null ? 'skipped' : 'skippedBet' : 'skipped' : outcome.correct ? 'correct' : 'incorrect';
+    const lines = outcome.voided ? [] : [
+      t(locale, verdict),
+      outcome.bonus ? `${signed(outcome.bonus)} ${t(locale, 'bonus')}` : '',
+      ...outcome.forecasts.map(({ hit }) => t(locale, hit ? 'hit' : 'miss')).slice(-1),
+    ];
+    $('quizDetails').replaceChildren(...[...lines, t(locale, 'score', { score })].filter(Boolean).map(line => make('span', line)));
   }
   function tickPhone() {
-    if (phone) phone.$('quizClock').textContent = t(phone.locale, 'time', { seconds: Math.ceil(Math.max(0, phone.deadline - performance.now()) / 1000) });
+    if (phone?.state?.quiz) {
+      showTime(phone);
+      // введённое число уходит само, если кнопку не успели нажать
+      const left = phone.deadline - performance.now();
+      if (phone.phase === 'number' && !phone.done && left > 0 && left < 900) queueNumber();
+    }
     requestAnimationFrame(tickPhone);
   }
-  function primary() {
-    const { $ } = host;
-    ($('quizNext').hidden ? $('quizAdvance') : $('quizNext')).click();
-  }
-  return { tile, hostScreen, phoneScreen, t, initHost, renderHost, primary, initPhone, renderPhone };
+
+  const primary = () => host.$('quizAdvance').click();
+  const finalNote = state => state.quiz ? intuitionText(state.quiz.final?.intuition, state.players, document.documentElement.lang) : '';
+  return { tile, hostScreen, phoneScreen, hostText, phoneText, versioned: true, t, initHost, renderHost, primary, finalNote, initPhone, renderPhone };
 })();

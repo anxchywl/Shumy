@@ -25,7 +25,7 @@ const HOST_ACTIONS = {
   draw: [],
   dub: ['dubAdvance', 'dubExtend', 'dubFinish', 'dubReopen', 'dubCancel', 'dubPlay', 'dubHide', 'dubNext'],
   crowd: ['crowdAdvance', 'crowdNext'],
-  quiz: ['quizAdvance', 'quizNext'],
+  quiz: ['quizAdvance', 'quizPause', 'quizVoid'],
   duel: ['duelAdvance', 'duelHide', 'duelNext'],
   fake: ['fakeAdvance', 'fakeHide', 'fakeNext'],
   telephone: ['telephoneAdvance', 'telephoneNext'],
