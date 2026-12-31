@@ -34,7 +34,7 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   main { position:relative; z-index:1; display:flex; flex-direction:column; justify-content:center; width:min(100%, 72rem); min-height:100vh; min-height:100dvh; margin:auto; padding:clamp(1.25rem, 3vw, 2.75rem); }
   header { display:flex; align-items:center; gap:.75rem; padding-bottom:.9rem; margin-bottom:clamp(1.25rem, 3vw, 2rem); border-bottom:1px solid var(--edge); transition:border-color var(--theme-duration) var(--theme-ease); }
   .brand { color:var(--text); font-size:1.15rem; font-weight:850; letter-spacing:-.035em; text-decoration:none; }
-  .game-name { margin-left:auto; color:var(--muted); font-size:.92rem; font-weight:700; text-align:right; }
+  .game-name { min-width:0; margin-left:auto; overflow-wrap:anywhere; color:var(--muted); font-size:.92rem; font-weight:700; text-align:right; }
   .leave-room { display:inline-flex; align-items:center; justify-content:center; width:2.75rem; min-height:2.75rem; padding:.5rem; border:0; border-radius:50%; background:transparent; color:var(--text); }
   .leave-room svg { width:1.1rem; height:1.1rem; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .leave-room:enabled:hover,.leave-room:enabled:active { transform:none; box-shadow:none; filter:none; background:transparent; }
@@ -44,9 +44,10 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   h1 { margin:.25rem 0 .75rem; font-size:clamp(1.85rem, 8vw, 2.6rem); font-weight:800; line-height:1.1; letter-spacing:-.04em; }
   p { margin:.5rem 0 1rem; }
   h1, .pill, button { overflow-wrap:anywhere; }
-  #error { color:var(--danger); font-weight:650; }
-  #error:empty { display:none; }
-  #join { display:grid; grid-template-columns:minmax(0, .9fr) minmax(20rem, 1.1fr); grid-template-areas:"art form" "kicker form" "title form" "copy form"; align-content:center; align-items:center; column-gap:clamp(2rem, 6vw, 5rem); row-gap:.35rem; width:min(100%, 56rem); margin:0 auto; padding:clamp(1.5rem, 4vw, 3rem); border:1px solid var(--edge); border-radius:1.8rem; background:linear-gradient(155deg,rgba(255,255,255,.22),transparent 42%),var(--surface); box-shadow:0 1.25rem 3.5rem rgba(48,52,47,.12); transition:background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease),box-shadow var(--theme-duration) var(--theme-ease); }
+  #error, #joinError { color:var(--danger); font-weight:650; }
+  #error:empty, #joinError:empty { display:none; }
+  #joinError { grid-area:error; margin:.5rem 0 0; }
+  #join { display:grid; grid-template-columns:minmax(0, .9fr) minmax(20rem, 1.1fr); grid-template-areas:"art form" "title form" "copy form" "error error"; align-content:center; align-items:center; column-gap:clamp(2rem, 6vw, 5rem); row-gap:.35rem; width:min(100%, 56rem); margin:0 auto; padding:clamp(1.5rem, 4vw, 3rem); border:1px solid var(--edge); border-radius:1.8rem; background:linear-gradient(155deg,rgba(255,255,255,.22),transparent 42%),var(--surface); box-shadow:0 1.25rem 3.5rem rgba(48,52,47,.12); transition:background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease),box-shadow var(--theme-duration) var(--theme-ease); }
   .join-art { grid-area:art; display:grid; place-items:center; width:6.5rem; height:6rem; margin:0 auto .1rem; border:0; border-radius:0; background:none; }
   .join-art svg { width:100%; height:100%; overflow:visible; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-width:3; }
   .join-mascot { transform-origin:50% 65%; }
@@ -57,7 +58,6 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   .mascot-spark { fill:#f3be63; stroke:#30342f; stroke-width:2.6; }
   .mascot-pencil { fill:#e78362; stroke:#30342f; stroke-width:2.7; }
   .join-art-draw { display:none; }
-  .join-kicker { grid-area:kicker; margin:0 0 .15rem; color:var(--accent); font-size:.8rem; font-weight:850; letter-spacing:.12em; text-align:center; text-transform:uppercase; }
   #join h1 { grid-area:title; margin:.1rem 0 .35rem; }
   #join form { grid-area:form; width:100%; margin:0; }
   #join label { display:block; margin-bottom:.2rem; }
@@ -73,9 +73,11 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   button:enabled:hover { filter:brightness(1.06); transform:translateY(-2px); box-shadow:0 5px 0 rgba(0,0,0,.22); }
   button:enabled:active { transform:translateY(1px); box-shadow:none; }
   button:disabled { opacity:.55; cursor:default; }
+  #join input { font-size:1rem; }
+  .join-status { grid-column:1 / -1; margin:.5rem 0 0; color:var(--muted); }
   #roomInput { text-transform:uppercase; letter-spacing:.2em; font-weight:800; }
   #joinButton, #roomButton { display:flex; align-items:center; justify-content:center; gap:.7rem; min-height:3.75rem; border:0; border-radius:1rem; box-shadow:0 4px 0 var(--action-shadow); }
-  #joinButton:disabled { box-shadow:none; }
+  #joinButton:disabled, #roomButton:disabled { box-shadow:none; }
   #joinButton .icon { transition:transform .18s ease; }
   #joinButton:hover .icon { transform:translateX(3px); }
   .icon { width:1.15em; height:1.15em; flex:none; vertical-align:middle; }
@@ -90,20 +92,21 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   .card { background:var(--surface); border:1px solid var(--edge); padding:1.15rem; border-radius:1rem; margin-top:1.25rem; transition:background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease); }
   .card p:last-child { margin-bottom:0; }
   .player-waiting { display:grid; place-items:center; flex:1; width:100%; padding:clamp(2rem, 8vh, 6rem) 1.5rem; }
-  .lobby-copy { width:min(100%, 58rem); margin-inline:auto; }
-  #lobby h1 { margin:0; font-size:clamp(3rem, 8vw, 6.5rem); letter-spacing:-.075em; }
-  #lobbyMode { max-width:34rem; margin:.75rem 0 2.5rem; color:var(--muted); font-size:clamp(1.1rem, 2vw, 1.4rem); }
+  .lobby-copy { width:min(100%, 58rem); min-width:0; margin-inline:auto; }
+  #lobby h1 { margin:0; font-size:clamp(1.85rem, 5vw, 3.75rem); letter-spacing:-.04em; }
+  #lobbyMode { margin:.55rem 0 .15rem; font-size:clamp(1.25rem, 3vw, 1.9rem); line-height:1.2; overflow-wrap:anywhere; }
+  #lobbyWait { margin:.3rem 0 1rem; color:var(--muted); }
   .lobby-players { padding-top:1.2rem; border-top:1px solid var(--edge); }
   .lobby-player-heading { margin:0 0 .9rem; color:var(--muted); font-size:.92rem; font-weight:750; }
   #roster { gap:.55rem; margin:0; }
-  #roster .pill { min-height:2.75rem; padding:.5rem .9rem; border-radius:999px; background:var(--surface); }
+  #roster .pill { min-width:0; min-height:2.75rem; padding:.4rem .65rem; border-radius:.8rem; }
+  #roster .pill.off { opacity:1; }
+  .roster-name { min-width:0; line-height:1.2; overflow-wrap:anywhere; }
+  .roster-status { display:block; margin-top:.15rem; color:var(--muted); font-size:.8em; }
   #roster .player-avatar { width:1.35rem; height:1.35rem; flex:none; color:var(--muted); }
   #roster .monster-avatar { width:2rem; height:2rem; margin:-.3rem 0 -.3rem -.35rem; }
   #roster .monster-avatar svg { display:block; width:100%; height:100%; }
-  html[data-player-screen="lobby"] header { position:relative; justify-content:flex-start; }
-  html[data-player-screen="lobby"] .brand { display:none; }
-  html[data-player-screen="lobby"] .game-name { position:absolute; left:50%; max-width:calc(100% - 7rem); margin:0; overflow:hidden; text-align:center; text-overflow:ellipsis; white-space:nowrap; transform:translateX(-50%); }
-  html[data-player-screen="lobby"] .leave-room { position:relative; z-index:1; }
+  html[data-player-screen="lobby"] .brand, html[data-player-screen="lobby"] .game-name { display:none; }
   .leave-dialog { width:min(28rem, calc(100vw - 2rem)); max-width:none; margin:auto; padding:0; overflow:hidden; border:1px solid var(--edge); border-radius:1.35rem; background:var(--bg); color:var(--text); box-shadow:0 1.5rem 5rem rgba(24,26,23,.2); }
   .leave-dialog::backdrop { background:rgba(24,26,23,.42); backdrop-filter:blur(4px); }
   .leave-dialog-content { padding:clamp(1.4rem, 5vw, 2rem); }
@@ -124,32 +127,29 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   .palette { display:flex; flex-wrap:wrap; gap:.35rem; }
   .palette button { display:grid; place-items:center; padding:0; }
   .palette span { width:1.3rem; height:1.3rem; border-radius:50%; border:1px solid #8b8c7b; background:var(--brush); }
-  .draw-form { grid-template-columns:minmax(0, 1fr) auto; gap:.5rem; margin-top:.8rem; }
-  .draw-form label { grid-column:1 / -1; }
-  .draw-form input { min-width:0; }
-  .draw-form button { width:auto; padding:.6rem .75rem; }
-  #guessFeedback { min-height:1.5em; }
+  #fakeChoices button, #fakeResult { overflow-wrap:anywhere; }
+  #fakeResult summary { min-height:2.75rem; padding:.5rem 0; cursor:pointer; }
   html[data-game-mode="draw"] .join-art-vote { display:none; }
   html[data-game-mode="draw"] .join-art-draw { display:block; }
-  html[data-game-mode="draw"] .join-kicker { letter-spacing:.08em; }
   html[data-game-mode="draw"] #join { background-image:linear-gradient(155deg,rgba(255,255,255,.35),transparent 42%),repeating-linear-gradient(0deg,transparent 0 31px,rgba(63,123,126,.035) 31px 32px),var(--surface); }
   @media (max-width:44rem) {
     main { justify-content:flex-start; width:min(100%, 34rem); padding:1rem 1rem 2rem; }
     header { margin-bottom:clamp(.75rem, 3vh, 1.25rem); }
-    #join { display:block; width:100%; padding:clamp(1.1rem, 5vw, 1.6rem); border-radius:1.35rem; }
-    .join-art { width:4.25rem; height:4rem; margin:0 auto .35rem; }
+    #join { display:flex; flex-direction:column; width:100%; padding:clamp(1.1rem, 5vw, 1.6rem); border-radius:1.35rem; }
+    .join-art { order:1; width:4.25rem; height:4rem; margin:.85rem auto 0; }
     #join h1,.join-copy { text-align:center; }
-    #join form { margin-top:1.4rem; }
+    #join form { margin-top:.85rem; }
     #join label { margin-bottom:0; }
     .drifters { display:none; }
     .player-waiting { place-items:center start; padding:clamp(2rem, 10vh, 5rem) .25rem; }
-    #lobby h1 { font-size:clamp(3rem, 16vw, 5rem); }
-    #lobbyMode { margin-bottom:2rem; }
+    #roster { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.35rem; }
+    #roster .pill { gap:.3rem; padding:.35rem .4rem; font-size:.9rem; }
+    #roster .monster-avatar { width:1.75rem; height:1.75rem; margin:-.15rem 0; }
     .leave-actions { flex-direction:column-reverse; }
     .leave-actions button { width:100%; }
   }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
-  html[data-embed="player"] body { height:100dvh; min-height:100dvh; overflow:hidden; }
+  html[data-embed="player"] body { overflow-y:auto; }
   /* inside the shumy dialog the page sits on the dialog paper */
   html[data-embed], html[data-embed] body { background:transparent; background-image:none; }
   html[data-embed] .drifters { display:none; }
@@ -161,24 +161,24 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   html[data-embed="player"] .drifters,
   html[data-embed="player"] header,
   html[data-embed="player"] .join-art,
-  html[data-embed="player"] .join-kicker,
   html[data-embed="player"] #join h1,
   html[data-embed="player"] .join-copy { display:none; }
-  html[data-embed="player"] main { justify-content:center; width:100%; height:100%; min-height:0; padding:.35rem .5rem .5rem; }
+  html[data-embed="player"] main { justify-content:center; width:100%; min-height:100dvh; padding:.35rem .5rem .5rem; }
   html[data-embed="player"] #join { display:block; width:100%; max-width:30rem; margin:0 auto; padding:.25rem .75rem; border:0; border-radius:0; background:none; box-shadow:none; }
   html[data-embed="player"] #join form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.55rem .65rem; margin:0; }
   html[data-embed="player"] #join label { grid-column:1 / -1; margin:0; font-size:.9rem; }
   html[data-embed="player"] #join input { min-width:0; min-height:3.15rem; padding:.6rem .8rem; }
   html[data-embed="player"] #roomButton,
   html[data-embed="player"] #joinButton { width:auto; min-width:8rem; min-height:3.15rem; padding:.55rem .85rem; border-radius:.8rem; white-space:nowrap; }
+  html[data-embed="player"] #joinError { font-size:.9rem; line-height:1.35; }
   html[data-embed="player"] #error { max-width:30rem; margin:.1rem auto .5rem; padding:0 .75rem; font-size:.9rem; }
   html[data-player-screen="lobby"] body { min-height:100dvh; overflow:auto; }
   html[data-player-screen="lobby"] main { width:100%; max-width:none; min-height:100dvh; padding:clamp(1rem, 3vw, 2.5rem) clamp(1rem, 5vw, 5rem); }
   html[data-player-screen="lobby"] header { gap:1rem; margin-bottom:0; }
-  html[data-player-screen="lobby"] .player-waiting { min-height:0; }
+  html[data-player-screen="lobby"] .player-waiting { min-height:0; place-items:start center; padding:clamp(1rem, 4vh, 2.5rem) 0 0; }
   html[data-embed="active"][data-player-screen="lobby"] body { overflow:auto; }
   @media (max-width:28rem) {
-    html[data-embed="player"] #join form { grid-template-columns:minmax(0,1fr); }
+    html[data-embed="player"] #join form { grid-template-columns:minmax(0,1fr); gap:.4rem; }
     html[data-embed="player"] #join label { grid-column:auto; }
     html[data-embed="player"] #roomButton,
     html[data-embed="player"] #joinButton { width:100%; }
@@ -231,25 +231,29 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
         </g>
       </svg>
     </div>
-    <p class="join-kicker" data-i18n="turn">Твоя очередь</p>
     <h1 data-i18n="enterName">Введи имя</h1>
     <p class="muted join-copy" data-i18n="nameVisible">Имя будет видно на общем экране.</p>
     <form id="roomForm" hidden novalidate>
       <label for="roomInput" data-i18n="roomCode">Код комнаты</label>
-      <input id="roomInput" name="room" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" pattern="[A-HJ-NP-Za-hj-np-z2-9]{8}" placeholder="ABCD2345" required>
-      <button id="roomButton"><span data-i18n="next">Дальше</span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button>
+      <input id="roomInput" name="room" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ABCD2345" aria-describedby="joinError" required>
+      <button id="roomButton"><span data-i18n="next">Продолжить</span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button>
     </form>
     <form id="joinForm">
       <label for="name" data-i18n="yourName">Твоё имя</label>
-      <input id="name" name="name" maxlength="16" autocomplete="nickname" enterkeyhint="go" required>
+      <input id="name" name="name" maxlength="16" autocomplete="nickname" enterkeyhint="go" aria-describedby="joinError joinStatus" required>
       <button id="joinButton" disabled><span data-i18n="joinGame">Войти в игру</span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button>
+      <p class="join-status" id="joinStatus" role="status" hidden></p>
     </form>
+    <p id="joinError" role="alert"></p>
   </section>
 
   <section id="lobby" class="player-waiting" hidden>
     <div class="lobby-copy">
       <h1 id="lobbyHeading">Ты в игре!</h1>
-      <p id="lobbyMode"></p>
+      <div aria-live="polite">
+        <h2 id="lobbyMode" hidden></h2>
+        <p id="lobbyWait"></p>
+      </div>
       <div class="lobby-players">
         <p class="lobby-player-heading" data-i18n="playersInRoom">Игроки в комнате</p>
         <ul class="roster" id="roster" aria-label="Игроки"></ul>
@@ -261,6 +265,7 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
     <div class="eyebrow" id="round"></div>
     <p class="muted">Кто из нас скорее всего…</p>
     <h1 id="prompt"></h1>
+    <p class="muted" id="voteRule" data-i18n="voteRule"></p>
     <div class="choices" id="choices"></div>
     <div class="card" id="voted" role="status" hidden>
       <strong><svg class="icon" aria-hidden="true"><use href="./icons.svg#check"/></svg>Голос принят</strong>
@@ -279,9 +284,10 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   </section>
 
   <section id="sketch" hidden>
-    <div class="sketch-top"><span class="sketch-kicker" id="drawRound"></span><span class="sketch-clock" id="drawClock"></span></div>
+    <div class="sketch-top"><span class="sketch-kicker" id="drawRound"></span><span id="drawTotal"></span><span class="sketch-clock" id="drawClock"></span></div>
     <h1 class="sketch-title" id="drawHeading"></h1>
     <div id="drawClue"></div>
+    <p class="muted" id="drawRule"></p>
     <canvas class="sketch-board" id="drawCanvas" width="960" height="600" aria-label="Рисунок раунда"></canvas>
     <div id="drawTools" hidden>
       <div class="brush-tools palette" id="palette" aria-label="Цвет кисти"></div>
@@ -291,9 +297,9 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
       </div>
     </div>
     <form class="draw-form" id="guessForm" hidden>
-      <label for="guessInput">Твоя догадка</label>
-      <input id="guessInput" maxlength="80" autocomplete="off" enterkeyhint="go" required>
-      <button id="guessButton">Угадать</button>
+      <label for="guessInput" data-i18n="drawGuessLabel">Твоя догадка</label>
+      <input id="guessInput" maxlength="80" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-describedby="guessFeedback" required>
+      <button id="guessButton" data-i18n="drawSend">Отправить</button>
     </form>
     <p class="muted" id="guessFeedback" role="status"></p>
   </section>
@@ -377,15 +383,24 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
 <section id="fake" hidden>
   <p class="eyebrow" id="fakePhase"></p><h1 id="fakeWord" tabindex="-1"></h1><p class="muted" id="fakeLead" role="status"></p>
   <form id="fakeForm" hidden><label id="fakeTextLabel" for="fakeText"></label><input id="fakeText" maxlength="110" autocomplete="off" required><button id="fakeSubmit" type="submit"></button></form>
-  <div class="choices" id="fakeChoices" hidden></div><p id="fakeClock" role="timer"></p><p id="fakeFeedback" role="alert"></p><div class="card" id="fakeResult" hidden></div>
+  <div class="choices" id="fakeChoices" hidden></div><p id="fakeClock" role="timer"></p><p id="fakeFeedback" role="alert"></p>
+  <details class="card" id="fakeResult" hidden><summary id="fakeResultLabel"></summary><div id="fakeResultCards"></div></details>
 </section>
 <section id="telephone" hidden>
-  <p class="eyebrow" id="telephonePhase"></p><h1 id="telephoneLead" tabindex="-1"></h1>
+  <p class="eyebrow" id="telephonePhase"></p>
+  <h1 id="telephoneLead" tabindex="-1" aria-live="polite"></h1>
+  <div class="telephone-phase"><p id="telephoneDetail"></p><p id="telephoneClock" role="timer" hidden></p></div>
+  <p id="telephoneAudiencePrompt" hidden></p>
   <div id="telephonePrevious" hidden></div>
-  <form id="telephoneForm" hidden><canvas id="telephoneCanvas" class="telephone-canvas" width="600" height="400" aria-label="Поле для рисунка"></canvas><button id="telephoneClear" type="button"></button>
+  <form id="telephoneForm" hidden><canvas id="telephoneCanvas" class="telephone-canvas" width="600" height="400" aria-label="Поле для рисунка"></canvas>
     <div id="telephoneTextRow"><label id="telephoneTextLabel" for="telephoneText"></label><input id="telephoneText" maxlength="90" autocomplete="off"></div>
-    <button id="telephoneSubmit" type="submit"></button><button id="telephoneSkip" type="button"></button></form>
-  <p id="telephoneClock" role="timer"></p><p id="telephoneFeedback" role="alert"></p><div id="telephoneReveal" hidden></div>
+    <div class="telephone-actions">
+      <button id="telephoneClear" type="button"></button><button id="telephoneSkip" type="button"></button>
+      <button id="telephoneSubmit" type="submit"></button>
+    </div>
+  </form>
+  <button id="telephoneReaction" type="button" aria-pressed="false" hidden></button>
+  <p id="telephoneFeedback" role="status"></p><div id="telephoneReveal" hidden></div>
 </section>
 <section id="dictation" hidden>
   <p class="eyebrow" id="dictationPhase"></p><h1 id="dictationTitlePhone" tabindex="-1"></h1>
@@ -428,12 +443,12 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
 </section>
 
   <section id="final" hidden>
-    <h1>Итоги</h1>
+    <h1 data-i18n="results">Итоги</h1>
     <div class="card">
       <span class="score" id="place"></span>
       <p id="finalScore"></p>
     </div>
-    <p class="muted">Ведущий может запустить новую игру на ТВ.</p>
+    <p class="muted" data-i18n="finalWait">Ведущий выбирает, во что сыграть дальше.</p>
   </section>
   <p id="error" role="alert"></p>
 </main>
@@ -470,15 +485,42 @@ const embedParameters = new URLSearchParams(location.search);
 const embeddedPlayer = embedParameters.get('shumyEmbed') === 'player';
 const embedParentOrigin = embedParameters.get('shumyParentOrigin') || location.origin;
 const copy = {
-  ru:{ game:'Кто из нас?', drawGame:'Рисуй и угадывай', turn:'Твоя очередь', enterName:'Введи имя', nameVisible:'Имя будет видно на общем экране.', roomCode:'Код комнаты', next:'Дальше', yourName:'Твоё имя', joinGame:'Войти в игру', joining:'Входим…', enterCode:'Введи код', roomRequired:'Введи код комнаты.', codeVisible:'Код комнаты виден на экране ведущего.', invalidCode:'Введи 8 символов: буквы и цифры от 2 до 9', roomNotFound:'Комната не найдена.', enterNameError:'Введи имя', noConnection:'Нет связи с сервером. Попробуй ещё раз.', connectionLost:'Восстанавливаем связь…', connecting:'Подключаемся…', connected:'На связи', lobbyTitle:'Ты в игре!', waiting:'Жди начала игры от ведущего.', leaveRoom:'Назад', roomJoined:'Ты подключился к комнате', playersInRoom:'Игроки в комнате', leaveTitle:'Выйти из комнаты?', leaveCopy:'Ты покинешь эту комнату и вернёшься на страницу входа.', stay:'Остаться', confirmLeave:'Выйти', you:'ты', players:'Игроки'},
-  en:{ game:'Who’s most likely?', drawGame:'Draw and guess', turn:'You’re up', enterName:'Enter your name', nameVisible:'Your name will appear on the shared screen.', roomCode:'Room code', next:'Continue', yourName:'Your name', joinGame:'Join game', joining:'Joining…', enterCode:'Enter room code', roomRequired:'Please enter a room code.', codeVisible:'Find the room code on the host screen.', invalidCode:'Enter 8 characters', roomNotFound:'Room not found.', enterNameError:'Enter your name', noConnection:'Could not reach the server. Try again.', connectionLost:'Reconnecting…', connecting:'Connecting…', connected:'Connected', lobbyTitle:'You’re in!', waiting:'The host will start the game soon.', leaveRoom:'Back', roomJoined:'Connected to the room', playersInRoom:'Players in this room', leaveTitle:'Leave the room?', leaveCopy:'You’ll leave this room and return to the join page.', stay:'Stay here', confirmLeave:'Leave room', you:'you', players:'Players'},
-  kk:{ game:'Кім көбірек?', drawGame:'Сурет сал да тап', turn:'Сенің кезегің', enterName:'Атыңды енгіз', nameVisible:'Атың ортақ экранда көрінеді.', roomCode:'Бөлме коды', next:'Жалғастыру', yourName:'Атың', joinGame:'Ойынға қосылу', joining:'Қосылып жатыр…', enterCode:'Бөлме кодын енгіз', roomRequired:'Бөлме кодын енгіз.', codeVisible:'Бөлме коды жүргізуші экранында.', invalidCode:'8 таңба енгіз: әріптер және 2–9 сандары', roomNotFound:'Бөлме табылмады.', enterNameError:'Атыңды енгіз', noConnection:'Серверге қосылмады. Қайталап көр.', connectionLost:'Қайта қосылып жатыр…', connecting:'Қосылып жатыр…', connected:'Қосылды', lobbyTitle:'Ойынға қосылдың!', waiting:'Жүргізуші ойынды жақында бастайды.', leaveRoom:'Артқа', roomJoined:'Бөлмеге қосылдың', playersInRoom:'Бөлмедегі ойыншылар', leaveTitle:'Бөлмеден шығасың ба?', leaveCopy:'Бөлмеден шығып, қосылу бетіне қайтасың.', stay:'Қалу', confirmLeave:'Шығу', you:'сен', players:'Ойыншылар'}
+  ru:{ game:'Кто из нас?', drawGame:'Рисуй и угадывай', enterName:'Введи имя', nameVisible:'Имя будет видно на общем экране.', roomCode:'Код комнаты', next:'Продолжить', yourName:'Твоё имя', joinGame:'Войти в игру', joining:'Входим…', enterCode:'Введи код', checkingRoom:'Проверяем код…', roomRequired:'Введи код комнаты.', codeVisible:'Код комнаты виден на экране ведущего.', invalidCode:'Сверь 8 символов кода на ТВ. В коде нет 0, O, 1 и I.', roomNotFound:'Комната не найдена. Сверь код на ТВ.', enterNameError:'Введи имя', noConnection:'Нет связи с сервером. Попробуй ещё раз.', connectionLost:'Восстанавливаем связь…', connecting:'Подключаемся…', connected:'На связи', lobbyTitle:'Ты в игре!', waiting:'Ждём, когда ведущий начнёт игру.', choosing:'Ведущий ещё выбирает игру.', playersNeed:'До старта не хватает игроков: {missing}.', playersLimit:'Сейчас игроков {count}, максимум {max}. Ведущий может выбрать другую игру.', scenesUnavailable:'Для этой игры нет доступных сцен.', offline:'Не в сети', leaveRoom:'Назад', roomJoined:'Ты подключился к комнате', playersInRoom:'Игроки в комнате', leaveTitle:'Выйти из комнаты?', leaveCopy:'Ты покинешь эту комнату и вернёшься на страницу входа.', stay:'Остаться', confirmLeave:'Выйти', you:'ты', players:'Игроки',
+    voteRule: 'Нажми имя того, кого, по-твоему, выберут чаще. За быстрый верный выбор больше очков.',
+    drawRule: 'Нарисуй слово без букв и цифр, чтобы его угадали.', guessRule: 'Смотри на рисунок и отправь догадку.', drawGuessPublic: 'Догадки могут появиться на ТВ.',
+    drawRevealWait: 'Скоро откроем слово на общем экране', drawRevealed: 'Было загадано «{word}»', drawPointsWait: 'Скоро покажем очки.',
+    drawRound: 'Ход {round} из {total}', drawFirst: 'Ты рисуешь первым', drawFirstArtist: '{name} рисует первым', drawBy: 'Рисует {name}', drawSecret: 'Нарисуй «{word}»',
+    drawSoon: 'Ход скоро начнётся.', drawOffline: 'Ждём связь, затем можно продолжить рисунок.', drawGuessOffline: 'Ждём связь. Твой текст останется в поле.',
+    drawGuessLabel: 'Твоя догадка', drawSend: 'Отправить', drawSending: 'Отправляем догадку…', drawRetry: 'Не удалось отправить. Попробуй ещё раз.',
+    drawMiss: 'Мимо. Попробуй ещё.', drawCorrect: 'Ты угадал!', drawSolved: 'Ты угадал! +{gain}. Ждём остальных.',
+    drawTotal: 'Очки {score}', drawScore: 'За ход +{gain}.', drawAudience: 'Смотри ход. Сыграешь в следующей партии.',
+    results: 'Итоги', finalWait: 'Ведущий выбирает, во что сыграть дальше.', finalPlace: '{place}-е место', finalPoints: 'Всего очков — {score}', finalNoPoints: 'У тебя 0 очков', finalAudience: 'Сыграешь в следующем раунде' },
+  en:{ game:'Who’s most likely?', drawGame:'Draw and guess', enterName:'Enter your name', nameVisible:'Your name will appear on the shared screen.', roomCode:'Room code', next:'Continue', yourName:'Your name', joinGame:'Join game', joining:'Joining…', enterCode:'Enter room code', checkingRoom:'Checking code…', roomRequired:'Please enter a room code.', codeVisible:'Find the room code on the host screen.', invalidCode:'Check the 8 characters on the TV. The code never uses 0, O, 1 or I.', roomNotFound:'Room not found. Check the code on the TV.', enterNameError:'Enter your name', noConnection:'Could not reach the server. Try again.', connectionLost:'Reconnecting…', connecting:'Connecting…', connected:'Connected', lobbyTitle:'You’re in!', waiting:'Waiting for the host to start the game.', choosing:'The host is still choosing a game.', playersNeed:'Waiting for {missing} more to join.', playersLimit:'There are {count} players. This game allows up to {max}. The host can pick another game.', scenesUnavailable:'There are no playable scenes for this game.', offline:'Away', leaveRoom:'Back', roomJoined:'Connected to the room', playersInRoom:'Players in this room', leaveTitle:'Leave the room?', leaveCopy:'You’ll leave this room and return to the join page.', stay:'Stay here', confirmLeave:'Leave room', you:'you', players:'Players',
+    voteRule: 'Tap the name you think will get the most votes. Fast, correct picks score more.',
+    drawRule: 'Draw the word so others can guess it. Keep letters and numbers off the canvas.', guessRule: 'Look at the drawing and send a guess.', drawGuessPublic: 'Guesses may appear on the TV.',
+    drawRevealWait: 'The shared screen will reveal the word soon', drawRevealed: 'The word was “{word}”', drawPointsWait: 'Points are coming up.',
+    drawRound: 'Turn {round} of {total}', drawFirst: 'You draw first', drawFirstArtist: '{name} draws first', drawBy: '{name} is drawing', drawSecret: 'Draw “{word}”',
+    drawSoon: 'The turn is about to start.', drawOffline: 'Reconnecting so you can keep drawing.', drawGuessOffline: 'Reconnecting. Your guess stays in the field.',
+    drawGuessLabel: 'Your guess', drawSend: 'Send', drawSending: 'Sending your guess…', drawRetry: 'Your guess couldn’t be sent. Try again.',
+    drawMiss: 'Try another guess.', drawCorrect: 'You got it!', drawSolved: 'You got it! +{gain}. Wait for the others.',
+    drawTotal: 'Score {score}', drawScore: 'Turn +{gain}.', drawAudience: 'Watch this turn. You can play in the next game.',
+    results: 'Results', finalWait: 'The host decides what to play next.', finalPlace: 'Place {place}', finalPoints: 'Total points — {score}', finalNoPoints: 'You scored 0 points', finalAudience: 'You can play in the next round' },
+  kk:{ game:'Кім көбірек?', drawGame:'Сурет сал да тап', enterName:'Атыңды енгіз', nameVisible:'Атың ортақ экранда көрінеді.', roomCode:'Бөлме коды', next:'Жалғастыру', yourName:'Атың', joinGame:'Ойынға қосылу', joining:'Қосылып жатыр…', enterCode:'Бөлме кодын енгіз', checkingRoom:'Кодты тексеріп жатырмыз…', roomRequired:'Бөлме кодын енгіз.', codeVisible:'Бөлме коды жүргізуші экранында.', invalidCode:'Экрандағы 8 таңбаны тексер. Кодта 0, O, 1 және I болмайды.', roomNotFound:'Бөлме табылмады. Экрандағы кодты тексер.', enterNameError:'Атыңды енгіз', noConnection:'Серверге қосылмады. Қайталап көр.', connectionLost:'Қайта қосылып жатыр…', connecting:'Қосылып жатыр…', connected:'Қосылды', lobbyTitle:'Ойынға қосылдың!', waiting:'Жүргізуші ойынды бастағанша күте тұр.', choosing:'Жүргізуші ойын таңдап жатыр.', playersNeed:'Бастауға тағы {missing} ойыншы керек.', playersLimit:'Қазір {count} ойыншы бар, ең көбі {max} ойыншы ойнай алады. Жүргізуші басқа ойын таңдай алады.', scenesUnavailable:'Бұл ойынға қолжетімді көріністер жоқ.', offline:'Желіде жоқ', leaveRoom:'Артқа', roomJoined:'Бөлмеге қосылдың', playersInRoom:'Бөлмедегі ойыншылар', leaveTitle:'Бөлмеден шығасың ба?', leaveCopy:'Бөлмеден шығып, қосылу бетіне қайтасың.', stay:'Қалу', confirmLeave:'Шығу', you:'сен', players:'Ойыншылар',
+    voteRule: 'Ең көп дауыс алады деп ойлаған адамды таңда. Тез әрі дұрыс таңдасаң, көбірек ұпай аласың.',
+    drawRule: 'Басқалар табуы үшін сөздің суретін сал. Әріп пен сан қолданба.', guessRule: 'Суретке қара да, болжамыңды жібер.', drawGuessPublic: 'Болжамдар ортақ экранда көрсетілуі мүмкін.',
+    drawRevealWait: 'Жасырылған сөз қазір ортақ экранда ашылады', drawRevealed: 'Жасырылған сөз — «{word}»', drawPointsWait: 'Ұпайларды қазір көрсетеміз.',
+    drawRound: '{total}-ден {round}-кезек', drawFirst: 'Алдымен сен сурет саласың', drawFirstArtist: '{name} бірінші сурет салады', drawBy: '{name} сурет салып жатыр', drawSecret: '«{word}» сөзінің суретін сал',
+    drawSoon: 'Кезек қазір басталады.', drawOffline: 'Байланыс қалпына келгенде сурет салуды жалғастыра аласың.', drawGuessOffline: 'Қайта қосылып жатырмыз. Болжамың өрісте қалады.',
+    drawGuessLabel: 'Болжамың', drawSend: 'Жібер', drawSending: 'Болжам жіберіліп жатыр…', drawRetry: 'Жіберілмеді. Қайта көр.',
+    drawMiss: 'Дұрыс емес. Қайта болжап көр.', drawCorrect: 'Сен таптың!', drawSolved: 'Сен таптың! +{gain}. Қалғандарын күте тұр.',
+    drawTotal: 'Ұпай {score}', drawScore: 'Осы кезекте +{gain}.', drawAudience: 'Осы кезекті көре тұр. Келесі ойында ойнайсың.',
+    results: 'Қорытынды', finalWait: 'Келесі ойынды жүргізуші таңдайды.', finalPlace: '{place}-орын', finalPoints: 'Жалпы ұпай — {score}', finalNoPoints: 'Сенде 0 ұпай', finalAudience: 'Келесі раундта ойнай аласың' }
 }[playerLocale];
-const t = key => copy[key] ?? copy.ru[key] ?? key;
+const t = (key, values = {}) => (copy[key] ?? key).replace(/\{(\w+)\}/g, (token, name) => values[name] ?? token);
 document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = t(element.dataset.i18n); });
 document.querySelectorAll('[data-i18n-aria-label]').forEach(element => { element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel)); });
 $('gameBrand').textContent = '';
-  $('lobbyHeading').textContent = t('lobbyTitle');
+$('lobbyHeading').textContent = t('lobbyTitle');
 document.title = 'Shumy · ' + t('joinGame');
 if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
   $('homeLink').href = `${location.protocol}//${location.hostname}:8080/`;
@@ -493,50 +535,125 @@ const pid = stored('kto.pid') || (crypto.randomUUID?.() ??
   Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join(''));
 save('kto.pid', pid);
 $('name').value = stored('kto.name') || '';
-const room = (embedParameters.get('room') || '').toUpperCase();
-const hasRoom = /^[A-HJ-NP-Z2-9]{8}$/.test(room);
+const roomCodePattern = /^[A-HJ-NP-Z2-9]{8}$/;
+const normalizeCode = value => value.replace(/[\s-]+/g, '').replace(/[a-z]/g, letter => letter.toUpperCase());
+const room = normalizeCode(embedParameters.get('room') || '');
+const hasRoom = roomCodePattern.test(room);
 
 let state = null;
+let gameName = '';
 let connected = false;
-let joining = false;
+let roomConfirmed = false;
+let joinRequest = null;
+let roomEvents = null;
 let pendingVote = null;
 let screen = 'join';
 let embeddedJoinNotified = false;
 let optionsKey = '';
-// without a room code there is nothing to listen to yet, the sketch board still needs an event source
-const events = hasRoom ? new EventSource('./events?' + new URLSearchParams({ room, pid })) : new EventTarget();
-events.addEventListener('missing', () => {
-  events.close();
-  askForRoom(t('roomNotFound'));
-});
 const drawCanvas = $('drawCanvas');
-const drawBoard = Sketch.board(drawCanvas, events);
+const drawEvents = new EventTarget();
+const drawBoard = Sketch.board(drawCanvas, drawEvents);
 const drawClock = Sketch.clock($('drawClock'));
 let drawTurn = null;
+let drawClockSnapshot = null;
+let drawNeedsInk = false;
 let canDraw = false;
 let pointer = null;
 let lastPoint = null;
 let color = 0;
 let width = 11;
 let inkQueue = [];
-let inkBusy = false;
+let inkRequest = null;
 let clearQueued = false;
 let guessPending = null;
 let guessFeedback = '';
 
-events.onmessage = event => {
-  state = JSON.parse(event.data);
+function resetLocalInk() {
+  inkRequest?.abort();
+  inkRequest = null;
+  inkQueue = [];
+  clearQueued = false;
+  pointer = null;
+}
+
+function fitGuessKeyboard() {
+  const viewport = window.visualViewport;
+  const guessing = state?.phase === 'draw' && state.drawing.artist !== state.selfId;
+  const compact = (viewport?.height ?? innerHeight) < 440 ||
+    document.documentElement.clientHeight - (viewport?.height ?? innerHeight) > 100;
+  document.documentElement.toggleAttribute('data-draw-keyboard', guessing && compact);
+}
+
+window.visualViewport?.addEventListener('resize', fitGuessKeyboard);
+window.addEventListener('resize', fitGuessKeyboard);
+fitGuessKeyboard();
+
+function closeRoomEvents() {
+  const source = roomEvents;
+  roomEvents = null;
+  source?.close();
+}
+
+function roomMissing(message) {
+  closeRoomEvents();
+  roomConfirmed = false;
+  connected = false;
+  joinRequest?.abort();
+  state = null;
+  gameName = '';
+  $('gameBrand').textContent = '';
+  $('roomInput').value = room;
+  askForRoom(message);
+  $('roomInput').setAttribute('aria-invalid', 'true');
+  render();
+}
+
+function openRoomEvents() {
+  closeRoomEvents();
+  drawNeedsInk = true;
+  const source = new EventSource('./events?' + new URLSearchParams({ room, pid }));
+  roomEvents = source;
+  source.onmessage = event => {
+    if (roomEvents === source) receiveRoomSnapshot(event);
+  };
+  source.onerror = () => {
+    if (roomEvents !== source) return;
+    connected = false;
+    drawNeedsInk = true;
+    if (drawTurn) resetLocalInk();
+    render();
+    if (!state && !$('joinForm').hidden) $('joinStatus').textContent = t('connectionLost');
+  };
+  source.addEventListener('missing', () => {
+    if (roomEvents === source) roomMissing(t('roomNotFound'));
+  });
+  source.addEventListener('ink', event => {
+    if (roomEvents !== source) return;
+    drawEvents.dispatchEvent(new MessageEvent('ink', { data: event.data }));
+    if (drawNeedsInk && drawTurn) {
+      const ink = JSON.parse(event.data);
+      if (ink.id === drawTurn && ink.reset) {
+        drawNeedsInk = false;
+        render();
+      }
+    }
+  });
+}
+
+function receiveRoomSnapshot(event) {
+  const snapshot = JSON.parse(event.data);
+  if (drawTurn && snapshot.inkSession !== state?.inkSession) resetLocalInk();
+  state = snapshot;
   document.documentElement.dataset.gameMode = state.mode;
-  const gameName = state.mode === 'dictation' ? DictationUi.t(playerLocale, 'game') : state.mode === 'monster' ? MonsterUi.t(playerLocale, 'game') : state.mode === 'tower' ? TowerUi.t(playerLocale, 'game') : state.mode === 'impostor' ? ImpostorUi.t(playerLocale, 'game') : state.mode === 'show' ? ShowUi.t(playerLocale, 'game') : state.mode === 'telephone' ? TelephoneUi.t(playerLocale, 'game') : state.mode === 'fake' ? FakeUi.t(playerLocale, 'game') : state.mode === 'duel' ? DuelUi.t(playerLocale, 'game') : state.mode === 'quiz' ? QuizUi.t(playerLocale, 'game') : state.mode === 'crowd' ? CrowdUi.t(playerLocale, 'game') : state.mode === 'dub' ? Dub.strings(playerLocale)('game') : state.mode === 'draw' ? t('drawGame') : state.mode === 'vote' ? t('game') : '';
+  gameName = state.mode === 'dictation' ? DictationUi.t(playerLocale, 'game') : state.mode === 'monster' ? MonsterUi.t(playerLocale, 'game') : state.mode === 'tower' ? TowerUi.t(playerLocale, 'game') : state.mode === 'impostor' ? ImpostorUi.t(playerLocale, 'game') : state.mode === 'show' ? ShowUi.t(playerLocale, 'game') : state.mode === 'telephone' ? TelephoneUi.t(playerLocale, 'game') : state.mode === 'fake' ? FakeUi.t(playerLocale, 'game') : state.mode === 'duel' ? DuelUi.t(playerLocale, 'game') : state.mode === 'quiz' ? QuizUi.t(playerLocale, 'game') : state.mode === 'crowd' ? CrowdUi.t(playerLocale, 'game') : state.mode === 'dub' ? Dub.strings(playerLocale)('game') : state.mode === 'draw' ? t('drawGame') : state.mode === 'vote' ? t('game') : '';
   $('gameBrand').textContent = gameName;
   document.title = gameName ? `${gameName} · Шуми` : `Shumy · ${t('joinGame')}`;
+  const me = currentPlayer();
+  if (me) confirmName(me.name);
+  roomConfirmed = true;
   connected = true;
   render();
-};
-events.onerror = () => {
-  connected = false;
-  render();
-};
+}
 
 async function post(action, payload, signal) {
   const response = await fetch('./api/' + action, {
@@ -546,7 +663,11 @@ async function post(action, payload, signal) {
     signal,
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error || (playerLocale === 'en' ? 'Please try again' : playerLocale === 'kk' ? 'Қайталап көр' : 'Попробуй ещё раз'));
+  if (!response.ok) {
+    const error = new Error(result.error || (playerLocale === 'en' ? 'Please try again' : playerLocale === 'kk' ? 'Қайталап көр' : 'Попробуй ещё раз'));
+    error.missing = result.missing === true;
+    throw error;
+  }
   return result;
 }
 
@@ -560,12 +681,21 @@ function playerDot(color) {
 function makePill(player) {
   const pill = document.createElement('li');
   pill.className = 'pill' + (player.online ? '' : ' off');
+  const name = document.createElement('span');
+  name.className = 'roster-name';
+  name.textContent = player.name + (player.id === state.selfId ? ` (${t('you')})` : '');
+  if (!player.online) {
+    const status = document.createElement('small');
+    status.className = 'roster-status';
+    status.textContent = t('offline');
+    name.append(status);
+  }
   if (player.avatar) {
     const monster = document.createElement('span');
     monster.className = 'player-avatar monster-avatar';
     monster.title = AvatarArt.avatarTitle(player.avatar, playerLocale);
     monster.innerHTML = AvatarArt.avatarSvg(player.avatar);
-    pill.append(monster, player.name + (player.id === state.selfId ? ` (${t('you')})` : ''));
+    pill.append(monster, name);
     return pill;
   }
   const avatar = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -583,7 +713,7 @@ function makePill(player) {
   body.setAttribute('stroke-width', '2');
   body.setAttribute('stroke-linecap', 'round');
   avatar.append(head, body);
-  pill.append(avatar, player.name + (player.id === state.selfId ? ` (${t('you')})` : ''));
+  pill.append(avatar, name);
   return pill;
 }
 
@@ -612,38 +742,52 @@ $('drawWidth').onclick = () => {
 
 function renderDrawing(me) {
   const turn = state.drawing;
+  const intro = state.phase === 'draw-intro';
   const revealed = state.phase === 'draw-result';
   if (drawTurn !== turn.id) {
     drawTurn = turn.id;
-    inkQueue = [];
-    clearQueued = false;
-    pointer = null;
+    resetLocalInk();
     guessPending = null;
     guessFeedback = '';
     $('guessInput').value = '';
   }
   drawBoard.select(turn.id);
-  drawClock(state.remainingMs);
-  $('drawClock').hidden = revealed;
+  if (drawClockSnapshot !== state) {
+    drawClockSnapshot = state;
+    drawClock(state.remainingMs);
+  }
   const artist = turn.artist === me.id;
   const solved = turn.solved.includes(me.id);
   const playing = state.drawRoute.some(player => player.id === me.id);
   const artistName = state.drawRoute.find(player => player.id === turn.artist).name;
-  canDraw = artist && !revealed && connected;
-  $('drawRound').textContent = `Ход ${state.round} из ${state.totalRounds}`;
-  $('drawHeading').textContent = revealed ? turn.word : artist ? state.secretWord : `Рисует ${artistName}`;
-  $('drawClue').textContent = revealed ? 'Ответ' : artist ? 'Твоё секретное слово' : `${turn.category} / ${turn.mask}`;
-  $('drawClue').className = revealed || artist ? 'muted' : 'sketch-mask';
+  canDraw = artist && state.phase === 'draw' && connected && !drawNeedsInk && Boolean(state.inkSession);
+  $('drawRound').textContent = t('drawRound', { round: state.round, total: state.totalRounds });
+  $('drawTotal').textContent = t('drawTotal', { score: me.score });
+  $('drawClock').hidden = revealed;
+  const title = revealed ? (turn.word ? 'drawRevealed' : 'drawRevealWait')
+    : intro ? (artist ? 'drawFirst' : 'drawFirstArtist') : artist ? 'drawSecret' : 'drawBy';
+  $('drawHeading').textContent = t(title, { name: artistName, word: revealed ? turn.word : state.secretWord });
+  $('drawClue').textContent = !intro && !revealed && !artist ? `${turn.category} / ${turn.mask}` : '';
+  $('drawClue').className = 'sketch-mask';
+  $('drawRule').hidden = revealed || (!artist && (solved || !playing));
+  $('drawRule').textContent = t(artist ? (connected || intro ? 'drawRule' : 'drawOffline') : intro ? 'guessRule' : 'drawGuessPublic');
+  drawCanvas.hidden = intro;
   drawCanvas.classList.toggle('editable', canDraw);
-  $('drawTools').hidden = !artist || revealed;
+  $('drawTools').hidden = !artist || intro || revealed;
   $('drawClear').disabled = !canDraw || clearQueued;
-  $('guessForm').hidden = artist || revealed || solved || !playing;
+  $('guessForm').hidden = artist || intro || revealed || solved || !playing;
   $('guessButton').disabled = !connected || !!guessPending;
+  fitGuessKeyboard();
   const gain = turn.gained[me.id] ?? 0;
-  $('guessFeedback').textContent = revealed ? `+${gain} очков за ход. Всего ${me.score}`
-    : artist ? 'Рисуй без букв и цифр'
-    : solved ? `Угадано! +${gain} очков`
-    : playing ? guessFeedback : 'Вступишь в следующей партии';
+  const feedback = !connected ? (intro || revealed || solved || !playing ? 'connectionLost' : artist ? '' : 'drawGuessOffline')
+    : revealed ? (turn.showPoints ? 'drawScore' : turn.word ? 'drawPointsWait' : '')
+    : !playing ? 'drawAudience'
+    : intro ? 'drawSoon'
+    : solved ? 'drawSolved'
+    : guessPending ? 'drawSending'
+    : guessFeedback;
+  const status = t(feedback, { gain });
+  if ($('guessFeedback').textContent !== status) $('guessFeedback').textContent = status;
 }
 
 function addInk(event) {
@@ -679,18 +823,25 @@ $('drawClear').onclick = () => {
 };
 
 setInterval(async () => {
-  if (!canDraw || inkBusy || (!inkQueue.length && !clearQueued)) return;
-  const turnId = drawTurn;
+  if (!canDraw || inkRequest || (!inkQueue.length && !clearQueued)) return;
+  const { inkSession } = state;
   const clear = clearQueued;
-  const payload = clear ? { turnId, clear } : { turnId, segments: inkQueue.splice(0, 96) };
-  inkBusy = true;
+  const payload = { turnId: drawTurn, inkSession, ...(clear ? { clear } : { segments: inkQueue.splice(0, 96) }) };
+  const request = new AbortController();
+  const timeout = window.setTimeout(() => request.abort(), 4000);
+  inkRequest = request;
   try {
-    await post('ink', payload, AbortSignal.timeout(4000));
-  } catch (error) {
-    if (drawTurn === turnId && canDraw) $('error').textContent = error.message;
+    await post('ink', payload, request.signal);
+  } catch {
+    if (inkRequest !== request) return;
+    resetLocalInk();
+    connected = false;
+    render();
+    openRoomEvents();
   } finally {
-    inkBusy = false;
-    if (drawTurn === turnId && clear) {
+    window.clearTimeout(timeout);
+    if (inkRequest === request) {
+      inkRequest = null;
       clearQueued = false;
       $('drawClear').disabled = !canDraw;
     }
@@ -704,14 +855,14 @@ $('guessForm').onsubmit = async event => {
   if (!text) return;
   const turnId = drawTurn;
   guessPending = turnId;
-  $('guessButton').disabled = true;
+  render();
   try {
     const result = await post('guess', { turnId, text }, AbortSignal.timeout(4000));
     if (drawTurn !== turnId) return;
-    guessFeedback = result.correct ? 'Угадано!' : 'Мимо. Попробуй ещё';
-    if (!result.correct) $('guessInput').select();
-  } catch (error) {
-    if (drawTurn === turnId) guessFeedback = error.message;
+    guessFeedback = result.correct ? 'drawCorrect' : 'drawMiss';
+    if (!result.correct && document.activeElement === $('guessInput')) $('guessInput').select();
+  } catch {
+    if (drawTurn === turnId) guessFeedback = 'drawRetry';
   } finally {
     if (guessPending === turnId) {
       guessPending = null;
@@ -720,8 +871,22 @@ $('guessForm').onsubmit = async event => {
   }
 };
 
+function currentPlayer() {
+  return state?.players.find(player => player.id === state.selfId);
+}
+
+function canJoin() {
+  return roomConfirmed && !joinRequest && !currentPlayer();
+}
+
+function confirmName(name) {
+  if (stored('kto.name') !== name) save('kto.name', name);
+  $('name').value = name;
+  $('joinError').textContent = '';
+}
+
 function render() {
-  const me = state?.players.find(player => player.id === state.selfId);
+  const me = currentPlayer();
   const nextScreen = !me ? 'join' : state.phase === 'dictation' ? 'dictation' : state.phase === 'monster' ? 'monster' : state.phase === 'tower' ? 'tower' : state.phase === 'impostor' ? 'impostor' : state.phase === 'show' ? 'show' : state.phase === 'telephone' ? 'telephone' : state.phase === 'fake' ? 'fake' : state.phase === 'duel' ? 'duel' : state.phase === 'quiz' ? 'quiz' : state.phase === 'crowd' ? 'crowd' : state.phase === 'dub' ? 'dub' : state.drawing ? 'sketch' : state.phase;
   if (screen !== nextScreen) {
     $('error').textContent = '';
@@ -737,13 +902,19 @@ function render() {
       window.parent.postMessage({ type:'shumy-player-joined' }, embedParentOrigin);
     }
   }
-  $('connection').textContent = connected ? t('connected') : state ? t('connectionLost') : t('connecting');
+  const connection = connected ? t('connected') : state ? t('connectionLost') : t('connecting');
+  $('connection').textContent = connection;
+  $('joinStatus').hidden = connected || $('joinForm').hidden;
+  $('joinStatus').textContent = connection;
   $('connection').classList.toggle('is-connected', connected);
-  $('joinButton').disabled = joining || !connected;
-  $('joinButton').querySelector('span').textContent = joining ? t('joining') : t('joinGame');
+  $('joinButton').disabled = !canJoin();
+  $('joinButton').querySelector('span').textContent = joinRequest ? t('joining') : t('joinGame');
   if (screen !== 'sketch') {
+    if (drawTurn) resetLocalInk();
     canDraw = false;
     drawTurn = null;
+    drawClockSnapshot = null;
+    drawNeedsInk = false;
     drawBoard.select(null);
   }
   if (screen === 'dub') DubPhone.render(state, connected);
@@ -761,9 +932,13 @@ function render() {
 
   if (pendingVote && (screen !== 'question' || pendingVote.round !== state.round || me.voted)) pendingVote = null;
   if (screen === 'lobby') {
-    $('lobbyMode').textContent = state.mode === 'dictation' ? DictationUi.t(playerLocale, 'lobby') : state.mode === 'monster' ? MonsterUi.t(playerLocale, 'lobby') : state.mode === 'tower' ? TowerUi.t(playerLocale, 'lobby') : state.mode === 'impostor' ? ImpostorUi.t(playerLocale, 'lobby') : state.mode === 'show' ? ShowUi.t(playerLocale, 'lobby') : state.mode === 'telephone' ? TelephoneUi.t(playerLocale, 'lobby') : state.mode === 'fake' ? FakeUi.t(playerLocale, 'lobby') : state.mode === 'duel' ? DuelUi.t(playerLocale, 'lobbyMode') : state.mode === 'quiz' ? QuizUi.t(playerLocale, 'lobbyMode') : state.mode === 'crowd' ? CrowdUi.t(playerLocale, 'lobbyMode') : state.mode === 'dub' ? Dub.strings(playerLocale)('lobbyMode') : state.mode === 'draw'
-      ? (playerLocale === 'en' ? 'Draw and guess. Everyone gets a turn.' : playerLocale === 'kk' ? 'Сурет сал да тап. Әркім кезек алады.' : 'Рисуй и угадывай. У каждого будет один ход')
-      : t('waiting');
+    const modeHeading = $('lobbyMode');
+    modeHeading.hidden = !gameName;
+    if (modeHeading.textContent !== gameName) modeHeading.textContent = gameName;
+    const start = state.lobbyStart;
+    const reason = !connected ? 'connectionLost' : start.reason === 'chooseFirst' ? 'choosing' : start.reason ?? 'waiting';
+    const wait = t(reason, start);
+    if ($('lobbyWait').textContent !== wait) $('lobbyWait').textContent = wait;
     $('roster').setAttribute('aria-label', t('players'));
     $('roster').replaceChildren(...state.players.map(makePill));
   } else if (screen === 'sketch') {
@@ -788,6 +963,7 @@ function render() {
       }));
     }
     $('voted').hidden = !me.voted;
+    $('voteRule').hidden = me.voted || state.round !== 1;
     $('choices').hidden = me.voted;
     for (const button of $('choices').children) button.disabled = !connected || !!pendingVote;
   } else if (screen === 'reveal') {
@@ -797,11 +973,10 @@ function render() {
     $('gained').textContent = '+' + (state.results.gained[me.id] ?? 0);
     $('roundTotal').textContent = `Всего очков: ${me.score}`;
   } else if (screen === 'final') {
-    const ranked = state.players.filter(p => state.mode !== 'draw' || state.drawRoute.some(player => player.id === p.id))
-      .sort((a, b) => b.score - a.score);
-    const place = ranked.indexOf(me) + 1;
-    $('place').textContent = place ? `${place}-е место` : 'Ты в лобби';
-    $('finalScore').textContent = place ? `Всего очков: ${me.score}` : 'Сможешь сыграть в следующей партии';
+    const standing = state.standings.find(player => player.id === me.id);
+    $('place').textContent = standing?.place ? t('finalPlace', standing) : t(standing ? 'finalNoPoints' : 'finalAudience');
+    $('finalScore').hidden = !standing?.place;
+    $('finalScore').textContent = standing?.place ? t('finalPoints', me) : '';
   }
 }
 
@@ -810,80 +985,104 @@ function askForRoom(message = '') {
   $('joinForm').hidden = true;
   document.querySelector('#join h1').textContent = t('enterCode');
   document.querySelector('#join .join-copy').textContent = t('codeVisible');
-  $('error').textContent = message;
+  $('joinError').textContent = message;
 }
-if (!hasRoom) askForRoom();
+if (!hasRoom) {
+  $('roomInput').value = room;
+  askForRoom(room ? t('invalidCode') : '');
+  if (room) $('roomInput').setAttribute('aria-invalid', 'true');
+}
+
+$('roomInput').oninput = () => {
+  $('roomInput').removeAttribute('aria-invalid');
+  $('joinError').textContent = '';
+};
+
+function checkRoom(code) {
+  return new Promise((resolve, reject) => {
+    const probe = new EventSource('./events?' + new URLSearchParams({ room:code }));
+    function finish(callback, value) {
+      window.clearTimeout(timeout);
+      probe.close();
+      callback(value);
+    }
+    const timeout = window.setTimeout(() => finish(reject), 4000);
+    probe.onmessage = () => finish(resolve, true);
+    probe.addEventListener('missing', () => finish(resolve, false));
+    probe.onerror = () => finish(reject);
+  });
+}
 
 // reload only after the room code resolves to a live room
 $('roomForm').onsubmit = async event => {
   event.preventDefault();
-  if (joining) return;
-  const code = $('roomInput').value.trim().toUpperCase();
-  if (!code) {
-    $('error').textContent = t('roomRequired');
-    $('roomInput').focus();
+  const button = $('roomButton');
+  if ($('roomForm').hidden || button.disabled) return;
+  const input = $('roomInput');
+  const code = normalizeCode(input.value);
+  input.value = code;
+  if (!roomCodePattern.test(code)) {
+    $('joinError').textContent = t(code ? 'invalidCode' : 'roomRequired');
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
     return;
   }
-  if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) {
-    $('error').textContent = t('invalidCode');
-    $('roomInput').focus();
-    return;
-  }
-  joining = true;
-  $('error').textContent = '';
+  button.disabled = true;
+  button.querySelector('span').textContent = t('checkingRoom');
+  input.removeAttribute('aria-invalid');
+  $('joinError').textContent = '';
   try {
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 4000);
-    let reader;
-    try {
-      const params = new URLSearchParams({ room:code });
-      const response = await fetch('./events?' + params, { signal:controller.signal });
-      if (!response.ok || !response.headers.get('content-type')?.includes('text/event-stream')) throw new Error(t('noConnection'));
-      reader = response.body?.getReader();
-      if (!reader) throw new Error(t('noConnection'));
-      const firstEvent = await reader.read();
-      const payload = new TextDecoder().decode(firstEvent.value || new Uint8Array());
-      if (firstEvent.done || payload.includes('event: missing')) {
-        $('error').textContent = t('roomNotFound');
-        $('roomInput').focus();
-        return;
-      }
-    } finally {
-      window.clearTimeout(timeout);
-      await reader?.cancel().catch(() => {});
-      controller.abort();
+    const found = await checkRoom(code);
+    if (input.value !== code) return;
+    if (found) {
+      const params = new URLSearchParams(location.search);
+      params.set('room', code);
+      location.search = params;
+    } else {
+      $('joinError').textContent = t('roomNotFound');
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
     }
-    const params = new URLSearchParams(location.search);
-    params.set('room', code);
-    location.search = params;
-  } catch (error) {
-    $('error').textContent = error.name === 'AbortError' ? t('noConnection') : error.message;
-    $('roomInput').focus();
+  } catch {
+    if (input.value !== code) return;
+    $('joinError').textContent = t('noConnection');
+    input.focus();
   } finally {
-    joining = false;
+    button.disabled = false;
+    button.querySelector('span').textContent = t('next');
   }
 };
 
 $('joinForm').onsubmit = async event => {
   event.preventDefault();
-  if (joining || !connected) return;
+  if (!canJoin()) return;
   const name = $('name').value.trim();
   if (!name) {
-    $('error').textContent = t('enterNameError');
+    $('joinError').textContent = t('enterNameError');
     $('name').focus();
     return;
   }
-  joining = true;
-  $('error').textContent = '';
+  const controller = new AbortController();
+  joinRequest = controller;
+  $('joinError').textContent = '';
   render();
+  const timeout = window.setTimeout(() => controller.abort(), 4000);
   try {
-    const result = await post('join', { name });
-    save('kto.name', result.name);
-    $('name').value = result.name;
+    if (!connected) openRoomEvents();
+    const result = await post('join', { name }, controller.signal);
+    if (roomConfirmed) confirmName(currentPlayer()?.name ?? result.name);
   } catch (error) {
-    $('error').textContent = error instanceof TypeError ? t('noConnection') : error.message;
+    if (!roomConfirmed) return;
+    if (error.missing) {
+      roomMissing(error.message);
+      return;
+    }
+    const me = currentPlayer();
+    if (me) confirmName(me.name);
+    else $('joinError').textContent = controller.signal.aborted || error instanceof TypeError ? t('noConnection') : error.message;
   } finally {
-    joining = false;
+    window.clearTimeout(timeout);
+    joinRequest = null;
     render();
   }
 };
@@ -893,7 +1092,7 @@ $('stayInRoom').onclick = () => $('leaveRoomDialog').close();
 $('confirmLeave').onclick = async () => {
   $('confirmLeave').disabled = true;
   try { await post('leave', {}, AbortSignal.timeout(1500)); } catch {}
-  events.close();
+  closeRoomEvents();
   if (embeddedPlayer) {
     window.parent.postMessage({ type:'shumy-player-leave' }, embedParentOrigin);
     return;
@@ -922,7 +1121,8 @@ $('choices').onclick = async event => {
 DubPhone.init({ $, room, pid, locale: playerLocale });
 CrowdUi.initPhone({ $, room, pid, locale: playerLocale });
 QuizUi.initPhone({ $, room, pid, locale: playerLocale });
-DuelUi.initPhone({ $, room, pid, locale: playerLocale });
+const finalWait = t('finalWait');
+DuelUi.initPhone({ $, room, pid, locale: playerLocale, finalWait });
 FakeUi.initPhone({ $, room, pid, locale: playerLocale });
 TelephoneUi.initPhone({ $, room, pid, locale: playerLocale });
 DictationUi.initPhone({ $, room, pid, locale: playerLocale });
@@ -930,6 +1130,10 @@ ShowUi.initPhone({ $, room, pid, locale: playerLocale });
 ImpostorUi.initPhone({ $, room, pid, locale: playerLocale });
 TowerUi.initPhone({ $, room, pid, locale: playerLocale });
 MonsterUi.initPhone({ $, room, pid, locale: playerLocale });
+if (hasRoom) {
+  openRoomEvents();
+  render();
+}
 </script>
 </body>
 </html>

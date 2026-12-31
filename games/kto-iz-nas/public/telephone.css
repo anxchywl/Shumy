@@ -2,5 +2,288 @@
 .telephone-canvas[hidden],#telephoneTextRow[hidden]{display:none}
 #telephonePrevious .telephone-canvas,#telephoneReveal .telephone-canvas{width:100%}
 #telephoneText{width:100%}
-#telephoneCards{display:grid;gap:1rem;overflow:auto;max-height:65vh}
 #telephoneReveal{display:grid;gap:1rem}
+
+:root:not([data-theme="dark"])[data-game-mode="telephone"] { --muted:#5f655c; }
+[data-game-mode="telephone"] #inviteLink { font-size:1.375rem; }
+
+#telephoneStatus {
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:2vw;
+}
+#telephoneStatus[data-chains="1"] { grid-template-columns:minmax(0, 1fr); }
+#telephoneStatus .duel-card {
+  min-width:0;
+  align-content:center;
+  gap:clamp(.65rem, 2vh, 1.5rem);
+  padding:clamp(1rem, 2.6vh, 2rem);
+  margin:0;
+}
+#telephoneStatus h2 {
+  color:var(--muted);
+  font-size:clamp(1.1rem, 2.8vh, 2.25rem);
+}
+.telephone-current {
+  display:grid;
+  gap:.2em;
+  font-size:clamp(1.25rem, 4.1vh, 3.25rem);
+  line-height:1.12;
+  overflow-wrap:anywhere;
+}
+.telephone-current strong { font-size:1.35em; }
+.telephone-timer { font-size:1.15em; font-weight:800; font-variant-numeric:tabular-nums; }
+#telephoneStatus .telephone-count { font-size:clamp(1.1rem, 4.1vh, 3.25rem); font-weight:750; }
+
+@media (min-width:90rem) and (min-height:48rem) {
+  [data-game-mode="telephone"] #s-lobby .room-code span { font-size:44px; }
+  [data-game-mode="telephone"] #roomCode { font-size:clamp(44px, 3.4vw, 64px); }
+  #telephoneStatus .telephone-current,
+  #telephoneStatus .telephone-count { font-size:clamp(44px, 4.8vh, 56px); }
+}
+
+.telephone-queue {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.35rem;
+  color:var(--muted);
+  list-style:none;
+}
+.telephone-queue li {
+  display:grid;
+  flex:1 1 6rem;
+  justify-items:center;
+  align-content:start;
+  gap:.35rem;
+  min-width:0;
+  border:2px solid transparent;
+  border-radius:.75rem;
+  padding:.5rem .25rem;
+  font-size:clamp(1rem, 2.4vh, 1.8rem);
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.telephone-queue li[aria-current] { border-color:var(--accent); color:var(--text); font-weight:800; }
+.telephone-queue .is-done .player-avatar { opacity:.65; }
+#telephoneReplayHint { color:var(--muted); }
+
+[data-player-screen="telephone"] main { padding:1rem; }
+[data-player-screen="telephone"] header { margin-bottom:.65rem; padding-bottom:.5rem; }
+[data-player-screen="telephone"] header :is(a, button) {
+  display:inline-flex;
+  align-items:center;
+  min-width:44px;
+  min-height:44px;
+}
+#telephone { width:min(100%, 32rem); margin-inline:auto; overflow-wrap:anywhere; }
+#telephoneLead { margin:.45rem 0 .55rem; font-size:clamp(1.4rem, 6vw, 2rem); }
+.telephone-phase { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.25rem .75rem; }
+.telephone-phase p { margin:0; }
+#telephoneClock { font-weight:750; font-variant-numeric:tabular-nums; }
+#telephoneDetail, #telephoneFeedback { margin:.5rem 0 0; color:var(--muted); }
+#telephoneDetail:empty, #telephoneFeedback:empty { display:none; }
+.telephone-waiting {
+  display:grid;
+  gap:.55rem;
+  margin:.85rem 0 0;
+  padding:0;
+  list-style:none;
+}
+.telephone-waiting[hidden] { display:none; }
+.telephone-waiting li {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto;
+  align-items:baseline;
+  gap:.3rem .75rem;
+  padding:.65rem .75rem;
+  border:1px solid var(--edge);
+  border-radius:.75rem;
+  background:var(--surface);
+}
+.telephone-waiting li > :nth-child(2) { text-align:end; color:var(--muted); }
+.telephone-waiting [role="timer"] { font-weight:750; font-variant-numeric:tabular-nums; }
+#telephoneAudiencePrompt { margin:.75rem 0 0; font-weight:750; }
+#telephonePrevious .duel-card { margin:0; padding:.55rem .65rem; gap:.2rem; }
+#telephonePrevious p { margin:0; font-weight:750; }
+#telephonePrevious .telephone-canvas, #telephoneCanvas {
+  width:min(100%, 25.5svh, 18rem);
+  min-width:min(100%, 12rem);
+  margin-inline:auto;
+}
+#telephoneForm { gap:.45rem; margin-top:.55rem; }
+#telephoneText { font-size:1rem; min-height:44px; padding:.5rem .75rem; }
+#telephoneText:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.telephone-actions {
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:.4rem;
+}
+.telephone-actions button { min-height:44px; padding:.4rem .25rem; line-height:1.2; }
+#telephoneClear, #telephoneSkip { background:var(--surface); color:var(--text); }
+#telephoneSkip { grid-column:2; }
+#telephoneSubmit { grid-column:1 / -1; }
+#telephoneReaction { width:100%; min-height:44px; margin-top:.75rem; }
+#telephoneReaction:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+#telephoneReaction[aria-disabled="true"] { cursor:default; transform:none; filter:none; box-shadow:none; }
+#telephoneReaction[aria-pressed="true"] { background:var(--surface); color:var(--text); transition:none; }
+#telephone.is-captioning .telephone-actions { grid-template-columns:minmax(6.5rem, 1fr) 2fr; }
+#telephone.is-captioning :is(#telephoneSkip, #telephoneSubmit) { grid-column:auto; }
+[data-player-screen="telephone"] main:has(.is-captioning #telephoneText:focus) {
+  justify-content:flex-start;
+  min-height:var(--telephone-viewport, 100dvh);
+  padding-block:.35rem;
+}
+#telephone.is-captioning:has(#telephoneText:focus) #telephonePrevious .telephone-canvas {
+  width:min(100%, clamp(7rem, calc(var(--telephone-viewport, 100dvh) * .37), 13rem));
+  min-width:0;
+}
+
+@media (max-width:55rem) {
+  #telephoneStatus { grid-template-columns:minmax(0, 1fr); }
+  .telephone-current { font-size:1.25rem; }
+  .telephone-queue li { flex-basis:4.5rem; }
+}
+
+@media (max-height:680px) {
+  [data-player-screen="telephone"] main { padding:.6rem .85rem; }
+  [data-player-screen="telephone"] header { margin-bottom:.4rem; padding-bottom:.3rem; }
+}
+
+#s-telephone .duel-main { width:100%; gap:1.4vh; }
+#telephoneTitle, #telephoneFrameClock, .telephone-progress, #telephoneRule {
+  font-size:clamp(1.25rem, 4.2vh, 3.5rem);
+  line-height:1.15;
+  overflow-wrap:anywhere;
+}
+#telephoneRule { font-weight:750; }
+#telephoneFrameMeta:not([hidden]) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.35rem 1rem;
+  min-width:0;
+}
+#telephoneReactions {
+  padding:.15em .4em;
+  border-radius:.25em;
+  font-size:clamp(1.25rem, 4.1vh, 3.25rem);
+  line-height:1;
+  white-space:nowrap;
+}
+#telephoneReactions.has-applause { background:var(--accent-soft); }
+#telephoneReactions strong {
+  display:inline-block;
+  color:var(--accent);
+  font-size:clamp(44px, 6.3vh, 5rem);
+  font-variant-numeric:tabular-nums;
+}
+#telephoneHostConnection { color:var(--text); font-size:clamp(1rem, 3vh, 2.5rem); font-weight:750; }
+#s-telephone .btn:disabled { opacity:1; background:var(--edge); color:var(--text); }
+#telephoneExample {
+  display:grid;
+  grid-template-columns:minmax(0, 3fr) minmax(0, 2fr);
+  align-items:center;
+  gap:1.25rem;
+  font-size:clamp(1.25rem, 4.2vh, 3.5rem);
+  font-weight:750;
+}
+#telephoneExample .duel-card {
+  margin:0;
+  padding:.5rem 1rem;
+  align-items:center;
+}
+#telephoneExample .duel-card:first-child {
+  grid-template-columns:minmax(0, 1fr) minmax(0, 26vh);
+}
+#telephoneExample .duel-card p { font-size:inherit; line-height:1.14; }
+#telephoneExample > [hidden] { display:none; }
+#telephoneExample .telephone-canvas { width:min(100%, 26vh); justify-self:center; }
+
+#telephoneCards {
+  display:grid;
+  gap:.6rem;
+}
+#telephoneCards .duel-card {
+  min-width:0;
+  margin:0;
+  gap:.4rem;
+  justify-items:center;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+#telephoneCards .duel-card p {
+  margin:0;
+  font-size:clamp(1.4rem, 4.3vh, 3.8rem);
+  line-height:1.12;
+  font-weight:800;
+}
+#telephoneCards > .duel-card {
+  align-content:center;
+  min-height:48vh;
+}
+#telephoneCards > .duel-card p { font-size:clamp(1.75rem, 8vh, 6rem); max-width:24ch; }
+#telephoneCards .telephone-canvas { width:min(100%, 71vh); }
+.telephone-attribution { display:flex; align-items:center; gap:.45em; min-width:0; }
+#telephoneCards .telephone-attribution {
+  font-size:clamp(1.15rem, 4.1vh, 3rem);
+  line-height:1.1;
+}
+.telephone-pair, .telephone-comparison {
+  display:grid;
+  min-width:0;
+  gap:.65rem;
+  align-content:start;
+}
+#telephoneCards > .telephone-pair[data-layout="new-drawing"] { grid-template-columns:minmax(0, 2fr) minmax(0, 3fr); align-items:center; }
+#telephoneCards > .telephone-pair[data-layout="new-caption"] { grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); align-items:center; }
+#telephoneCards > .telephone-pair > :last-child p,
+#telephoneCards:not(.is-result) .telephone-comparison > .duel-card p {
+  font-size:clamp(1.5rem, 6.5vh, 5rem);
+}
+@media (min-width:90rem) and (min-height:48rem) {
+  #telephoneCards > .telephone-pair[data-layout] .telephone-canvas { width:min(100%, 94vh); }
+  #telephoneCards > .telephone-pair[data-layout="new-caption"] > :last-child p { font-size:clamp(1.5rem, 5.9vh, 5rem); }
+}
+.telephone-pair > :not(:last-child) { color:var(--muted); }
+#telephoneCards > .telephone-solo-caption > .duel-card {
+  min-height:62vh;
+  align-content:center;
+  gap:2vh;
+}
+#telephoneCards > .telephone-solo-caption > .duel-card p {
+  font-size:clamp(2rem, min(9.7vh, 5.45vw), 8rem);
+  line-height:1.05;
+}
+#telephoneCards .telephone-solo-caption .telephone-attribution {
+  font-size:clamp(1.2rem, 5.5vh, 4rem);
+}
+.telephone-comparison {
+  grid-template-columns:minmax(0, 1fr) minmax(0, 1.55fr);
+  align-items:center;
+}
+.telephone-comparison:has(> :nth-child(3)) {
+  grid-template-columns:minmax(0, 1.05fr) minmax(0, 1.34fr) minmax(0, 1.38fr);
+}
+.telephone-comparison > .duel-card { align-content:center; }
+.telephone-comparison > .telephone-ending { align-self:stretch; }
+#telephoneCards .telephone-comparison > :first-child p { overflow-wrap:normal; }
+#telephoneCards .telephone-comparison > .duel-card { padding:1.2vh 1vw; }
+#telephoneCards:not(.is-result) .telephone-comparison > .duel-card { min-height:55vh; }
+#telephoneCards:not(.is-result) .telephone-comparison > :first-child p { font-size:clamp(1.5rem, 5.8vh, 4.5rem); }
+#telephoneCards:not(.is-result) .telephone-comparison > .telephone-ending p { font-size:clamp(1.65rem, 7.6vh, 5.25rem); }
+#telephoneCards:not(.is-result) .telephone-comparison:has(> :nth-child(3)) > .telephone-ending p { font-size:clamp(1.65rem, 6.9vh, 5.25rem); }
+#telephoneCards .telephone-comparison .telephone-canvas { width:100%; }
+#telephoneCards.is-result .telephone-comparison .telephone-canvas { width:min(100%, 39vh); }
+#telephoneCards.is-result > section { display:grid; gap:.35rem; }
+#telephoneCards.is-result .telephone-comparison .duel-card p { font-size:clamp(1.25rem, 4.1vh, 3.25rem); }
+#telephoneReveal details, #telephoneReveal .duel-card { min-width:0; }
+#telephoneReveal .duel-card { margin:.5rem 0; }
+#telephoneReveal summary { min-height:44px; padding:.65rem .2rem; cursor:pointer; font-weight:750; }
+#telephoneStatus[hidden], #telephoneExample[hidden], #telephoneCards[hidden], #telephoneReveal[hidden] { display:none; }
+
+@media (max-width:55rem) {
+  .telephone-comparison, .telephone-comparison:has(> :nth-child(3)),
+  #telephoneCards > .telephone-pair[data-layout], #telephoneExample {
+    grid-template-columns:minmax(0, 1fr);
+  }
+}

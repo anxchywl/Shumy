@@ -28,7 +28,6 @@
   html[data-embed] .drifters { display:none; }
   /* the dialog already sets the theme and offers its own close, so the tv chrome goes */
   html[data-embed] .host-tools, html[data-embed] .hint { display:none; }
-  /* the selected tile already names the game, so the lobby title goes in the dialog */
   html[data-embed] #s-lobby > .top { display:none; }
   html[data-embed] .screen { padding:2vh 4vw 4vh; }
   .screen { position:absolute; z-index:1; inset:0; padding:4vh 4vw; display:none; flex-direction:column; }
@@ -47,68 +46,77 @@
   .pill.off { opacity:.35; }
   .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1vh 2vw; }
 
-  .lobby { flex:1; display:grid; grid-template-columns:minmax(10rem, 13.5rem) minmax(16rem, 23rem) minmax(22rem, 34rem); justify-content:center; align-content:center; align-items:center; gap:clamp(1rem, 2.5vw, 2.5rem); margin-top:2vh; min-height:0; }
-  .lobby-invite { display:grid; justify-items:stretch; align-content:center; align-self:stretch; gap:1rem; min-width:0; padding-top:4rem; }
-  .invite-panel { display:grid; justify-items:center; align-content:center; gap:1rem; min-width:0; padding:1.25rem .85rem; border:2px solid var(--text); border-radius:1.5rem; background:var(--surface); text-align:center; transition:background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease),color var(--theme-duration) var(--theme-ease); }
-  .qr-frame { position:relative; width:clamp(8rem, 12vw, 11rem); max-width:100%; aspect-ratio:1; padding:.3rem; border:2px solid #30342f; border-radius:.8rem; background:#fff; }
+  .lobby { flex:1; display:grid; grid-template-columns:minmax(0,1fr); align-items:start; align-content:start; gap:clamp(1rem, 1.5vw, 1.75rem); min-height:0; }
+  .invite-panel, .lobby-room, .game-panel { min-width:0; padding:clamp(1rem, 1.5vw, 1.75rem); border:1px solid var(--edge); border-radius:1.1rem; background:var(--surface); }
+  .invite-panel { display:grid; justify-items:center; gap:1rem; text-align:center; }
+  .invite-title { font-size:clamp(1.4rem, 2vw, 2rem); line-height:1.1; }
+  .qr-frame { position:relative; width:min(100%, 14rem); aspect-ratio:1; padding:.3rem; border:1px solid var(--edge); border-radius:.75rem; background:#fff; }
   .qr-frame img { display:block; width:100%; height:100%; }
   .qr-face { position:absolute; top:50%; left:50%; display:grid; place-items:center; width:22%; aspect-ratio:1; border-radius:50%; background:#fff; transform:translate(-50%, -50%); pointer-events:none; }
   .qr-face svg { display:block; width:88%; height:88%; }
-  .room-code { display:grid; justify-items:center; gap:.3rem; min-width:0; line-height:1.1; }
-  .room-code span { color:var(--muted); font-size:.85rem; font-weight:700; transition:color var(--theme-duration) var(--theme-ease); }
-  .room-code strong { max-width:100%; overflow-wrap:anywhere; font-size:clamp(1.2rem, 1.6vw, 1.65rem); font-weight:900; letter-spacing:.12em; font-variant-numeric:tabular-nums; }
-  .invite-link { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; width:100%; min-height:2.8rem; padding:.55rem .65rem; border:2px solid var(--text); border-radius:.8rem; background:#f3be63; color:#30342f; box-shadow:3px 3px 0 var(--text); font-size:.87rem; font-weight:800; transition:transform .2s ease,box-shadow var(--theme-duration) var(--theme-ease),background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease); }
-  .invite-link:hover { transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--text); }
-  .invite-link:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--text); }
-  .invite-link.is-copied { background:#a8d3bd; }
+  .room-code { display:grid; justify-items:center; gap:.3rem; line-height:1.1; }
+  .room-code span { color:var(--muted); font-size:1rem; font-weight:700; }
+  .room-code strong { white-space:nowrap; font-size:clamp(1.4rem, 2.2vw, 2.5rem); font-weight:900; letter-spacing:.06em; font-variant-numeric:tabular-nums; }
+  .invite-link { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; min-height:2.75rem; padding:.55rem 1rem; border-radius:.75rem; background:var(--accent); color:var(--action-ink); font-weight:800; }
+  .invite-link:hover { filter:brightness(1.05); }
+  .invite-link.is-copied { background:var(--accent-soft); color:var(--text); }
   .invite-link svg { flex:none; width:1.1rem; height:1.1rem; fill:none; stroke:currentColor; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; }
   .share-status { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-  .lobby-invite .btn { width:100%; min-height:3.25rem; margin-top:1.2rem; justify-content:center; font-size:1.15rem; }
-  .lobby-invite .btn:disabled { opacity:1; background:var(--edge); color:var(--text); }
-  .start-hint { margin-top:-.5rem; color:var(--muted); font-size:.82rem; font-weight:700; line-height:1.3; text-align:center; transition:color var(--theme-duration) var(--theme-ease); }
-  .lobby-room { position:relative; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:1rem; min-width:0; height:min(75vh, 35rem); overflow:auto; padding:1.35rem; border:2px dashed color-mix(in srgb, var(--text) 35%, transparent); border-radius:1.5rem; background:color-mix(in srgb, #7fb59f 24%, var(--surface)); text-align:left; transition:background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease),color var(--theme-duration) var(--theme-ease); }
-  .count { width:100%; padding:0 0 .75rem; border-bottom:1px solid color-mix(in srgb, var(--text) 18%, transparent); font-size:clamp(1.15rem, 1.6vw, 1.55rem); font-weight:850; line-height:1.15; letter-spacing:-.02em; }
-  .players { display:flex; flex:1; flex-direction:column; justify-content:flex-start; gap:.75rem; align-content:stretch; width:100%; min-height:0; overflow:auto; padding:0 .2rem .5rem 0; }
-  .player-list { display:flex; flex:none; flex-direction:column; gap:.55rem; width:100%; }
-  .player-row { display:flex; align-items:center; gap:.75rem; min-width:0; min-height:3.5rem; padding:.45rem .75rem; border:1px solid var(--edge); border-radius:1rem; background:var(--surface); box-shadow:2px 2px 0 color-mix(in srgb, var(--text) 75%, transparent); font-size:clamp(.9rem, 1.1vw, 1rem); font-weight:750; transition:background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease),color var(--theme-duration) var(--theme-ease),opacity .2s ease; }
-  .player-row.off { opacity:.55; box-shadow:none; }
-  .player-avatar { display:grid; place-items:center; flex:none; width:2.5rem; height:2.5rem; overflow:hidden; border:2px solid var(--text); border-radius:50%; background:color-mix(in srgb, var(--player) 45%, var(--surface)); }
+  .lobby-room { display:flex; flex-direction:column; gap:1rem; background:color-mix(in srgb, var(--surface) 90%, #7fb59f 10%); }
+  .count { padding-bottom:.75rem; border-bottom:1px solid var(--edge); font-size:clamp(1.2rem, 1.65vw, 2rem); font-weight:850; line-height:1.15; letter-spacing:-.02em; }
+  .players { display:flex; flex-direction:column; gap:.75rem; min-height:0; overflow:auto; }
+  .player-list { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.55rem; }
+  .player-row { display:flex; align-items:center; gap:.55rem; min-width:0; padding:.4rem .55rem; border:1px solid var(--edge); border-radius:.8rem; background:var(--surface); font-size:clamp(.9rem, 1.15vw, 1.4rem); font-weight:750; line-height:1.16; }
+  .player-avatar { display:grid; place-items:center; flex:none; width:clamp(1.8rem, 3vw, 3.25rem); aspect-ratio:1; overflow:hidden; border-radius:50%; background:color-mix(in srgb, var(--player) 45%, var(--surface)); }
   .player-avatar svg { width:78%; height:78%; }
   .player-avatar svg[viewBox="0 0 120 120"] { width:96%; height:96%; margin-top:8%; }
-  .player-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .player-status { margin-left:auto; flex:none; color:var(--muted); font-size:.75rem; font-weight:700; }
-  .waiting-art { display:block; flex:none; align-self:center; width:min(10rem, 60%); height:auto; overflow:visible; transition:opacity var(--theme-duration) var(--theme-ease); pointer-events:none; }
+  .player-name { min-width:0; overflow-wrap:anywhere; }
+  .player-status { display:block; margin-top:.15rem; color:var(--muted); font-size:.65em; }
+  .waiting-art { display:block; flex:none; align-self:center; width:min(10rem, 60%); height:auto; overflow:visible; }
+  .lobby-room:not(.is-waiting) .waiting-art { display:none; }
 
   /* question */
-  .qwrap { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:3vh; }
+  .qwrap { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:safe center; align-items:center; text-align:center; gap:2vh; overflow:auto; }
   .lead { font-size:4.5vh; font-weight:800; color:var(--muted); }
-  .qtext { font-size:9vh; font-weight:750; line-height:1.05; max-width:85vw; letter-spacing:-0.025em; }
-  .timer { position:relative; width:16vh; height:16vh; }
+  .qtext { font-size:9vh; font-weight:750; line-height:1.05; max-width:85vw; letter-spacing:-0.025em; overflow-wrap:anywhere; text-wrap:balance; }
+  #s-question .top { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; }
+  #qcount { text-align:right; }
+  #qrule { font-size:clamp(1rem, 2.8vh, 2rem); }
+  .timer { position:relative; width:10vh; height:10vh; }
   .timer svg { width:100%; height:100%; transform:rotate(-90deg); }
-  .timer .num { position:absolute; inset:0; display:grid; place-items:center; font-size:6vh; font-weight:750; font-variant-numeric:tabular-nums; }
-  .voters { display:flex; flex-wrap:wrap; gap:1.2vh; justify-content:center; }
-  .voters .pill { font-size:2.4vh; padding:.9vh 1.8vh; }
+  .timer .num { position:absolute; inset:0; display:grid; place-items:center; font-size:4.5vh; font-weight:750; font-variant-numeric:tabular-nums; }
+  .voters { display:flex; flex-wrap:wrap; gap:.9vh; justify-content:center; margin:1.6vh 0; max-height:20vh; overflow:auto; }
+  .voters .pill { font-size:2.6vh; padding:.6vh 1.4vh; }
 
   /* reveal */
-  .rq { font-size:4.5vh; font-weight:900; margin:1vh 0 3vh; }
-  .rows { display:flex; flex-direction:column; gap:1.6vh; flex:1; overflow:hidden; }
-  .row { display:grid; grid-template-columns:22vw 1fr; align-items:center; gap:2vw; }
-  .row .nm { font-size:3.6vh; font-weight:900; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .row .track { position:relative; height:7vh; }
-  .row .fill { height:100%; border-radius:.7vh; width:0; transition:width .45s ease-out; display:flex; align-items:center;
-    justify-content:flex-end; padding-right:2vh; font-size:3.6vh; font-weight:750; min-width:7vh; color:var(--ink); }
-  .row .who { font-size:2.1vh; color:var(--muted); margin-top:.6vh; font-weight:600; }
-  .row.win .nm { color:var(--accent); }
-  .gains { display:flex; flex-wrap:wrap; gap:1.2vh; margin-top:2vh; align-items:center; }
-  .gains .pill { font-size:2.2vh; padding:.8vh 1.6vh; }
+  .rq { font-size:4.5vh; font-weight:800; margin:1vh 0 2vh; overflow-wrap:anywhere; }
+  #voteTally { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.6fr); align-items:safe center; gap:3vw; flex:1; min-height:0; overflow:auto; }
+  #voteSpotlight { display:grid; justify-items:center; gap:1vh; text-align:center; font-size:5.5vh; line-height:1.08; overflow-wrap:anywhere; }
+  #voteSpotlight .player-avatar { width:13vh; }
+  #voteSpotlight small { color:var(--muted); font-size:4.1vh; }
+  .rows { display:grid; align-content:start; gap:1vh; max-height:100%; overflow:auto; }
+  .row { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:.6vh 1vw; padding:1vh 1vw; background:var(--surface); border:1px solid var(--edge); border-radius:.8vh; }
+  .row .nm { display:flex; align-items:center; gap:.6em; font-size:4.1vh; font-weight:850; min-width:0; overflow-wrap:anywhere; }
+  .row .player-avatar { width:4.5vh; }
+  .row .track { grid-column:1 / -1; height:.65vh; background:var(--edge); border-radius:.7vh; }
+  .row .fill { height:100%; background:var(--muted); border-radius:inherit; }
+  .row .vote-number { font-size:4.1vh; font-weight:850; }
+  .row .who { grid-column:1 / -1; font-size:2.5vh; color:var(--muted); font-weight:650; overflow-wrap:anywhere; }
+  .row.win { border-color:var(--accent); background:var(--accent-soft); }
+  .row.win .fill { background:var(--accent); }
+  .gains { display:flex; flex-wrap:wrap; gap:.8vh; margin:1.4vh 0; max-height:16vh; overflow:auto; align-items:center; }
+  .gains .pill { font-size:2.5vh; padding:.65vh 1.3vh; }
 
   /* final */
   #s-final { align-items:center; }
   #s-final > .top, #s-final > .bar { width:100%; }
   .final-top h1 { font-size:clamp(2.4rem, 6vh, 4.5rem); letter-spacing:-.06em; }
   .final-top .hint { padding:.65rem .9rem; border:1px solid var(--edge); border-radius:999px; background:var(--surface); }
+  .final-scores { display:flex; flex:1; flex-direction:column; min-height:0; width:100%; overflow:auto; }
   .podium { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); align-items:end; gap:clamp(.65rem, 2vw, 1.5rem); width:min(100%, 64rem); flex:1; min-height:0; margin:clamp(1rem, 3vh, 2rem) auto 0; padding:0 clamp(.25rem, 2vw, 1.5rem); border-bottom:1px solid var(--edge); }
+  .final-scores .podium { min-height:16rem; }
   .podium[data-count="1"] { grid-template-columns:minmax(0, 24rem); justify-content:center; }
+  .podium[data-count="2"] { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .step { --podium-color:var(--accent); --podium-soft:var(--accent-soft); display:flex; flex-direction:column; align-items:center; justify-content:flex-end; min-width:0; text-align:center; }
   .step.place-1 { --podium-color:#3d6c5b; --podium-soft:#dcebe4; }
   .step.place-2 { --podium-color:#b1802e; --podium-soft:#f7e9c9; }
@@ -127,6 +135,31 @@
   .rest { display:flex; justify-content:center; flex-wrap:wrap; gap:.65rem; width:min(100%, 64rem); margin:1.2rem auto 0; }
   .rest .pill { padding:.65rem 1rem; border-radius:999px; font-size:clamp(.8rem, 1.8vh, 1rem); }
   .title { width:min(100%, 64rem); margin:1rem auto 0; padding:.8rem 1rem; border:1px solid var(--edge); border-radius:1rem; background:var(--surface); color:var(--text); text-align:center; font-size:clamp(.95rem, 2vh, 1.2rem); font-weight:750; }
+  #finalSummary { text-align:center; overflow-wrap:anywhere; }
+  #s-final .bar, .flagship .bar { display:flex; flex:none; flex-wrap:wrap; gap:.75rem; margin-top:1rem; }
+  .flagship .duel-main { align-content:safe center; min-height:0; overflow:auto; }
+  #qround, #rround, #sketchRound, #sketchClock, #duelRound, #duelClock,
+  #fakeRound, #fakeClock, #finalSummary,
+  #duelStatus.result-summary {
+    font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; overflow-wrap:anywhere;
+  }
+  #s-fake .duel-main { width:100%; gap:1vh; }
+  #fakeWord { overflow-wrap:anywhere; }
+  #fakeStatus, #fakeCards .duel-card p { font-size:clamp(1.15rem, 4.1vh, 3.25rem); line-height:1.12; overflow-wrap:anywhere; }
+  #fakeCards { gap:1vh 1vw; }
+  #fakeCards:empty { display:none; }
+  #fakeCards .duel-card { padding:1.4vh 1vw; }
+  #fakeCards .duel-card .fake-credit { color:var(--muted); font-size:clamp(1rem, 3vh, 2.25rem); }
+  #fakeCards.is-result { grid-template-columns:minmax(0,1fr); }
+  #fakeCards.is-result .duel-card { min-height:30vh; align-content:center; padding:3vh 3vw; }
+  #fakeCards.is-result .duel-card p:first-child { font-size:clamp(1.6rem, 6vh, 4.75rem); }
+  @media (min-width:70rem) {
+    #fakeCards.is-result { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    #fakeCards.is-result .duel-card p:first-child { font-size:clamp(1.2rem, 3vh, 2.25rem); }
+    #fakeCards.is-result .fake-credit { font-size:clamp(1rem, 2.3vh, 1.65rem); }
+  }
+  #fakeCards .is-correct { border-color:var(--accent); }
+  #fakeCards button { font-size:clamp(1rem, 2.5vh, 1.75rem); }
   .hint { font-size:2vh; color:var(--muted); }
   .host-tools { display:flex; flex:1 1 24rem; min-width:0; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:1vh 2.5vh; }
   .host-tools .shortcuts { flex:0 1 auto; }
@@ -134,27 +167,24 @@
   .hint kbd { font:inherit; color:var(--text); border:1px solid var(--edge); border-radius:.4vh; padding:.2em .45em; margin-right:.4em; }
   #hostError { position:absolute; bottom:1vh; left:4vw; color:var(--danger); }
 
-  #lobbyTitle { display:inline; padding:0 .15em; background:linear-gradient(transparent 60%, rgba(243,190,99,.75) 60% 90%, transparent 90%); }
-  .game-panel { position:relative; display:flex; flex-direction:column; min-width:0; height:min(75vh, 35rem); padding:1.2rem; border:2px solid var(--text); border-radius:1.5rem; background:var(--surface); transition:background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease),color var(--theme-duration) var(--theme-ease); }
-  .game-panel-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
-  .game-panel-title { font-size:clamp(1.4rem, 2vw, 1.8rem); font-weight:850; letter-spacing:-.02em; }
-  .game-grid { flex:1; min-height:0; transition:opacity .24s ease; }
-  .game-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:minmax(7rem, 1fr); gap:.7rem; overflow:auto; }
-  .game-tile { position:relative; display:grid; grid-template-rows:minmax(0, 1fr) auto; justify-items:center; align-items:center; gap:.5rem; min-width:0; min-height:0; padding:.75rem .55rem; border:2px solid var(--text); border-radius:1rem; background:color-mix(in srgb, #f3be63 10%, var(--surface)); color:var(--text); text-align:center; box-shadow:3px 3px 0 var(--text); transition:background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease),color var(--theme-duration) var(--theme-ease),box-shadow var(--theme-duration) var(--theme-ease); }
-  .game-tile-art { grid-area:1 / 1; }
-  .game-tile-art { width:auto; height:5.1rem; max-width:100%; transition:opacity .25s ease,transform .25s ease; }
-  .game-tile-description { position:absolute; inset:0; z-index:1; display:grid; place-items:center; padding:1rem; opacity:0; transform:translateY(6px); font-size:.9rem; font-weight:650; line-height:1.3; transition:opacity .25s ease,transform .25s ease; }
-  .game-tile-name { grid-column:1; font-size:clamp(.9rem, 1.15vw, 1.05rem); font-weight:850; line-height:1.15; transition:opacity .25s ease,transform .25s ease; }
-  button.game-tile:not([aria-pressed="true"]):hover { border-color:var(--accent); }
-  button.game-tile:active { filter:brightness(.97); }
-  .game-tile[aria-pressed="true"] { border-color:#3d6c5b; background:color-mix(in srgb, #7fb59f 30%, var(--surface)); box-shadow:3px 3px 0 #3d6c5b; }
-  .game-tile[aria-pressed="true"] .game-tile-art, button.game-tile:is(:hover, :focus-visible) .game-tile-art { opacity:0; transform:scale(.85) translateY(-5px); }
-  .game-tile[aria-pressed="true"] .game-tile-description, button.game-tile:is(:hover, :focus-visible) .game-tile-description { opacity:1; transform:none; }
-  .game-tile[aria-pressed="true"] .game-tile-name, button.game-tile:is(:hover, :focus-visible) .game-tile-name { opacity:0; transform:translateY(-6px); }
-  .game-tile.is-soon { border-style:dashed; box-shadow:none; background:transparent; }
-  .game-tile.is-soon .game-tile-art { opacity:.45; }
-  .game-tile.is-soon .game-tile-name { color:var(--muted); }
-  .game-tile-ribbon { position:absolute; top:.4rem; right:.4rem; padding:.1rem .4rem; border-radius:999px; background:var(--text); color:var(--surface); font-size:.65rem; font-weight:800; transition:background-color var(--theme-duration) var(--theme-ease),color var(--theme-duration) var(--theme-ease); }
+  .game-panel { display:grid; gap:.85rem; }
+  .game-panel-title { font-size:clamp(1.35rem, 1.75vw, 2.2rem); letter-spacing:-.025em; line-height:1.15; }
+  .game-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.65rem; }
+  .game-tile { display:grid; align-content:center; justify-items:center; gap:.35rem; min-width:0; min-height:6rem; padding:.5rem; border:1px solid var(--edge); border-radius:.85rem; background:var(--bg); color:var(--text); text-align:center; }
+  .game-tile-art { width:auto; height:clamp(2.4rem, 6vh, 4.5rem); max-width:100%; }
+  .game-tile-name { overflow-wrap:anywhere; font-size:clamp(.9rem, 1.2vw, 1.5rem); font-weight:850; line-height:1.15; }
+  .game-tile:is(:hover, :focus-visible) { border-color:var(--accent); }
+  .game-tile[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent); }
+  .more-games summary { width:fit-content; padding:.65rem .5rem; cursor:pointer; font-size:clamp(1rem, 1.15vw, 1.35rem); font-weight:750; }
+  .more-games .game-grid { margin-top:.25rem; }
+  .more-games .game-tile { min-height:2.75rem; }
+  .more-games .game-tile-art { height:1.8rem; }
+  .more-games .game-tile-name { font-size:clamp(.85rem, 1vw, 1.1rem); }
+  .start-panel { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:.65rem 1rem; padding-top:.85rem; border-top:1px solid var(--edge); }
+  #lobbyTitle { overflow-wrap:anywhere; font-size:clamp(1.15rem, 1.65vw, 2rem); line-height:1.1; }
+  .start-hint { margin-top:.3rem; color:var(--muted); font-size:clamp(.9rem, 1.15vw, 1.4rem); font-weight:650; line-height:1.25; }
+  #start { min-height:2.75rem; justify-content:center; border-radius:.8rem; font-size:clamp(1rem, 1.6vw, 2rem); }
+  #start:disabled { opacity:1; background:var(--edge); color:var(--muted); }
   .wait-guy { transform-box:fill-box; transform-origin:50% 100%; animation:wait-bob 2.4s cubic-bezier(.33,0,.67,1) infinite; }
   .wait-guy:nth-of-type(2) { animation-delay:.3s; }
   .wait-guy:nth-of-type(3) { animation-delay:.6s; }
@@ -164,34 +194,41 @@
   @keyframes wait-bob { 0%, 100% { transform:none; } 40%, 55% { transform:translateY(-6%) scale(.97, 1.03); } }
   @keyframes wait-dot { 0%, 60%, 100% { opacity:.3; } 30% { opacity:1; } }
   .mode-note { margin-top:1vh; font-size:2.4vh; }
-  .sketch-screen .top h1 { font-size:4.3vh; }
-  .sketch-screen .sketch-clock { font-size:5vh; }
-  .sketch-layout { display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(0, 1fr); gap:2.6vw; flex:1; min-height:0; margin-top:2vh; }
-  .sketch-stage { display:grid; grid-template-rows:auto minmax(0,1fr); gap:1.6vh; min-width:0; }
-  .sketch-heading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6vh 1vw; }
-  .sketch-heading strong { font-size:3.6vh; overflow-wrap:anywhere; }
-  .sketch-heading span { font-size:2.4vh; }
-  .tv-paper { display:grid; place-items:center; min-height:0; min-width:0; container-type:size; }
+  [data-game-mode="draw"] #s-lobby .theme-switcher button { min-width:44px; min-height:44px; }
+  [data-game-mode="draw"] #s-lobby .invite-link { font-size:clamp(1rem, 2.1vh, 1.5rem); }
+  [data-game-mode="draw"] #s-lobby .more-games .game-tile-name,
+  [data-game-mode="draw"] #s-final .rest .pill { font-size:clamp(.95rem, 2.1vh, 1.5rem); }
+  .sketch-screen > .top { min-height:7.2vh; }
+  .sketch-screen #sketchRound { color:var(--muted); }
+  .sketch-screen #sketchClock { font-size:6vh; color:var(--text); }
+  .sketch-screen #sketchClock.urgent { color:var(--danger); }
+  .sketch-layout { display:grid; grid-template-columns:minmax(0, 2.4fr) minmax(0, 1fr); gap:2.5vw; flex:1; min-height:0; }
+  .sketch-stage { display:grid; grid-template-rows:auto minmax(0,1fr); gap:1.4vh; min-width:0; }
+  .sketch-heading { display:grid; align-content:center; min-height:14vh; }
+  #sketchTitle { font-size:clamp(1.55rem, 5.8vh, 4.5rem); line-height:1.08; overflow-wrap:anywhere; }
+  #sketchTitle.sketch-answer { font-size:clamp(2rem, 7.2vh, 5.5rem); }
+  #sketchClue { color:var(--muted); font-size:clamp(1rem, 4.1vh, 3.5rem); }
+  #sketchAnswerLabel { color:var(--muted); font-size:clamp(1rem, 3.1vh, 2.5rem); font-weight:750; }
+  .tv-paper { display:grid; place-items:center start; min-height:0; min-width:0; container-type:size; }
+  .tv-paper > * { grid-area:1 / 1; }
   .tv-paper .sketch-board { width:min(100%, 160cqh); }
-  .sketch-route { align-self:start; min-width:0; max-height:100%; overflow:auto; background:var(--surface); border:1px solid var(--edge); padding:1.7vh 1.3vw; border-radius:1vh; transition:background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease); }
-  .sketch-route h2 { font-size:2.8vh; }
-  .route-map { position:relative; margin:1.6vh 0; }
-  .route-line { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-  .route-line polyline { fill:none; stroke:var(--muted); stroke-width:2; stroke-dasharray:5 5; }
-  .route-stops { position:relative; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:1vh .65vw; list-style:none; }
-  .station { background:var(--bg); border:1px solid var(--edge); border-radius:.7vh; color:var(--muted); text-align:center; padding:.65vh .2vw; min-width:0; transition:background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease),color var(--theme-duration) var(--theme-ease); }
-  .station b { display:block; color:var(--player); font-size:2.45vh; }
-  .station span { display:block; font-size:1.8vh; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
-  .station.done { background:var(--accent-soft); }
-  .station.skipped { opacity:.5; }
-  .station[aria-current="step"] { background:var(--sketch-accent); border-color:var(--sketch-accent); color:#30342f; }
-  .station[aria-current="step"] b { color:inherit; }
-  .sketch-route .pill { font-size:1.85vh; padding:.45vh .7vw; }
-  .sketch-solvers { display:flex; flex-wrap:wrap; gap:.6vh .45vw; margin-top:1vh; }
+  #sketchPaperStatus { justify-self:start; width:min(100%, 160cqh); padding:1rem; color:#30342f; text-align:center; font-size:clamp(1rem, 4.1vh, 3rem); font-weight:750; overflow-wrap:anywhere; }
+  .sketch-route { display:grid; align-content:start; align-self:center; gap:2vh; min-width:0; max-height:100%; overflow:auto; overflow-wrap:anywhere; }
+  #sketchCount, #sketchFirst, #sketchRule { font-size:clamp(1.05rem, 4.2vh, 3.5rem); line-height:1.16; font-weight:800; }
+  #sketchFirst { display:flex; align-items:center; gap:.6vw; }
+  #sketchFirst .player-avatar, .sketch-teasers .player-avatar { flex:none; width:clamp(1.5rem, 4.5vh, 3rem); }
+  #sketchNext, .sketch-teasers li > span { color:var(--muted); font-size:clamp(.9rem, 2.8vh, 2.1rem); }
+  .sketch-teasers { display:grid; gap:1.25vh; list-style:none; }
+  .sketch-teasers li { display:grid; gap:.4vh; }
+  .sketch-teasers li > span { display:flex; align-items:center; gap:.6vw; }
+  .sketch-teasers q { font-size:clamp(1rem, 4.1vh, 3.5rem); line-height:1.15; font-weight:750; }
+  .sketch-solvers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55vh .75vw; }
+  .sketch-solvers > span { display:flex; align-items:center; gap:.35em; font-size:clamp(.8rem, 2.5vh, 1.9rem); line-height:1.12; }
+  .sketch-solvers .player-avatar { width:1.05em; flex:none; }
+  .sketch-screen > .bar { display:flex; justify-content:flex-end; align-items:flex-start; min-height:max(3rem, 8vh); padding-top:.8vh; }
   @media (max-aspect-ratio:4/3) {
     .sketch-layout { grid-template-columns:1fr; grid-template-rows:minmax(0, 1fr) auto; gap:1.5vh; }
     .sketch-route { max-height:34vh; }
-    .route-stops { grid-template-columns:repeat(4, minmax(0,1fr)); }
   }
   @media (max-width:44rem) {
     html,body { height:auto; min-height:100%; }
@@ -203,50 +240,32 @@
     .host-tools { flex-basis:100%; justify-content:space-between; gap:.5rem; }
     .host-tools .shortcuts { flex:1 1 100%; justify-content:flex-start; gap:.5rem 1rem; }
     .hint { font-size:.8rem; }
-    .lobby { grid-template-columns:minmax(0,1fr); align-content:start; gap:1rem; margin-top:0; }
-    .lobby-invite { align-self:auto; padding-top:0; }
-    .invite-panel { grid-template-columns:minmax(0,1fr); justify-items:center; gap:.65rem; padding:1rem; border-radius:1.1rem; text-align:center; }
-    .qr-frame { width:9rem; }
-    .invite-panel .room-code { justify-items:center; }
-    .invite-panel .room-code strong { font-size:clamp(1.05rem, 5vw, 1.5rem); }
-    .invite-link { width:100%; min-width:0; min-height:2.6rem; padding:.4rem .6rem; font-size:.78rem; }
-    .lobby-room { height:auto; min-height:11rem; padding:1rem; border-radius:1.1rem; }
-    .waiting-art { position:static; width:min(8rem, 45%); transform:none; }
-    .players { max-height:none; overflow:visible; }
-    .game-panel { height:auto; padding:1rem; border-radius:1.1rem; }
-    .game-grid { flex:none; height:18rem; }
-    .game-tile { padding:.6rem .4rem; }
-    .game-tile-art { height:3.5rem; }
-    .game-tile-description { font-size:.76rem; }
-    .game-tile-name { font-size:.85rem; }
-    .lobby-invite .btn { margin-top:0; padding:.8rem 1rem; font-size:1rem; }
+    .lobby { flex:none; }
+    .start-panel { grid-template-columns:minmax(0,1fr); }
     #hostError { position:fixed; z-index:5; right:1rem; bottom:.5rem; left:1rem; font-size:.9rem; }
-    .sketch-screen .top h1 { font-size:clamp(1.7rem,7vw,2.4rem); }
-    .sketch-screen .sketch-clock { font-size:1.3rem; }
+    .sketch-screen #sketchClock { font-size:1.6rem; }
     .sketch-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; gap:1rem; margin-top:0; }
     .sketch-stage { min-height:0; gap:.75rem; }
-    .sketch-heading { align-items:flex-start; }
-    .sketch-heading strong { font-size:1.2rem; }
-    .sketch-heading span { font-size:.9rem; }
-    .sketch-route { max-height:none; padding:1rem; border-radius:.8rem; }
-    .sketch-route h2 { font-size:1.1rem; }
-    .route-stops { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; }
-    .station { padding:.4rem .15rem; border-radius:.5rem; }
-    .station b { font-size:1rem; }
-    .station span { font-size:.7rem; }
-    .sketch-route .pill { font-size:.75rem; }
+    .sketch-heading { min-height:0; }
+    .sketch-route { max-height:none; }
+    .tv-paper { container-type:normal; }
+    .tv-paper .sketch-board, #sketchPaperStatus { width:100%; }
     .qwrap { gap:1rem; padding-block:2rem; }
+    #s-question .top { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+    #qcount { grid-column:1 / -1; text-align:left; }
     .lead { font-size:1.1rem; }
     .qtext { max-width:100%; font-size:clamp(2.3rem,10vw,4rem); overflow-wrap:anywhere; }
     .timer { width:clamp(6rem,24vw,9rem); height:clamp(6rem,24vw,9rem); }
     .timer .num { font-size:2.2rem; }
+    .voters { max-height:8rem; margin:0; }
     .voters .pill { font-size:.9rem; padding:.5rem .8rem; }
     .rq { font-size:1.35rem; margin:.5rem 0 1rem; }
-    .rows { gap:.75rem; overflow:visible; }
-    .row { grid-template-columns:minmax(5.5rem,28vw) minmax(0,1fr); gap:.75rem; }
+    #voteTally { grid-template-columns:minmax(0,1fr); gap:1rem; }
+    #voteSpotlight { font-size:1.8rem; }
+    #voteSpotlight small { font-size:1.25rem; }
+    .rows { max-height:18rem; }
     .row .nm { font-size:1rem; }
-    .row .track { height:2.5rem; }
-    .row .fill { min-width:2.5rem; padding-right:.5rem; font-size:1rem; }
+    .row .vote-number { font-size:1.15rem; }
     .row .who { font-size:.75rem; }
     .gains .pill { font-size:.8rem; }
     #s-final { min-height:100dvh; gap:.75rem; }
@@ -254,6 +273,12 @@
     .final-top h1 { font-size:2.2rem; }
     .final-top .hint { padding:.45rem .65rem; font-size:.72rem; }
     .podium { flex:none; gap:.45rem; width:100%; margin:.5rem auto 0; padding:0; }
+    .final-scores .podium { min-height:0; }
+    #qround, #rround, #sketchRound, #sketchClock, #duelRound, #duelClock,
+    #fakeRound, #fakeClock, #finalSummary,
+    #duelStatus.result-summary {
+      font-size:clamp(1.25rem, 5vw, 2rem);
+    }
     .podium[data-count="1"] { grid-template-columns:minmax(0, 70%); }
     .step-player { margin-bottom:.6rem; }
     .podium-avatar { width:2.5rem; margin-bottom:.35rem; }
@@ -269,51 +294,42 @@
     .rest .pill { padding:.45rem .65rem; font-size:.75rem; }
     .title { margin-top:.25rem; padding:.65rem .75rem; font-size:.85rem; }
   }
-  @media (min-width:44.01rem) and (max-width:62rem) {
-    .lobby { grid-template-columns:minmax(9rem, 13rem) minmax(15rem, 1fr); align-content:start; gap:1.25rem; overflow:auto; padding:.75rem .25rem; }
-    .lobby-invite { padding-top:0; }
+  #s-lobby > .top { margin-bottom:clamp(1rem, 2.5vh, 2rem); }
+  #s-lobby h1 { font-size:clamp(2rem, 4.5vh, 3.5rem); letter-spacing:-.04em; }
+  @media (min-width:44.01rem) {
+    .lobby { grid-template-columns:minmax(0, 1fr) minmax(0, 1.4fr); overflow:auto; padding:.3rem; }
     .game-panel { grid-column:1 / -1; }
-    .lobby-room { height:auto; min-height:16rem; }
-    .waiting-art { position:static; transform:none; }
-    .game-panel { height:auto; }
-    .game-grid { flex:none; height:24rem; }
+    .game-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    .more-games .game-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); }
   }
-  @media (max-height:36rem) and (min-width:44.01rem) {
-    .lobby { align-items:start; overflow:auto; padding:.75rem .25rem; }
-    .lobby-invite { align-self:auto; padding-top:0; }
-    .lobby-room { height:auto; min-height:15rem; }
-    .waiting-art { position:static; transform:none; }
-    .game-panel { height:auto; }
-    .game-grid { flex:none; height:24rem; }
+  @media (min-width:70rem) {
+    .lobby { grid-template-columns:minmax(0, 1.02fr) minmax(0, 1.17fr) minmax(0, 1.53fr); }
+    .lobby-room { max-height:100%; }
+    .game-panel { grid-column:auto; }
+    .game-tile { min-height:clamp(6rem, 13vh, 9rem); }
   }
-  @media (min-width:62.01rem) {
-    html[data-embed] #s-lobby { padding:2rem 1.5rem; }
-    html[data-embed] .lobby { margin-top:0; }
-    html[data-embed] .lobby-room, html[data-embed] .game-panel { height:min(35rem, calc(100dvh - 4rem)); }
+  @media (min-width:90rem) and (min-height:48rem) {
+    .lobby { grid-template-columns:minmax(0, 1.28fr) minmax(0, 1.2fr) minmax(0, 1.32fr); grid-template-rows:minmax(0, 1fr); align-items:stretch; }
+    .invite-panel { align-content:space-between; }
+    .invite-title, .count, #lobbyTitle, #start { font-size:clamp(2rem, 4.1vh, 2.75rem); }
+    .qr-frame { width:min(100%, 32rem, 49vh); }
+    .room-code span { font-size:1.55rem; }
+    .room-code strong { font-size:clamp(2.75rem, 3vw, 4rem); }
+    .count { flex:none; }
+    .player-row { min-height:clamp(4.4rem, 9vh, 6.1rem); font-size:clamp(1.2rem, 1.3vw, 1.5rem); }
+    .player-list:not(:has(.player-row:nth-child(7))) .player-row { font-size:clamp(1.4rem, 1.65vw, 2rem); }
+    .game-panel { grid-template-rows:auto auto minmax(0, 1fr) auto; }
+    .game-panel > .game-grid { grid-template-columns:repeat(6, minmax(0, 1fr)); }
+    .game-panel > .game-grid .game-tile { grid-column:span 2; }
+    .game-panel > .game-grid .game-tile:nth-child(n+4) { grid-column:span 3; }
+    .game-panel-title { font-size:clamp(1.85rem, 3.5vh, 2.4rem); }
+    .game-tile-name { font-size:clamp(1.15rem, 1.38vw, 1.65rem); }
+    .more-games { overflow:auto; padding:.3rem; }
+    .more-games summary { font-size:1.5rem; }
+    .start-panel { grid-template-columns:minmax(0, 1fr); }
+    .start-hint { font-size:clamp(1.2rem, 2.5vh, 1.7rem); }
   }
-  #s-lobby .top { padding-bottom:1.1rem; border-bottom:1px solid var(--edge); }
-  #s-lobby h1 { font-size:clamp(2.4rem, 5vh, 4rem); letter-spacing:-.06em; }
-  #lobbyTitle { padding:0; background:none; }
-  #s-lobby .lobby { gap:clamp(1rem, 2vw, 2rem); }
-  #s-lobby .invite-panel, #s-lobby .game-panel { border:1px solid var(--edge); border-radius:1.1rem; box-shadow:none; }
-  #s-lobby .qr-frame { border:1px solid var(--edge); border-radius:.75rem; }
-  #s-lobby .invite-link { border:0; border-radius:.75rem; background:var(--accent); color:var(--action-ink); box-shadow:none; }
-  #s-lobby .invite-link:hover { transform:translateY(-1px); box-shadow:0 5px 14px rgba(48,52,47,.12); }
-  #s-lobby .invite-link.is-copied { background:var(--accent-soft); color:var(--text); }
-  #s-lobby .lobby-room { border:1px solid var(--edge); border-radius:1.1rem; background:color-mix(in srgb, var(--surface) 90%, #7fb59f 10%); }
-  #s-lobby .count { border-color:var(--edge); font-size:1.2rem; letter-spacing:-.03em; }
-  #s-lobby .player-row { border-color:var(--edge); border-radius:.8rem; box-shadow:none; }
-  #s-lobby .player-avatar { border:0; }
-  #s-lobby .game-panel { padding:1.1rem; }
-  #s-lobby .game-panel-title { font-size:1.55rem; letter-spacing:-.045em; }
-  #s-lobby .game-tile { border:1px solid var(--edge); border-radius:.85rem; background:var(--bg); box-shadow:none; }
-  #s-lobby button.game-tile:not(.is-soon):not([aria-pressed="true"]):is(:hover, :focus-visible) { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
-  #s-lobby .game-tile[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); color:var(--text); box-shadow:inset 0 0 0 1px var(--accent); }
-  #s-lobby .game-tile-ribbon { border:1px solid var(--edge); background:var(--surface); color:var(--muted); }
-  #s-lobby .lobby-invite .btn { border-radius:.8rem; box-shadow:none; }
-  #s-lobby .lobby-invite .btn:disabled { background:var(--edge); color:var(--muted); }
-  #s-lobby .start-hint { font-weight:600; }
-  @media (prefers-reduced-motion:reduce) { .row .fill,.btn,.pill,.invite-panel,.invite-link,.lobby-room,.game-panel,.game-tile,.game-tile-ribbon,.game-grid,.game-tile-art,.game-tile-description,.game-tile-name,.start-hint,.waiting-art { transition:none; } .screen.on,.wait-guy,.wait-dots circle { animation:none; } }
+  @media (prefers-reduced-motion:reduce) { .btn,.pill { transition:none; } .screen.on,.wait-guy,.wait-dots circle { animation:none; } }
 </style>
 </head>
 <body>
@@ -329,7 +345,7 @@
 </div>
 
 <section class="screen" id="s-lobby">
-  <div class="top"><h1 id="lobbyTitle">Выбери игру</h1><div class="host-tools">
+  <div class="top"><h1 data-text="lobby">Лобби</h1><div class="host-tools">
     <div class="theme-switcher theme-control" role="group" aria-label="Тема оформления" data-label="themeLabel">
       <button type="button" data-theme-choice="light" aria-label="Светлая тема" title="Светлая тема" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
       <button type="button" data-theme-choice="dark" aria-label="Тёмная тема" title="Тёмная тема" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.6A8.5 8.5 0 0 1 8.4 3.8 8.6 8.6 0 1 0 20.2 15.6Z"/></svg></button>
@@ -337,8 +353,8 @@
     <div class="hint shortcuts"><span><kbd data-text="spaceKey">Пробел</kbd> <span data-text="start">Начать</span></span><span><kbd>F</kbd> <span data-text="fullscreen">Полный экран</span></span></div>
   </div></div>
   <div class="lobby">
-    <div class="lobby-invite">
     <aside class="invite-panel" aria-label="Подключение к игре" data-label="joinGame">
+      <h2 class="invite-title" data-text="scanQr">Сканируй QR</h2>
       <div class="qr-frame">
         <img id="qr" alt="QR-код для входа в игру">
         <span class="qr-face" aria-hidden="true">
@@ -360,13 +376,10 @@
       </button>
       <span class="share-status" id="shareStatus" aria-live="polite"></span>
     </aside>
-    <button class="btn" id="start" aria-describedby="startHint"><span id="startLabel" data-text="start">Начать</span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button>
-    <p class="start-hint" id="startHint" aria-live="polite">Выбери игру</p>
-    </div>
     <div class="lobby-room">
       <div class="count" id="count" aria-live="polite"></div>
       <div class="players">
-        <div class="player-list" id="lobbyPlayers" role="list" aria-label="Игроки"></div>
+        <div class="player-list" id="lobbyPlayers" role="list" aria-labelledby="count"></div>
         <svg class="waiting-art" viewBox="0 0 300 150" aria-hidden="true">
           <g stroke="#30342f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
             <g class="wait-guy">
@@ -398,27 +411,12 @@
         </svg>
       </div>
     </div>
-    <section class="game-panel" aria-labelledby="gamePanelTitle" data-view="choose">
-      <div class="game-panel-head">
-        <h2 class="game-panel-title" id="gamePanelTitle" data-text="chooseGame">Выбери игру</h2>
-      </div>
-      <div class="game-grid" id="gameModes" role="group" aria-labelledby="gamePanelTitle">
-        <button class="game-tile" type="button" data-mode="vote" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
-            <g stroke="#30342f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-              <path d="M16 86c-2-26 6-42 22-42s24 16 22 42Z" fill="#ee9878"/>
-              <circle cx="31" cy="64" r="3" fill="#30342f" stroke="none"/><circle cx="44" cy="64" r="3" fill="#30342f" stroke="none"/>
-              <path d="M32 74c3 2 7 2 10 0" fill="none"/>
-              <path d="M24 38l3-14 8 7 4-11 4 11 8-7 3 14Z" fill="#f3be63"/>
-              <path d="M64 86c-2-30 7-48 24-48s26 18 24 48Z" fill="#7fb59f"/>
-              <circle cx="81" cy="60" r="3" fill="#30342f" stroke="none"/><circle cx="95" cy="60" r="3" fill="#30342f" stroke="none"/>
-              <ellipse cx="88" cy="72" rx="3" ry="4" fill="#30342f" stroke="none"/>
-              <path d="M84 4h24c5 0 8 3 8 8v8c0 5-3 8-8 8h-12l-8 7 1-7h-5c-5 0-8-3-8-8v-8c0-5 3-8 8-8Z" fill="#fffaf1"/>
-              <path d="M92 11c0-3 2-4 4-4s4 1 4 4c0 3-4 3-4 6" fill="none"/>
-            </g>
-          </svg>
-          <span class="game-tile-description" data-text="voteDescription">Выбери, кто из друзей лучше подходит к вопросу.</span>
-          <span class="game-tile-name" data-text="voteGame">Кто из нас?</span>
+    <section class="game-panel" id="gameModes" aria-labelledby="gamePanelTitle">
+      <h2 class="game-panel-title" id="gamePanelTitle" data-text="chooseGame">Выбери игру</h2>
+      <div class="game-grid">
+        <button class="game-tile" type="button" data-mode="telephone" aria-pressed="false">
+          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="9" y="15" width="40" height="34" rx="5" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><rect x="71" y="41" width="40" height="34" rx="5" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M49 32h23l-7-6m7 6-7 6" fill="none" stroke="#30342f" stroke-width="3"/></svg>
+          <span class="game-tile-name" data-telephone="game">Телефон без слов</span>
         </button>
         <button class="game-tile" type="button" data-mode="draw" aria-pressed="false">
           <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
@@ -433,67 +431,84 @@
               <path d="M102 40l3-5c2-3 6-2 8 0 2 2 2 5 1 6l-3 5Z" fill="#e78362"/>
             </g>
           </svg>
-          <span class="game-tile-description" data-text="drawDescription">Рисуй слово, пока остальные его угадывают.</span>
           <span class="game-tile-name" data-text="drawGame">Рисуй и угадывай</span>
-        </button>
-        <button class="game-tile" type="button" data-mode="dub" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="12" y="15" width="96" height="60" rx="8" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M25 59h35m-35 8h48" stroke="#30342f" stroke-width="3"/><circle cx="83" cy="43" r="13" fill="#ee9878" stroke="#30342f" stroke-width="3"/></svg>
-          <span class="game-tile-description" data-dub="description">Озвучьте немую сцену по одной реплике.</span>
-          <span class="game-tile-name" data-dub="game">Не тот дубляж</span>
-        </button>
-        <button class="game-tile" type="button" data-mode="crowd" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M14 76V53h18v23Zm28 0V31h18v45Zm28 0V44h18v32Zm28 0V17h12v59Z" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><path d="M8 77h106" stroke="#30342f" stroke-width="3"/></svg>
-          <span class="game-tile-description" data-crowd="description">Ответь и угадай, что выберет зал.</span>
-          <span class="game-tile-name" data-crowd="game">Угадай зал</span>
-        </button>
-        <button class="game-tile" type="button" data-mode="quiz" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
-            <g stroke="#30342f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-              <path d="M48 58c0-8-10-12-10-26a22 22 0 0 1 44 0c0 14-10 18-10 26Z" fill="#f3be63"/>
-              <path d="M50 66h20m-16 8h12" fill="none"/>
-              <path d="M30 16l6 5m54-5-6 5M24 34h8m56 0h8" fill="none"/>
-              <rect x="14" y="78" width="92" height="8" rx="4" fill="#fffaf1"/>
-              <rect x="14" y="78" width="62" height="8" rx="4" fill="#7fb59f"/>
-            </g>
-          </svg>
-          <span class="game-tile-description">Выбери ответ и ставку за уверенность.</span>
-          <span class="game-tile-name" data-text="quizGame">Квиз с уверенностью</span>
         </button>
         <button class="game-tile" type="button" data-mode="duel" aria-pressed="false">
           <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="8" y="22" width="47" height="48" rx="7" fill="#ee9878" stroke="#30342f" stroke-width="3"/><rect x="65" y="22" width="47" height="48" rx="7" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><path d="M25 39h14M25 49h9m47-10h14m-14 10h9" stroke="#30342f" stroke-width="3"/></svg>
-          <span class="game-tile-description" data-duel="description">Два ответа, один выбор зала.</span>
           <span class="game-tile-name" data-duel="game">Дуэль нелепых ответов</span>
         </button>
         <button class="game-tile" type="button" data-mode="fake" aria-pressed="false">
           <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="18" y="14" width="84" height="62" rx="6" fill="#fffaf1" stroke="#30342f" stroke-width="3"/><path d="M30 30h55M30 43h43M30 56h49" stroke="#30342f" stroke-width="3"/></svg>
-          <span class="game-tile-description" data-fake="description">Придумай значение слова и найди настоящее.</span>
           <span class="game-tile-name" data-fake="game">Фальшивое определение</span>
         </button>
-        <button class="game-tile" type="button" data-mode="telephone" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="9" y="15" width="40" height="34" rx="5" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><rect x="71" y="41" width="40" height="34" rx="5" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M49 32h23l-7-6m7 6-7 6" fill="none" stroke="#30342f" stroke-width="3"/></svg>
-          <span class="game-tile-description" data-telephone="description">Рисунок становится фразой, фраза — новым рисунком.</span><span class="game-tile-name" data-telephone="game">Телефон без слов</span>
+        <button class="game-tile" type="button" data-mode="vote" aria-pressed="false">
+          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
+            <g stroke="#30342f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M16 86c-2-26 6-42 22-42s24 16 22 42Z" fill="#ee9878"/>
+              <circle cx="31" cy="64" r="3" fill="#30342f" stroke="none"/><circle cx="44" cy="64" r="3" fill="#30342f" stroke="none"/>
+              <path d="M32 74c3 2 7 2 10 0" fill="none"/>
+              <path d="M24 38l3-14 8 7 4-11 4 11 8-7 3 14Z" fill="#f3be63"/>
+              <path d="M64 86c-2-30 7-48 24-48s26 18 24 48Z" fill="#7fb59f"/>
+              <circle cx="81" cy="60" r="3" fill="#30342f" stroke="none"/><circle cx="95" cy="60" r="3" fill="#30342f" stroke="none"/>
+              <ellipse cx="88" cy="72" rx="3" ry="4" fill="#30342f" stroke="none"/>
+              <path d="M84 4h24c5 0 8 3 8 8v8c0 5-3 8-8 8h-12l-8 7 1-7h-5c-5 0-8-3-8-8v-8c0-5 3-8 8-8Z" fill="#fffaf1"/>
+              <path d="M92 11c0-3 2-4 4-4s4 1 4 4c0 3-4 3-4 6" fill="none"/>
+            </g>
+          </svg>
+          <span class="game-tile-name" data-text="voteGame">Кто из нас?</span>
         </button>
-        <button class="game-tile" type="button" data-mode="dictation" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M18 20h32v22H18zM70 22l25 39-30 17-25-39z" fill="#fffaf1" stroke="#30342f" stroke-width="3"/><path d="M26 31h16M60 52l14 18M82 25l11-14" stroke="#30342f" stroke-width="3" stroke-linecap="round"/></svg>
-          <span class="game-tile-description" data-dictation="description">Один объясняет рисунок голосом, остальные рисуют и угадывают.</span>
-          <span class="game-tile-name" data-dictation="game">Рисуй по словам</span>
-        </button>
-        <button class="game-tile" type="button" data-mode="show" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><circle cx="45" cy="27" r="12" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M45 39v35m0-24-24 15m24-15 24 15M45 73 29 87m16-14 16 14" fill="none" stroke="#30342f" stroke-width="3"/><path d="M80 20h28v25H80l-8 8v-8h-5V20Z" fill="#fffaf1" stroke="#30342f" stroke-width="3"/></svg>
-          <span class="game-tile-description" data-show="description">Один показывает слово, остальные угадывают.</span><span class="game-tile-name" data-show="game">Покажи, не говори</span>
-        </button>
-        <button class="game-tile" type="button" data-mode="impostor" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><circle cx="28" cy="36" r="11" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><circle cx="60" cy="36" r="11" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><circle cx="92" cy="36" r="11" fill="#ee9878" stroke="#30342f" stroke-width="3"/><path d="M11 77q2-25 17-25t17 25M43 77q2-25 17-25t17 25M75 77q2-25 17-25t17 25" fill="none" stroke="#30342f" stroke-width="3"/></svg>
-          <span class="game-tile-description" data-impostor="description">Дай подсказку, найди игрока с другой темой.</span><span class="game-tile-name" data-impostor="game">Самозванец</span>
-        </button>
-        <button class="game-tile" type="button" data-mode="tower" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="25" y="69" width="70" height="15" fill="#ee9878" stroke="#30342f" stroke-width="3"/><rect x="31" y="53" width="58" height="16" fill="#f3be63" stroke="#30342f" stroke-width="3"/><rect x="37" y="37" width="46" height="16" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><path d="M50 37V17h20v20" fill="#fffaf1" stroke="#30342f" stroke-width="3"/></svg>
-          <span class="game-tile-description" data-tower="description">Команды отвечают, чтобы достроить общую башню.</span><span class="game-tile-name" data-tower="game">Спаси башню</span>
-        </button>
-        <button class="game-tile" type="button" data-mode="monster" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M24 75V48q0-27 36-27t36 27v27Z" fill="#ee9878" stroke="#30342f" stroke-width="3"/><circle cx="45" cy="48" r="6" fill="#30342f"/><circle cx="75" cy="48" r="6" fill="#30342f"/><path d="M47 64q13 10 26 0M34 28 28 8l22 14m36 6 6-20-22 14" fill="none" stroke="#30342f" stroke-width="3"/></svg>
-          <span class="game-tile-description" data-monster="description">Собери монстра и проголосуй за образ.</span><span class="game-tile-name" data-monster="game">Монстр на подиуме</span>
-        </button>
+      </div>
+      <details class="more-games">
+        <summary data-text="moreGames">Ещё игры</summary>
+        <div class="game-grid">
+          <button class="game-tile" type="button" data-mode="dub" aria-pressed="false">
+            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="12" y="15" width="96" height="60" rx="8" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M25 59h35m-35 8h48" stroke="#30342f" stroke-width="3"/><circle cx="83" cy="43" r="13" fill="#ee9878" stroke="#30342f" stroke-width="3"/></svg>
+            <span class="game-tile-name" data-dub="game">Не тот дубляж</span>
+          </button>
+          <button class="game-tile" type="button" data-mode="crowd" aria-pressed="false">
+            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M14 76V53h18v23Zm28 0V31h18v45Zm28 0V44h18v32Zm28 0V17h12v59Z" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><path d="M8 77h106" stroke="#30342f" stroke-width="3"/></svg>
+            <span class="game-tile-name" data-crowd="game">Угадай зал</span>
+          </button>
+          <button class="game-tile" type="button" data-mode="quiz" aria-pressed="false">
+            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
+              <g stroke="#30342f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M48 58c0-8-10-12-10-26a22 22 0 0 1 44 0c0 14-10 18-10 26Z" fill="#f3be63"/>
+                <path d="M50 66h20m-16 8h12" fill="none"/>
+                <path d="M30 16l6 5m54-5-6 5M24 34h8m56 0h8" fill="none"/>
+                <rect x="14" y="78" width="92" height="8" rx="4" fill="#fffaf1"/>
+                <rect x="14" y="78" width="62" height="8" rx="4" fill="#7fb59f"/>
+              </g>
+            </svg>
+            <span class="game-tile-name" data-text="quizGame">Квиз с уверенностью</span>
+          </button>
+          <button class="game-tile" type="button" data-mode="dictation" aria-pressed="false">
+            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M18 20h32v22H18zM70 22l25 39-30 17-25-39z" fill="#fffaf1" stroke="#30342f" stroke-width="3"/><path d="M26 31h16M60 52l14 18M82 25l11-14" stroke="#30342f" stroke-width="3" stroke-linecap="round"/></svg>
+            <span class="game-tile-name" data-dictation="game">Рисуй по словам</span>
+          </button>
+          <button class="game-tile" type="button" data-mode="show" aria-pressed="false">
+            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><circle cx="45" cy="27" r="12" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M45 39v35m0-24-24 15m24-15 24 15M45 73 29 87m16-14 16 14" fill="none" stroke="#30342f" stroke-width="3"/><path d="M80 20h28v25H80l-8 8v-8h-5V20Z" fill="#fffaf1" stroke="#30342f" stroke-width="3"/></svg>
+            <span class="game-tile-name" data-show="game">Покажи, не говори</span>
+          </button>
+          <button class="game-tile" type="button" data-mode="impostor" aria-pressed="false">
+            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><circle cx="28" cy="36" r="11" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><circle cx="60" cy="36" r="11" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><circle cx="92" cy="36" r="11" fill="#ee9878" stroke="#30342f" stroke-width="3"/><path d="M11 77q2-25 17-25t17 25M43 77q2-25 17-25t17 25M75 77q2-25 17-25t17 25" fill="none" stroke="#30342f" stroke-width="3"/></svg>
+            <span class="game-tile-name" data-impostor="game">Самозванец</span>
+          </button>
+          <button class="game-tile" type="button" data-mode="tower" aria-pressed="false">
+            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="25" y="69" width="70" height="15" fill="#ee9878" stroke="#30342f" stroke-width="3"/><rect x="31" y="53" width="58" height="16" fill="#f3be63" stroke="#30342f" stroke-width="3"/><rect x="37" y="37" width="46" height="16" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><path d="M50 37V17h20v20" fill="#fffaf1" stroke="#30342f" stroke-width="3"/></svg>
+            <span class="game-tile-name" data-tower="game">Спаси башню</span>
+          </button>
+          <button class="game-tile" type="button" data-mode="monster" aria-pressed="false">
+            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M24 75V48q0-27 36-27t36 27v27Z" fill="#ee9878" stroke="#30342f" stroke-width="3"/><circle cx="45" cy="48" r="6" fill="#30342f"/><circle cx="75" cy="48" r="6" fill="#30342f"/><path d="M47 64q13 10 26 0M34 28 28 8l22 14m36 6 6-20-22 14" fill="none" stroke="#30342f" stroke-width="3"/></svg>
+            <span class="game-tile-name" data-monster="game">Монстр на подиуме</span>
+          </button>
+        </div>
+      </details>
+      <div class="start-panel">
+        <div aria-live="polite">
+          <h3 id="lobbyTitle" hidden></h3>
+          <p class="start-hint" id="startHint">Сначала выбери игру</p>
+        </div>
+        <button class="btn" id="start" aria-describedby="lobbyTitle startHint" disabled><span id="startLabel" data-text="start">Начать</span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button>
       </div>
     </section>
   </div>
@@ -523,10 +538,11 @@
   <div class="bar"><button class="btn" id="showAdvance"></button><button class="btn" id="showNext"></button><button class="btn quiet" id="showLobby"></button></div>
 </section>
 
-<section class="screen duel-screen" id="s-telephone">
-  <div class="top"><h1 id="telephoneTitle"></h1></div>
-  <div class="duel-main"><p id="telephoneStatus" role="status"></p><div id="telephoneCards"></div></div>
-  <div class="bar"><button class="btn" id="telephoneAdvance"></button><button class="btn" id="telephoneNext"></button><button class="btn quiet" id="telephoneLobby"></button></div>
+<section class="screen duel-screen flagship" id="s-telephone">
+  <div class="top"><h1 id="telephoneTitle"></h1><span id="telephoneFrameProgress" class="telephone-progress" hidden></span><span id="telephoneFrameClock" class="telephone-timer" role="timer" hidden></span></div>
+  <p id="telephoneHostConnection" role="status" hidden></p>
+  <div class="duel-main"><p id="telephoneRule" hidden></p><div id="telephoneStatus"></div><aside id="telephoneExample" hidden></aside><div id="telephoneCards"></div><p id="telephoneReplayHint" role="status" hidden></p></div>
+  <div class="bar"><button class="btn" id="telephoneAdvance" data-transition></button><button class="btn" id="telephoneNext" data-transition></button><button class="btn quiet" id="telephoneLobby" data-transition></button></div>
 </section>
 <section class="screen duel-screen" id="s-dictation">
   <div class="top"><h1 id="dictationTitle"></h1><span id="dictationRound"></span></div>
@@ -535,21 +551,26 @@
   <div class="bar"><button class="btn" id="dictationCancel"></button><button class="btn" id="dictationNext"></button><button class="btn" id="dictationRetry"></button><button class="btn quiet" id="dictationLobby"></button></div>
 </section>
 
-<section class="screen duel-screen" id="s-fake">
+<section class="screen duel-screen flagship" id="s-fake">
   <div class="top"><span id="fakeRound"></span><span class="sketch-clock" id="fakeClock"></span></div>
   <div class="duel-main"><p class="lead" id="fakePhase"></p><h1 id="fakeWord"></h1><p id="fakeStatus" role="status"></p><div class="duel-cards" id="fakeCards"></div><a id="fakeSource" hidden target="_blank" rel="noopener noreferrer"></a></div>
-  <div class="bar"><button class="btn" id="fakeAdvance"></button><button class="btn" id="fakeNext"></button><button class="btn quiet" id="fakeLobby"></button></div>
+  <div class="bar"><button class="btn" id="fakeAdvance" data-transition></button><button class="btn" id="fakeNext" data-transition></button><button class="btn quiet" id="fakeLobby" data-transition></button></div>
 </section>
 
-<section class="screen duel-screen" id="s-duel">
+<section class="screen duel-screen flagship" id="s-duel">
   <div class="top"><span id="duelRound"></span><span class="sketch-clock" id="duelClock"></span></div>
   <div class="duel-main"><p class="lead" id="duelPhase"></p><h1 id="duelPrompt"></h1><p id="duelStatus" role="status"></p><div class="duel-cards" id="duelCards"></div></div>
-  <div class="bar"><button class="btn" id="duelAdvance"></button><button class="btn" id="duelNext"></button><button class="btn quiet" id="duelLobby"></button></div>
+  <div class="bar"><button class="btn" id="duelAdvance" data-transition></button><button class="btn" id="duelNext" data-transition></button><button class="btn quiet" id="duelLobby" data-transition></button></div>
 </section>
 
 <section class="screen quiz-screen" id="s-quiz">
   <div class="top"><span id="quizRound"></span><span class="sketch-clock" id="quizClock"></span></div>
-  <div class="quiz-main"><p class="lead" id="quizPhase"></p><h1 id="quizQuestion"></h1><p id="quizRule"></p><ol id="quizOptions"></ol><p id="quizStatus" role="status"></p></div>
+  <div class="quiz-main">
+    <h1 id="quizQuestion"></h1><p id="quizRule"></p>
+    <div id="quizReveal" hidden><p id="quizCorrect" role="status"></p><p id="quizFact"></p><p id="quizTopBet"></p></div>
+    <ol id="quizOptions"></ol>
+    <p id="quizStatus" role="status"></p>
+  </div>
   <div class="bar"><button class="btn" id="quizAdvance"></button><button class="btn" id="quizNext"></button><button class="btn quiet" id="quizLobby"></button></div>
 </section>
 
@@ -587,59 +608,73 @@
 
 <section class="screen sketch-screen" id="s-sketch">
   <div class="top">
-    <div><span class="sketch-kicker" id="sketchRound"></span><h1 data-text="drawGame">Рисуй и угадывай</h1></div>
+    <span id="sketchRound"></span>
     <span class="sketch-clock" id="sketchClock"></span>
   </div>
   <div class="sketch-layout">
     <div class="sketch-stage">
       <div class="sketch-heading">
-        <strong id="sketchTitle"></strong>
+        <small id="sketchAnswerLabel" data-text="sketchAnswer" hidden>Было загадано</small>
+        <h1 id="sketchTitle" aria-live="polite"></h1>
         <span class="sketch-mask" id="sketchClue"></span>
       </div>
-      <div class="tv-paper"><canvas class="sketch-board" id="sketchCanvas" width="960" height="600" aria-label="Рисунок раунда" data-label="roundDrawing"></canvas></div>
+      <p id="sketchIntroRule" data-text="sketchRule" hidden></p>
+      <div class="tv-paper" id="sketchPaper">
+        <canvas class="sketch-board" id="sketchCanvas" width="960" height="600" aria-label="Рисунок раунда" data-label="roundDrawing"></canvas>
+        <p id="sketchPaperStatus" hidden></p>
+      </div>
     </div>
     <aside class="sketch-route">
-      <h2 data-text="turnMap">Карта ходов</h2>
-      <div class="route-map">
-        <svg class="route-line" id="routeLine" preserveAspectRatio="none" aria-hidden="true"><polyline vector-effect="non-scaling-stroke"/></svg>
-        <ol class="route-stops" id="routeStops"></ol>
-      </div>
-      <p class="hint" id="sketchCount"></p>
+      <p id="sketchRule"></p>
+      <ul class="sketch-teasers" id="sketchTeasers"></ul>
+      <div id="sketchFirst"></div>
+      <p id="sketchCount"></p>
       <div class="sketch-solvers" id="sketchSolvers"></div>
+      <p id="sketchNext"></p>
     </aside>
   </div>
-  <div class="bar"><button class="btn" id="sketchAdvance"><span id="sketchAdvanceLabel"></span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button></div>
+  <div class="bar"><button class="btn" id="sketchAdvance" data-transition><span id="sketchAdvanceLabel"></span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button></div>
 </section>
 
 <section class="screen" id="s-question">
-  <div class="top"><span class="lead" id="qround"></span><span class="lead" id="qcount"></span></div>
-  <div class="qwrap">
-    <div class="lead" data-text="voteLead">Кто из нас скорее всего…</div>
-    <div class="qtext" id="qtext"></div>
-    <div class="timer">
-      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="10"/>
+  <div class="top">
+    <span class="lead" id="qround"></span>
+    <div class="timer" role="timer">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--edge)" stroke-width="10"/>
         <circle id="ring" cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5"/></svg>
       <div class="num" id="tnum"></div>
     </div>
-    <div class="voters" id="voters"></div>
+    <span class="lead" id="qcount"></span>
   </div>
-  <div class="bar"><button class="btn" id="skip" data-text="showAnswers">Показать ответы</button></div>
+  <div class="qwrap">
+    <div class="lead" data-text="voteLead">Кто из нас скорее всего…</div>
+    <h1 class="qtext" id="qtext"></h1>
+    <p class="lead" id="qrule" data-text="voteRule"></p>
+  </div>
+  <div class="voters" id="voters"></div>
+  <div class="bar"><button class="btn" id="skip" data-text="showAnswers" data-transition>Показать ответы</button></div>
 </section>
 
 <section class="screen" id="s-reveal">
   <div class="top"><span class="lead" id="rround"></span><span class="hint"><kbd data-text="spaceKey">Пробел</kbd> <span data-text="next">Дальше</span></span></div>
-  <div class="rq" id="rq"></div>
-  <div class="rows" id="rows"></div>
+  <h1 class="rq" id="rq"></h1>
+  <div id="voteTally"><div id="voteSpotlight" aria-live="polite"></div><div class="rows" id="rows"></div></div>
   <div class="gains" id="gains"></div>
-  <div class="bar"><button class="btn" id="next"><span id="nextLabel">Дальше</span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button></div>
+  <div class="bar"><button class="btn" id="next" data-transition><span id="nextLabel">Дальше</span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button></div>
 </section>
 
 <section class="screen" id="s-final">
-  <div class="top final-top"><h1 data-text="results">Итоги</h1><span class="hint"><kbd data-text="spaceKey">Пробел</kbd> <span data-text="newGame">Новая игра</span></span></div>
-  <div class="podium" id="podium" role="list"></div>
-  <div class="rest" id="rest"></div>
-  <div class="title" id="titles" hidden></div>
-  <div class="bar"><button class="btn" id="again"><svg class="icon" aria-hidden="true"><use href="./icons.svg#reset"/></svg><span data-text="newGame">Новая игра</span></button></div>
+  <div class="top final-top"><h1 data-text="results">Итоги</h1><span class="hint"><kbd data-text="spaceKey">Пробел</kbd> <span data-text="playAgain">Ещё раунд</span></span></div>
+  <p id="finalSummary"></p>
+  <div class="final-scores">
+    <div class="podium" id="podium" role="list"></div>
+    <div class="rest" id="rest"></div>
+    <div class="title" id="titles" hidden></div>
+  </div>
+  <div class="bar">
+    <button class="btn" id="again" data-transition><svg class="icon" aria-hidden="true"><use href="./icons.svg#reset"/></svg><span data-text="playAgain">Ещё раунд</span></button>
+    <button class="btn quiet" id="finalLobby" data-text="otherGame" data-transition>Другая игра</button>
+  </div>
 </section>
 
 <p id="hostError" role="alert"></p>
@@ -719,63 +754,86 @@ const modeCopy = {
 document.querySelectorAll('#gameModes [data-mode]').forEach(button => {
   const [name, description] = modeCopy[locale][button.dataset.mode];
   button.querySelector('.game-tile-name').textContent = name;
-  const detail = button.querySelector('.game-tile-description');
-  if (detail) detail.textContent = description;
+  button.title = description;
 });
 const text = {
   ru: {
-    hostScreen:'Экран ведущего', voteGame:'Кто из нас?', drawGame:'Рисуй и угадывай', chooseGame:'Выбери игру',
+    hostScreen:'Экран ведущего', lobby:'Лобби', moreGames:'Ещё игры', voteGame:'Кто из нас?', drawGame:'Рисуй и угадывай', chooseGame:'Выбери игру',
     soon:'Скоро', crowdGame:'Угадай зал', quizGame:'Квиз с уверенностью', roomCodeLabel:'Код комнаты', joinGame:'Подключение к игре',
-    voteDescription:'Выбери, кто из друзей лучше подходит к вопросу.', drawDescription:'Рисуй слово, пока остальные его угадывают.',
+    scanQr:'Сканируй QR',
     waiting:'Ждём игроков…', playerCount:'Игроков: {count}',
-    chooseFirst:'Сначала выбери игру', playersNeed:'Игроков: {count} из {min} необходимых', playersLimit:'Слишком много игроков: {count} (максимум {max})', scenesUnavailable:'Нет доступных сцен', start:'Начать', showQr:'QR-код для входа',
+    chooseFirst:'Сначала выбери игру', playersMin:'Минимум игроков: {min}', playersNeed:'Не хватает: {missing}', playersLimit:'Сейчас {count}, максимум {max}', scenesUnavailable:'Нет доступных сцен', start:'Начать', showQr:'QR-код для входа',
+    savingMode:'Сохраняем выбор…', checkingMode:'Сверяем игру. Можешь выбрать её снова.', retryMode:'Не удалось сверить игру. Выбери её ещё раз.', modeUnchanged:'Выбор не сохранился. Выбери игру ещё раз.',
     copyLink:'Скопировать ссылку', copied:'Ссылка скопирована', themeLabel:'Тема оформления',
     lightTheme:'Светлая тема', darkTheme:'Тёмная тема', spaceKey:'Пробел', fullscreen:'Полный экран',
-    roundDrawing:'Рисунок раунда', turnMap:'Карта ходов', voteLead:'Кто из нас скорее всего…',
-    showAnswers:'Показать ответы', next:'Дальше', results:'Итоги', newGame:'Новая игра',
+    roundDrawing:'Рисунок раунда', voteLead:'Кто из нас скорее всего…',
+    voteRule:'Угадай, кого выберут чаще. Нажми имя на телефоне.',
+    sketchRule:'Один рисует слово. Остальные отправляют догадки с телефонов.', sketchIntro:'Первый ход — {name}',
+    sketchSuspense:'Что на рисунке?', sketchFirst:'Первый верный ответ — {name}', sketchNobody:'Никто не угадал',
+    sketchLastGuess:'Скажи свою догадку вслух!', sketchAnswer:'Было загадано', sketchTeasers:'Версии игроков',
+    sketchNext:'Дальше рисует {name}', sketchFinal:'Дальше — итоги', sketchStarting:'Художник готовится рисовать', sketchOffline:'Художник потерял связь', sketchFinish:'Завершить ход',
+    showAnswers:'Показать ответы', next:'Дальше', results:'Итоги', playAgain:'Ещё раунд', otherGame:'Другая игра',
+    pointsLeader:'Лидер по очкам — {name}', pointsTie:'Ничья за первое место', noPoints:'Никто не набрал очков', transitionFailed:'Не удалось перейти. Попробуй ещё раз.',
     round:'Раунд {round} / {total}', turn:'Ход {round} из {total}', drawBy:'Рисует {name}',
-    solved:'Угадали: {count}', artistPoints:'Художнику +{points}', moreDrawing:'Ещё рисуем для {count}',
+    solved:'Угадали: {count} из {total}', artistPoints:'Художнику +{points}',
     votes:'Голосов: {votes} / {players}', noVotes:'Никто не проголосовал', votedBy:'голосовали: {names}',
     majority:'Угадали большинство:', noMajority:'Никто не угадал большинство',
+    voteSuspense:'Кого выбрала компания?', voteWinner:'Выбор компании', voteTie:'Голоса разделились', showPoints:'Показать очки',
     score:'{score} очков', place:'{place}-е место, {name}, {score} очков', rankLabel:'место',
-    mostPicked:'Чаще всех «тот самый из нас»: {name} ({count} раз)',
-    showWord:'Показать слово', nextTurn:'Следующий ход', nobody:'Игрок вышел', you:'ты'
+    mostPicked:'Чаще всего выбирали {names} · {count}',
+    nextTurn:'Следующий ход', nobody:'Игрок вышел', you:'ты'
   },
   en: {
-    hostScreen:'Host screen', voteGame:'Who’s most likely?', drawGame:'Draw and guess', chooseGame:'Games',
+    hostScreen:'Host screen', lobby:'Lobby', moreGames:'More games', voteGame:'Who’s most likely?', drawGame:'Draw and guess', chooseGame:'Games',
     soon:'Soon', crowdGame:'Guess the crowd', quizGame:'Confident quiz', roomCodeLabel:'Room code', joinGame:'Join the game',
-    voteDescription:'Pick the friend who best fits the prompt.', drawDescription:'Draw a word while everyone else guesses.',
+    scanQr:'Scan the QR code',
     waiting:'Waiting for players…', playerCount:'Players: {count}',
-    chooseFirst:'Choose a game first', playersNeed:'Players: {count} of {min} required', playersLimit:'Too many players: {count} (max {max})', scenesUnavailable:'No playable scenes available', start:'Start', showQr:'QR code to join',
+    chooseFirst:'Choose a game first', playersMin:'Minimum players: {min}', playersNeed:'Still needed: {missing}', playersLimit:'Too many players: {count} (max {max})', scenesUnavailable:'No playable scenes available', start:'Start', showQr:'QR code to join',
+    savingMode:'Saving your choice…', checkingMode:'Checking the game. You can select it again.', retryMode:'Could not check the game. Select it again.', modeUnchanged:'Your choice wasn’t saved. Select the game again.',
     copyLink:'Copy link', copied:'Link copied', themeLabel:'Theme',
     lightTheme:'Light theme', darkTheme:'Dark theme', spaceKey:'Space', fullscreen:'Full screen',
-    roundDrawing:'Round drawing', turnMap:'Turn map', voteLead:'Who’s most likely to…',
-    showAnswers:'Show answers', next:'Next', results:'Results', newGame:'New game',
+    roundDrawing:'Round drawing', voteLead:'Who’s most likely to…',
+    voteRule:'Guess who will get the most votes. Tap a name on your phone.',
+    sketchRule:'One player draws the word. Everyone else sends guesses from their phones.', sketchIntro:'First to draw — {name}',
+    sketchSuspense:'What’s in the drawing?', sketchFirst:'First to guess — {name}', sketchNobody:'Nobody guessed it',
+    sketchLastGuess:'Say your guess out loud!', sketchAnswer:'The word was', sketchTeasers:'Players’ guesses',
+    sketchNext:'Next to draw: {name}', sketchFinal:'Up next: results', sketchStarting:'The artist is getting ready to draw', sketchOffline:'The artist lost connection', sketchFinish:'End turn',
+    showAnswers:'Show answers', next:'Next', results:'Results', playAgain:'Play again', otherGame:'Choose another game',
+    pointsLeader:'Points leader — {name}', pointsTie:'Tied for first', noPoints:'No one scored', transitionFailed:'Could not advance. Try again.',
     round:'Round {round} / {total}', turn:'Turn {round} of {total}', drawBy:'{name} is drawing',
-    solved:'Guessed: {count}', artistPoints:'Artist +{points}', moreDrawing:'Still drawing for {count}',
+    solved:'Guessed: {count} of {total}', artistPoints:'Artist +{points}',
     votes:'Votes: {votes} / {players}', noVotes:'No one voted', votedBy:'voted for: {names}',
     majority:'Guessed the majority:', noMajority:'No one guessed the majority',
+    voteSuspense:'Who did the group pick?', voteWinner:'The group’s pick', voteTie:'It’s a tie', showPoints:'Show points',
     score:'{score} points', place:'{place}: {name}, {score} points', rankLabel:'place',
-    mostPicked:'Most often picked: {name} ({count} times)',
-    showWord:'Reveal the word', nextTurn:'Next turn', nobody:'Player left', you:'you'
+    mostPicked:'Most often picked — {names} · {count}',
+    nextTurn:'Next turn', nobody:'Player left', you:'you'
   },
   kk: {
-    hostScreen:'Жүргізуші экраны', voteGame:'Кім көбірек?', drawGame:'Сурет сал да тап', chooseGame:'Ойынды таңда',
+    hostScreen:'Жүргізуші экраны', lobby:'Лобби', moreGames:'Басқа ойындар', voteGame:'Кім көбірек?', drawGame:'Сурет сал да тап', chooseGame:'Ойынды таңда',
     soon:'Жақында', crowdGame:'Көпшілікті тап', quizGame:'Сенімді викторина', roomCodeLabel:'Бөлме коды', joinGame:'Ойынға қосылу',
-    voteDescription:'Сұраққа көбірек сай келетін досты таңда.', drawDescription:'Сөзді сал, қалғандары оны табады.',
+    scanQr:'QR-кодты сканерле',
     waiting:'Ойыншыларды күтіп отырмыз…', playerCount:'Ойыншылар: {count}',
-    chooseFirst:'Алдымен ойынды таңда', playersNeed:'Ойыншылар: {count} / {min} қажет', playersLimit:'Ойыншы тым көп: {count} (ең көбі {max})', scenesUnavailable:'Қолжетімді көріністер жоқ', start:'Бастау', showQr:'Қосылуға арналған QR-код',
+    chooseFirst:'Алдымен ойынды таңда', playersMin:'Кемінде {min} ойыншы керек', playersNeed:'Тағы {missing} ойыншы керек', playersLimit:'Ойыншы тым көп: {count} (ең көбі {max})', scenesUnavailable:'Қолжетімді көріністер жоқ', start:'Бастау', showQr:'Қосылуға арналған QR-код',
+    savingMode:'Таңдауыңды сақтап жатырмыз…', checkingMode:'Ойынды тексеріп жатырмыз. Оны қайта таңдай аласың.', retryMode:'Ойынды тексере алмадық. Оны қайта таңда.', modeUnchanged:'Таңдауың сақталмады. Ойынды қайта таңда.',
     copyLink:'Сілтемені көшіру', copied:'Сілтеме көшірілді', themeLabel:'Тақырып',
     lightTheme:'Ашық тақырып', darkTheme:'Қараңғы тақырып', spaceKey:'Бос орын', fullscreen:'Толық экран',
-    roundDrawing:'Раунд суреті', turnMap:'Кезек картасы', voteLead:'Кім көбірек…',
-    showAnswers:'Жауаптарды көрсету', next:'Әрі қарай', results:'Қорытынды', newGame:'Жаңа ойын',
+    roundDrawing:'Раунд суреті', voteLead:'Кім көбірек…',
+    voteRule:'Кім ең көп дауыс алатынын тап. Телефоныңнан есімді таңда.',
+    sketchRule:'Бір ойыншы сөздің суретін салады. Қалғандары болжамын телефоннан жібереді.', sketchIntro:'Алғашқы кезек — {name}',
+    sketchSuspense:'Суретте не бар?', sketchFirst:'Алғашқы дұрыс жауап — {name}', sketchNobody:'Ешкім таппады',
+    sketchLastGuess:'Болжамыңды дауыстап айт!', sketchAnswer:'Жасырылған сөз', sketchTeasers:'Ойыншылардың болжамдары',
+    sketchNext:'Келесі суретші — {name}', sketchFinal:'Келесі — қорытынды', sketchStarting:'Суретші сурет салуға дайындалып жатыр', sketchOffline:'Суретші байланысын жоғалтты', sketchFinish:'Кезекті аяқтау',
+    showAnswers:'Жауаптарды көрсету', next:'Әрі қарай', results:'Қорытынды', playAgain:'Қайта ойнау', otherGame:'Басқа ойын таңдау',
+    pointsLeader:'Ұпай көшбасшысы — {name}', pointsTie:'Бірінші орын ортақ', noPoints:'Ешкім ұпай жинамады', transitionFailed:'Келесі кезеңге өту мүмкін болмады. Қайта көр.',
     round:'Раунд {round} / {total}', turn:'{total}-ден {round}-кезек', drawBy:'{name} сурет салып жатыр',
-    solved:'Тапты: {count}', artistPoints:'Суретшіге +{points}', moreDrawing:'Тағы {count} ойыншы сурет салып жатыр',
+    solved:'Тапты: {count}/{total}', artistPoints:'Суретшіге +{points}',
     votes:'Дауыс: {votes} / {players}', noVotes:'Ешкім дауыс бермеді', votedBy:'дауыс берді: {names}',
     majority:'Көпшілікті тапты:', noMajority:'Көпшілікті ешкім таппады',
+    voteSuspense:'Көпшілік кімді таңдады?', voteWinner:'Көпшіліктің таңдауы', voteTie:'Дауыс тең түсті', showPoints:'Ұпайды көрсету',
     score:'{score} ұпай', place:'{place}-орын, {name}, {score} ұпай', rankLabel:'орын',
-    mostPicked:'Ең жиі таңдалған: {name} ({count} рет)',
-    showWord:'Сөзді көрсету', nextTurn:'Келесі кезек', nobody:'Ойыншы шықты', you:'сен'
+    mostPicked:'Ең жиі таңдалғандар — {names} · {count}',
+    nextTurn:'Келесі кезек', nobody:'Ойыншы шықты', you:'сен'
   }
 }[locale];
 const t = (key, values = {}) => Object.entries(values).reduce((value, [name, replacement]) => value.replaceAll(`{${name}}`, () => String(replacement)), text[key] ?? text.ru[key] ?? key);
@@ -794,41 +852,144 @@ $('inviteLink').title = t('copyLink');
 document.querySelector('.qtext')?.setAttribute('aria-label', t('voteLead'));
 document.getElementById('sketchCanvas').setAttribute('aria-label', t('roundDrawing'));
 const room = params.get('room') || '';
-let S = null, localEnd = 0, lastKey = '';
-let settingsSaved = Promise.resolve(true);
-let advancing = false;
-async function api(action, body = {}) {
+const eventsUrl = './events?' + new URLSearchParams({ room });
+let S = null, localEnd = 0;
+let modeSave = Promise.resolve();
+let pendingTransition = null;
+const transitionButtons = document.querySelectorAll('[data-transition]');
+let pendingMode = null;
+let modeNotice = '';
+let stopModeCheck = null;
+async function api(action, body = {}, signal, isCurrent) {
   $('hostError').textContent = '';
   try {
-    const response = await fetch('./api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room, ...body }) });
-    if (!response.ok) throw new Error((await response.json()).error);
+    const response = await fetch('./api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room, ...body }), signal });
+    if (!response.ok) {
+      const result = await response.json();
+      if (isCurrent) {
+        if (isCurrent()) $('hostError').textContent = t(result.reason || 'transitionFailed', result);
+        return false;
+      }
+      throw new Error(result.error);
+    }
     return true;
   } catch (error) {
-    $('hostError').textContent = error instanceof TypeError ? (locale === 'ru' ? 'Нет связи с сервером' : locale === 'en' ? 'Connection lost' : 'Байланыс жоқ') : error.message;
+    if (isCurrent) {
+      if (isCurrent()) $('hostError').textContent = t('transitionFailed');
+    } else if (action !== 'settings') $('hostError').textContent = error instanceof TypeError ? (locale === 'ru' ? 'Нет связи с сервером' : locale === 'en' ? 'Connection lost' : 'Байланыс жоқ') : error.message;
     return false;
   }
 }
-function saveSettings(body) {
-  if (!advancing) settingsSaved = settingsSaved.then(() => api('settings', body));
+function saveMode(mode) {
+  if (pendingTransition || S?.phase !== 'lobby') return;
+  if (mode === S.mode && !pendingMode) return;
+  if (mode === pendingMode?.mode && pendingMode.status === 'savingMode') return;
+  stopModeCheck?.();
+  const selection = { mode, status:'savingMode' };
+  pendingMode = selection;
+  modeNotice = '';
+  renderStart();
+  modeSave = modeSave.then(async () => {
+    if (pendingMode !== selection) return;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 4000);
+    const saved = await api('settings', { mode }, controller.signal);
+    window.clearTimeout(timeout);
+    if (pendingMode !== selection || S.phase !== 'lobby') return;
+    if (saved && S.mode === mode) {
+      pendingMode = null;
+      renderStart();
+    } else {
+      checkMode(selection);
+    }
+  });
 }
-async function advance() {
-  if (advancing || !S || (S.phase === 'lobby' && $('start').disabled)) return;
-  advancing = true;
-  const { phase, round } = S;
-  const ready = phase !== 'lobby' || await settingsSaved;
-  settingsSaved = Promise.resolve(true);
-  if (ready) await api('next', { phase, round });
-  advancing = false;
+function checkMode(selection) {
+  selection.status = 'checkingMode';
+  renderStart();
+  const probe = new EventSource(eventsUrl);
+  const timeout = window.setTimeout(retry, 4000);
+  const close = () => {
+    probe.close();
+    window.clearTimeout(timeout);
+    if (stopModeCheck === close) stopModeCheck = null;
+  };
+  stopModeCheck = close;
+  function retry() {
+    close();
+    if (pendingMode !== selection || S.phase !== 'lobby') return;
+    selection.status = 'retryMode';
+    renderStart();
+  }
+  probe.onmessage = event => {
+    close();
+    if (pendingMode !== selection) return;
+    const snapshot = JSON.parse(event.data);
+    const current = snapshot.seq > S.seq ? snapshot : S;
+    pendingMode = null;
+    modeNotice = current.mode === selection.mode ? '' : 'modeUnchanged';
+    if (current === snapshot) receiveState(snapshot);
+    else if (S.phase === 'lobby') renderStart();
+  };
+  probe.onerror = retry;
+  probe.addEventListener('missing', retry);
+}
+function transitionRound(state) {
+  if (['telephone', 'duel', 'fake'].includes(state.phase)) return state[state.phase];
+}
+
+function transitionKey(state) {
+  const mini = transitionRound(state);
+  return [state.gameId, state.mode, state.phase, state.round, mini?.id, mini?.version,
+    ...(mini?.chains?.map(chain => chain.done) ?? [])].join(':');
+}
+
+function renderTransition() {
+  for (const button of transitionButtons) button.disabled = Boolean(pendingTransition);
+  if (S.phase === 'telephone') updateTelephoneReplay();
+  if (S.phase === 'lobby') renderStart();
+}
+
+function updateTelephoneReplay() {
+  $('telephoneNext').disabled = Boolean(pendingTransition || S.telephone.replay?.reason);
+}
+
+function finishTransition() {
+  const { timer, controller } = pendingTransition;
+  pendingTransition = null;
+  window.clearTimeout(timer);
+  controller.abort();
+  renderTransition();
+}
+
+async function transition(action) {
+  if (pendingTransition || !S || (S.phase === 'lobby' && $('start').disabled)) return;
+  const { gameId, phase, round, mode } = S;
+  const mini = transitionRound(S);
+  const key = transitionKey(S);
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => {
+    finishTransition();
+    $('hostError').textContent = t('transitionFailed');
+  }, 4000);
+  const request = { key, timer, controller };
+  pendingTransition = request;
+  renderTransition();
+  const isCurrent = () => pendingTransition === request;
+  const ok = await api(action, { gameId, phase, mode, round: mini?.id ?? round, v: mini?.version, turnId: S.drawing?.id },
+    controller.signal, isCurrent);
+  if (!ok && isCurrent()) finishTransition();
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const byId = id => S.players.find(p => p.id === id);
+const hostAvatar = p => `<span class="player-avatar" style="--player:${p.color}" aria-hidden="true">${AvatarArt.avatarSvg(p.avatar)}</span>`;
 const pill = (p, text = p.name, extra = '') => `<span class="pill ${extra}"><span class="dot" style="--player:${p.color}"></span>${esc(text)}</span>`;
-const lobbyPlayer = player => `<div class="player-row ${player.online ? '' : 'off'}" role="listitem" style="--player:${player.color}">
+const lobbyPlayer = player => `<div class="player-row" role="listitem" style="--player:${player.color}">
   <span class="player-avatar" title="${esc(AvatarArt.avatarTitle(player.avatar, locale))}">${AvatarArt.avatarSvg(player.avatar) || '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="11" r="6" fill="var(--text)"/><path d="M5 29c.5-7 4.5-11 11-11s10.5 4 11 11" fill="var(--text)"/></svg>'}</span>
-  <span class="player-name">${esc(player.name)}</span>${player.online ? '' : `<span class="player-status">${locale === 'en' ? 'Away' : locale === 'kk' ? 'Желіде жоқ' : 'Не в сети'}</span>`}
+  <span class="player-name">${esc(player.name)}${player.online ? '' : `<span class="player-status">${locale === 'en' ? 'Away' : locale === 'kk' ? 'Желіде жоқ' : 'Не в сети'}</span>`}</span>
 </div>`;
 
-const es = new EventSource('./events?' + new URLSearchParams({ room }));
+const es = new EventSource(eventsUrl);
 // an expired room sends the host back to /tv, which opens a fresh one
 es.addEventListener('missing', () => { es.close(); location.replace('./tv' + location.search.replace(/([?&])room=[^&]*&?/, '$1').replace(/[?&]$/, '')); });
 async function colorQrFinders() {
@@ -880,43 +1041,154 @@ const playerCount = count => {
 };
 const sketchBoard = Sketch.board($('sketchCanvas'), es);
 const sketchClock = Sketch.clock($('sketchClock'));
-es.onmessage = e => { S = JSON.parse(e.data); localEnd = Date.now() + S.remainingMs; render(); };
+let sketchInkId = null;
+es.addEventListener('ink', event => {
+  const { id, reset, segments } = JSON.parse(event.data);
+  if (id !== S?.drawing?.id) return;
+  if (reset || segments.length) sketchInkId = segments.length ? id : null;
+  renderSketchPaperStatus();
+});
+es.onmessage = event => {
+  if (S?.phase === 'telephone') TelephoneUi.setHostConnection(true);
+  receiveState(JSON.parse(event.data));
+};
+es.onerror = () => {
+  if (S?.phase === 'telephone') TelephoneUi.setHostConnection(false);
+};
+es.onopen = () => {
+  if (S?.phase === 'lobby' && pendingMode?.status === 'retryMode') checkMode(pendingMode);
+};
+
+function receiveState(snapshot) {
+  if (S && snapshot.seq <= S.seq) return;
+  S = snapshot;
+  localEnd = Date.now() + S.remainingMs;
+  if (pendingTransition && pendingTransition.key !== transitionKey(S)) finishTransition();
+  if (S.phase !== 'lobby') {
+    stopModeCheck?.();
+    pendingMode = null;
+    modeNotice = '';
+  }
+  render();
+}
 
 function show(name) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + name)); }
 
+function advanceSketch() {
+  if (S.phase === 'draw' || S.drawing?.showPoints) transition('next');
+}
+function renderSketchPaperStatus() {
+  const status = $('sketchPaperStatus');
+  const online = byId(S.drawing.artist)?.online;
+  status.hidden = S.phase !== 'draw' || (online && sketchInkId === S.drawing.id);
+  status.textContent = t(online ? 'sketchStarting' : 'sketchOffline');
+}
 function renderSketch() {
   const turn = S.drawing;
   const route = S.drawRoute;
+  const intro = S.phase === 'draw-intro';
   const revealed = S.phase === 'draw-result';
   const artist = route.find(player => player.id === turn.artist);
-  const guessers = route.filter(player => player.id !== artist.id && byId(player.id)?.online);
+  const nextArtist = route.slice(S.round).find(player => byId(player.id)?.online);
+  const guessers = route.filter(player => player.id !== artist.id && (turn.solved.includes(player.id) || byId(player.id)?.online));
+  const showWord = revealed && Boolean(turn.word);
+  const showPoints = turn.showPoints;
+  const teasers = revealed && !showWord ? S.drawTeasers ?? [] : [];
+  $('s-sketch').classList.toggle('is-intro', intro);
   sketchClock(S.remainingMs);
   $('sketchClock').hidden = revealed;
   $('sketchRound').textContent = t('turn', { round: S.round, total: S.totalRounds });
-  $('sketchTitle').textContent = revealed ? turn.word : t('drawBy', { name: artist.name });
-  $('sketchClue').textContent = revealed ? '' : `${turn.category} / ${turn.mask}`;
-  $('sketchCount').textContent = revealed
-    ? `${t('solved', { count: turn.solved.length })}. ${t('artistPoints', { points: turn.gained[artist.id] ?? 0 })}`
-    : `${t('solved', { count: turn.solved.length })}. ${t('moreDrawing', { count: guessers.filter(player => !turn.solved.includes(player.id)).length })}`;
-  $('sketchSolvers').innerHTML = turn.solved.map(id => byId(id)).filter(Boolean)
-    .map(player => pill(player, revealed ? `${player.name} +${turn.gained[player.id]}` : player.name)).join('');
-
-  const points = [];
-  $('routeStops').innerHTML = route.map((player, index) => {
-    const row = Math.floor(index / 4);
-    const column = row % 2 === 0 ? index % 4 : 3 - index % 4;
-    points.push(`${column + .5},${row + .5}`);
-    const current = player.id === artist.id;
-    const skipped = turn.skipped.includes(player.id);
-    const done = index < S.round - 1 || (current && revealed);
-    return `<li class="station ${skipped ? 'skipped' : done ? 'done' : ''}" ${current ? 'aria-current="step"' : ''}
-      style="grid-column:${column + 1};grid-row:${row + 1};--player:${player.color}" title="${esc(player.name)}">
-      <b>${index + 1}</b><span>${esc(player.name)}</span></li>`;
+  const title = revealed ? (showWord ? turn.word : t('sketchSuspense')) : t(intro ? 'sketchIntro' : 'drawBy', { name: artist.name });
+  if ($('sketchTitle').textContent !== title) $('sketchTitle').textContent = title;
+  $('sketchTitle').classList.toggle('sketch-answer', showWord);
+  $('sketchClue').textContent = revealed || intro ? '' : `${turn.category} / ${turn.mask}`;
+  $('sketchAnswerLabel').hidden = !showWord;
+  $('sketchIntroRule').hidden = !intro;
+  $('sketchPaper').hidden = intro;
+  renderSketchPaperStatus();
+  $('sketchAdvance').hidden = intro || (revealed && !showPoints);
+  $('sketchRule').hidden = !revealed || showWord;
+  $('sketchRule').textContent = t(teasers.length ? 'sketchTeasers' : 'sketchLastGuess');
+  $('sketchTeasers').hidden = !teasers.length;
+  $('sketchTeasers').innerHTML = teasers.map(({ id, text }) => {
+    const player = byId(id);
+    return player ? `<li><q>${esc(text)}</q><span>${hostAvatar(player)}${esc(player.name)}</span></li>` : '';
   }).join('');
-  $('routeLine').setAttribute('viewBox', `0 0 4 ${Math.ceil(route.length / 4)}`);
-  $('routeLine').firstElementChild.setAttribute('points', points.join(' '));
-  $('sketchAdvanceLabel').textContent = !revealed ? t('showWord')
-    : route.slice(S.round).some(player => byId(player.id)?.online) ? t('nextTurn') : t('results');
+  $('sketchCount').hidden = revealed && !showPoints;
+  $('sketchCount').textContent = showPoints
+    ? t('artistPoints', { points: turn.gained[artist.id] ?? 0 })
+    : t('solved', { count: turn.solved.length, total: guessers.length });
+  const first = route.find(player => player.id === turn.solved[0]);
+  $('sketchFirst').hidden = !showWord || showPoints;
+  $('sketchFirst').innerHTML = showWord && first
+    ? `${hostAvatar(byId(first.id) ?? first)}<strong>${esc(t('sketchFirst', first))}</strong>`
+    : showWord ? esc(t('sketchNobody')) : '';
+  $('sketchSolvers').hidden = revealed && !showPoints;
+  $('sketchSolvers').innerHTML = turn.solved.map(id => route.find(player => player.id === id)).filter(Boolean)
+    .map(player => `<span>${hostAvatar(byId(player.id) ?? player)}<strong>${esc(showPoints ? `${player.name} +${turn.gained[player.id]}` : player.name)}</strong></span>`).join('');
+  $('sketchNext').hidden = revealed && !showPoints;
+  $('sketchNext').textContent = nextArtist ? t('sketchNext', nextArtist) : t('sketchFinal');
+  $('sketchAdvanceLabel').textContent = t(!revealed ? 'sketchFinish' : nextArtist ? 'nextTurn' : 'results');
+}
+
+let voteRevealKey = '';
+let voteRevealStep = 0;
+function revealVoteStep(key, step) {
+  if (S.phase !== 'reveal' || transitionKey(S) !== key || voteRevealStep >= step) return;
+  voteRevealStep = step;
+  renderVoteReveal();
+  if (step === 1) setTimeout(() => revealVoteStep(key, 2), 2000);
+}
+function advanceVote() {
+  if (voteRevealStep < 2) revealVoteStep(voteRevealKey, voteRevealStep + 1);
+  else transition('next');
+}
+function renderVoteReveal() {
+  const result = S.results;
+  const key = transitionKey(S);
+  if (voteRevealKey !== key) {
+    voteRevealKey = key;
+    voteRevealStep = result.totalVotes ? 0 : 2;
+    if (result.totalVotes) setTimeout(() => revealVoteStep(key, 1), 1600);
+  }
+  const winner = result.winners.length === 1 ? byId(result.winners[0]) ?? { name: t('nobody'), color: 'var(--muted)' } : null;
+  const spotlight = !result.totalVotes ? 'noVotes' : voteRevealStep === 0 ? 'voteSuspense' : winner ? 'voteWinner' : 'voteTie';
+  $('voteSpotlight').innerHTML = winner && voteRevealStep > 0
+    ? `${hostAvatar(winner)}<small>${t(spotlight)}</small><strong>${esc(winner.name)}</strong>`
+    : `<strong>${t(spotlight)}</strong>`;
+  const max = result.bars[0]?.count ?? 1;
+  $('rows').innerHTML = result.bars.map(bar => {
+    const player = byId(bar.id);
+    const voters = voteRevealStep > 0 ? bar.voters.map(id => byId(id)?.name).filter(Boolean) : [];
+    const won = voteRevealStep > 0 && result.winners.includes(bar.id);
+    return `<div class="row${won ? ' win' : ''}">
+      <div class="nm">${player ? hostAvatar(player) : ''}<span>${esc(player?.name ?? t('nobody'))}</span></div>
+      <span class="vote-number">${bar.count}</span>
+      <div class="track" aria-hidden="true"><div class="fill" style="width:${100 * bar.count / max}%"></div></div>
+      ${voters.length ? `<p class="who">${t('votedBy', { names: esc(voters.join(', ')) })}</p>` : ''}
+    </div>`;
+  }).join('');
+  const gains = Object.entries(result.gained).sort((a, b) => b[1] - a[1]);
+  $('gains').hidden = voteRevealStep < 2 || !result.totalVotes;
+  $('gains').innerHTML = gains.length ? `<strong>${t('majority')}</strong>` + gains.map(([id, points]) => {
+    const player = byId(id);
+    return player ? pill(player, `${player.name} +${points}`) : '';
+  }).join('') : `<strong>${t('noMajority')}</strong>`;
+  $('nextLabel').textContent = t(voteRevealStep === 0 ? 'showAnswers' : voteRevealStep === 1 ? 'showPoints'
+    : S.round >= S.totalRounds ? 'results' : 'next');
+}
+
+function renderStart() {
+  const start = S.lobbyStart;
+  $('start').disabled = Boolean(pendingTransition || pendingMode || start.reason);
+  const requirements = [];
+  if (S.mode === 'telephone') requirements.push(TelephoneUi.t(locale, 'capacity', start));
+  else if (S.mode) requirements.push(t('playersMin', { min:start.min }));
+  if (start.reason) requirements.push(t(start.reason, start));
+  const status = pendingMode?.status || modeNotice;
+  if (status) requirements.push(t(status));
+  const label = requirements.join(' · ');
+  if ($('startHint').textContent !== label) $('startHint').textContent = label;
 }
 
 function render() {
@@ -929,84 +1201,63 @@ function render() {
   if (S.phase === 'quiz') QuizUi.renderHost(S);
   if (S.phase === 'duel') DuelUi.renderHost(S);
   if (S.phase === 'fake') FakeUi.renderHost(S);
-  if (S.phase === 'telephone') TelephoneUi.renderHost(S);
+  if (S.phase === 'telephone') {
+    TelephoneUi.renderHost(S);
+    updateTelephoneReplay();
+  }
   if (S.phase === 'dictation') DictationUi.renderHost(S);
   if (S.phase === 'show') ShowUi.renderHost(S);
   if (S.phase === 'impostor') ImpostorUi.renderHost(S);
   if (S.phase === 'tower') TowerUi.renderHost(S);
   if (S.phase === 'monster') MonsterUi.renderHost(S);
   if (S.phase === 'lobby') {
-    $('lobbyTitle').textContent = S.mode === 'dictation' ? DictationUi.t(locale, 'game') : S.mode === 'monster' ? MonsterUi.t(locale, 'game') : S.mode === 'tower' ? TowerUi.t(locale, 'game') : S.mode === 'impostor' ? ImpostorUi.t(locale, 'game') : S.mode === 'show' ? ShowUi.t(locale, 'game') : S.mode === 'telephone' ? TelephoneUi.t(locale, 'game') : S.mode === 'fake' ? FakeUi.t(locale, 'game') : S.mode === 'duel' ? DuelUi.t(locale, 'game') : S.mode === 'quiz' ? QuizUi.t(locale, 'game') : S.mode === 'crowd' ? CrowdUi.t(locale, 'game') : S.mode === 'dub' ? Dub.strings(locale)('game') : S.mode === 'draw' ? t('drawGame') : S.mode === 'vote' ? t('voteGame') : t('chooseGame');
-    document.title = `${$('lobbyTitle').textContent} · ${t('hostScreen')}`;
-    const drawing = S.mode === 'draw';
-    const n = drawing || S.mode === 'dictation' ? S.players.filter(p => p.online).length : S.players.length;
-    $('count').textContent = n ? playerCount(n) : t('waiting');
-    document.querySelector('.lobby-room').classList.toggle('is-waiting', n < 2);
+    const selected = S.mode === 'dictation' ? DictationUi.t(locale, 'game') : S.mode === 'monster' ? MonsterUi.t(locale, 'game') : S.mode === 'tower' ? TowerUi.t(locale, 'game') : S.mode === 'impostor' ? ImpostorUi.t(locale, 'game') : S.mode === 'show' ? ShowUi.t(locale, 'game') : S.mode === 'telephone' ? TelephoneUi.t(locale, 'game') : S.mode === 'fake' ? FakeUi.t(locale, 'game') : S.mode === 'duel' ? DuelUi.t(locale, 'game') : S.mode === 'quiz' ? QuizUi.t(locale, 'game') : S.mode === 'crowd' ? CrowdUi.t(locale, 'game') : S.mode === 'dub' ? Dub.strings(locale)('game') : S.mode === 'draw' ? t('drawGame') : S.mode === 'vote' ? t('voteGame') : t('chooseGame');
+    if ($('lobbyTitle').textContent !== selected) $('lobbyTitle').textContent = selected;
+    document.title = `${selected} · ${t('hostScreen')}`;
+    const players = S.players.length;
+    $('count').textContent = players ? playerCount(players) : t('waiting');
+    document.querySelector('.lobby-room').classList.toggle('is-waiting', players < 2);
     $('lobbyPlayers').innerHTML = S.players.map(lobbyPlayer).join('');
     for (const button of $('gameModes').querySelectorAll('[data-mode]')) {
-      const selected = button.dataset.mode === S.mode;
-      button.classList.toggle('sel', selected);
-      button.setAttribute('aria-pressed', String(selected));
+      button.setAttribute('aria-pressed', String(button.dataset.mode === S.mode));
     }
-    const minimum = { telephone:4, impostor:4, tower:4, duel:3, fake:3, show:3, dictation:3 }[S.mode] ?? 2;
-    const maximum = { telephone:8, fake:8, show:20, monster:20, impostor:12, tower:12 }[S.mode] ?? Infinity;
-    const missingScene = S.mode === 'dub' && !S.dubScenes?.some(item => !item.problem);
-    $('start').disabled = !S.mode || n < minimum || n > maximum || missingScene;
-    $('startLabel').textContent = t('start');
-    $('startHint').hidden = !$('start').disabled;
-    if (!S.mode) $('startHint').textContent = t('chooseFirst');
-    else if (n < minimum) $('startHint').textContent = t('playersNeed', { count:n, min:minimum });
-    else if (n > maximum) $('startHint').textContent = t('playersLimit', { count:n, max:maximum });
-    else if (missingScene) $('startHint').textContent = t('scenesUnavailable');
+    $('lobbyTitle').hidden = !S.mode;
+    renderStart();
   }
   if (S.phase === 'question') {
     $('qround').textContent = t('round', { round: S.round, total: S.totalRounds });
     $('qtext').textContent = S.question + '?';
-    const voted = S.players.filter(p => p.voted).length;
-    $('qcount').textContent = t('votes', { votes: voted, players: S.players.filter(p => p.online).length });
-    $('voters').innerHTML = S.players.map(p => pill(p, p.name, p.voted ? '' : 'off')).join('');
+    $('qrule').hidden = S.round !== 1;
+    const eligible = S.players.filter(p => p.online || p.voted);
+    $('qcount').textContent = t('votes', { votes: eligible.filter(p => p.voted).length, players: eligible.length });
+    $('voters').innerHTML = eligible.map(p => pill(p, p.voted ? '✓ ' + p.name : p.name, p.voted ? '' : 'off')).join('');
   }
   if (S.phase === 'reveal') {
-    const R = S.results;
     $('rround').textContent = t('round', { round: S.round, total: S.totalRounds });
     $('rq').textContent = `${t('voteLead').replace('…', '')} ${S.question}?`;
-    const key = S.round + ':' + R.totalVotes;
-    const max = Math.max(1, ...R.bars.map(b => b.count));
-    if (!R.bars.length) $('rows').innerHTML = `<div class="lead">${t('noVotes')}</div>`;
-    else $('rows').innerHTML = R.bars.slice(0, 6).map(b => {
-      const p = byId(b.id) || { name: '?', color: '#888' };
-      const who = b.voters.map(v => (byId(v) || { name: '?' }).name).join(', ');
-      return `<div class="row ${R.winners.includes(b.id) ? 'win' : ''}"><div class="nm">${esc(p.name)}</div>
-        <div><div class="track"><div class="fill" style="background:${p.color}" data-w="${(b.count / max) * 100}">${b.count}</div></div>
-        ${who ? `<div class="who">${t('votedBy', { names: esc(who) })}</div>` : ''}</div></div>`;
-    }).join('');
-    if (key !== lastKey) requestAnimationFrame(() => requestAnimationFrame(() =>
-      document.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%')));
-    else document.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%');
-    lastKey = key;
-    const g = Object.entries(R.gained).sort((a, b) => b[1] - a[1]);
-    $('gains').innerHTML = g.length ? `<span class="muted" style="font-weight:800;font-size:2.4vh">${t('majority')}</span>` +
-      g.map(([id, pts]) => { const p = byId(id); return p ? pill(p, `${p.name} +${pts}`) : ''; }).join('')
-      : `<span class="muted" style="font-size:2.4vh;font-weight:700">${t('noMajority')}</span>`;
-    $('nextLabel').textContent = S.round >= S.totalRounds ? t('results') : t('next');
+    renderVoteReveal();
   }
   if (S.phase === 'final') {
-    const ranked = S.players.filter(p => S.mode !== 'draw' || S.drawRoute.some(player => player.id === p.id))
-      .sort((a, b) => b.score - a.score);
-    const order = [1, 0, 2].filter(i => ranked[i]);
+    const ranked = S.standings.map(({ id, place }) => ({ ...byId(id), place }));
+    const leader = ranked[0]?.place === 1 ? ranked[0] : null;
+    const summary = !leader ? 'noPoints' : ranked[1]?.place === 1 ? 'pointsTie' : 'pointsLeader';
+    $('finalSummary').textContent = t(summary, { name: leader?.name });
+    const order = leader ? [1, 0, 2].filter(i => ranked[i]) : [];
+    $('podium').hidden = !order.length;
     $('podium').dataset.count = String(order.length);
     $('podium').innerHTML = order.map(i => { const p = ranked[i];
-      return `<div class="step place-${i + 1}" role="listitem">
+      return `<div class="step place-${p.place}" role="listitem">
         <div class="step-player">
-          <span class="podium-avatar" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="6" fill="currentColor"/><path d="M5 29c.5-7 4.5-11 11-11s10.5 4 11 11" fill="currentColor"/></svg></span>
+          <span class="podium-avatar" aria-hidden="true">${AvatarArt.avatarSvg(p.avatar)}</span>
           <span class="n">${esc(p.name)}</span><span class="s">${t('score', { score: p.score })}</span>
         </div>
-        <div class="block"><span class="rank">${i + 1}</span><span class="rank-label">${t('rankLabel')}</span></div>
+        <div class="block"><span class="rank">${p.place}</span><span class="rank-label">${t('rankLabel')}</span></div>
       </div>`; }).join('');
-    $('rest').innerHTML = ranked.slice(3).map((p, i) => pill(p, t('place', { place: i + 4, name: p.name, score: p.score }))).join('');
-    const top = [...S.players].sort((a, b) => b.timesPicked - a.timesPicked)[0];
-    $('titles').hidden = !top || !top.timesPicked;
-    $('titles').textContent = top && top.timesPicked ? t('mostPicked', { name: top.name, count: top.timesPicked }) : '';
+    $('rest').innerHTML = ranked.slice(order.length).map(p => pill(p, p.place ? t('place', p) : p.name)).join('');
+    const count = S.mode === 'vote' ? Math.max(0, ...S.players.map(player => player.timesPicked)) : 0;
+    const names = S.players.filter(player => player.timesPicked === count).map(player => player.name).join(', ');
+    $('titles').hidden = !count;
+    $('titles').textContent = count ? t('mostPicked', { names, count }) : '';
   }
 }
 
@@ -1047,15 +1298,22 @@ $('inviteLink').onclick = async () => {
     $('shareStatus').textContent = '';
   }, 1600);
 };
-$('gameModes').onclick = e => { const mode = e.target.closest('[data-mode]')?.dataset.mode; if (mode) saveSettings({ mode }); };
-$('start').onclick = $('skip').onclick = $('next').onclick = $('again').onclick = $('sketchAdvance').onclick = advance;
+$('gameModes').onclick = e => { const mode = e.target.closest('[data-mode]')?.dataset.mode; if (mode) saveMode(mode); };
+$('start').onclick = $('skip').onclick = $('again').onclick = () => transition('next');
+$('next').onclick = advanceVote;
+$('sketchAdvance').onclick = advanceSketch;
+$('finalLobby').onclick = () => transition('lobby');
 DubHost.init({ $, api, locale, room });
 CrowdUi.initHost({ $, api, locale, state: () => S });
 QuizUi.initHost({ $, api, locale, state: () => S });
-DuelUi.initHost({ $, api, locale, state: () => S });
-FakeUi.initHost({ $, api, locale, state: () => S });
+const finalActions = { again: t('playAgain'), lobby: t('otherGame') };
+DuelUi.initHost({ $, api, locale, state: () => S, transition, finalActions });
+FakeUi.initHost({ $, api, locale, state: () => S, transition, finalActions });
 document.querySelectorAll('[data-fake]').forEach(element => { element.textContent = FakeUi.t(locale, element.dataset.fake); });
-TelephoneUi.initHost({ $, api, locale, state: () => S });
+TelephoneUi.initHost({
+  $, locale, transition, finalActions, avatar: hostAvatar,
+  capacityHint: capacity => capacity.reason ? t(capacity.reason, capacity) : '',
+});
 DictationUi.initHost({ $, api, locale, state: () => S });
 document.querySelectorAll('[data-dictation]').forEach(element => { element.textContent = DictationUi.t(locale, element.dataset.dictation); });
 document.querySelectorAll('[data-telephone]').forEach(element => { element.textContent = TelephoneUi.t(locale, element.dataset.telephone); });
@@ -1069,7 +1327,18 @@ MonsterUi.initHost({ $, api, locale, state: () => S });
 document.querySelectorAll('[data-monster]').forEach(element => { element.textContent = MonsterUi.t(locale, element.dataset.monster); });
 document.addEventListener('keydown', e => {
   if (e.repeat) return;
-  if ((e.code === 'Space' || e.code === 'Enter') && !e.target.closest('button, input')) { e.preventDefault(); if (S?.phase === 'dub') DubHost.primary(); else advance(); }
+  if ((e.code === 'Space' || e.code === 'Enter') && !e.target.closest('button, input, summary, a')) {
+    e.preventDefault();
+    const mini = S && transitionRound(S);
+    if (S?.phase === 'telephone' && !['reveal', 'result'].includes(mini?.phase)) return;
+    if (S?.phase === 'fake') ($('fakeAdvance').hidden ? $('fakeNext') : $('fakeAdvance')).click();
+    else if (mini) $(S.phase + (mini.phase === 'result' ? 'Next' : 'Advance')).click();
+    else if (S?.phase === 'quiz') ($('quizNext').hidden ? $('quizAdvance') : $('quizNext')).click();
+    else if (S?.phase === 'dub') DubHost.primary();
+    else if (['draw', 'draw-result'].includes(S?.phase)) advanceSketch();
+    else if (S?.phase === 'reveal') advanceVote();
+    else if (['lobby', 'question', 'final'].includes(S?.phase)) transition('next');
+  }
   if (e.code === 'KeyF') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 });
 </script>

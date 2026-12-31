@@ -22,6 +22,10 @@ const { generateAvatar, AVATARS } = require('./avatar');
 const PORT = Number(process.env.PORT) || 5181;
 const VOTE_SECONDS = Number(process.env.VOTE_SECONDS) || 20;
 const DRAW_SECONDS = Number(process.env.DRAW_SECONDS) || 65;
+const DRAW_INTRO_MS = 4000;
+const DRAW_RESULT_MS = 5000;
+const DRAW_WORD_DELAY_MS = 2200;
+const DRAW_POINTS_DELAY_MS = 4200;
 const seconds = (name, fallback) => (Number(process.env[name]) || fallback) * 1000;
 // starting playtest values, not a tuned balance
 const DUB_CONFIG = {
@@ -90,7 +94,8 @@ function createRoom(code) {
   const dictation = createDictation({ players, changed: () => broadcast() });
   function freshGame() {
     return {
-      phase: 'lobby', // lobby | question | reveal | final | draw | draw-result | dub
+      id: randomUUID(),
+      phase: 'lobby',
       round: 0,
       totalRounds: 10,
       otherRounds: null,
@@ -116,7 +121,27 @@ function createRoom(code) {
     return a;
   }
 
+  function lobbyStart(list) {
+    if (!game.mode) return { reason: 'chooseFirst' };
+    if (game.mode === 'telephone') return telephone.availability();
+    const [min, max = null] = {
+      fake: [3, 8], duel: [3], show: [3, 20], dictation: [3],
+      impostor: [4, 12], tower: [4, 12], monster: [2, 20],
+    }[game.mode] ?? [2];
+    const count = game.mode === 'vote' ? list.length : list.filter(player => player.online).length;
+    const missing = Math.max(0, min - count);
+    let reason = null;
+    if (missing) reason = 'playersNeed';
+    else if (max !== null && count > max) reason = 'playersLimit';
+    else if (game.mode === 'dub' && !DUB_SCENES.some(scene => !scene.problems.length && (!game.dubScene || scene.id === game.dubScene))) {
+      reason = 'scenesUnavailable';
+    }
+    return { reason, min, max, count, missing };
+  }
+
   function publicState() {
+    const remainingMs = ['question', 'draw-intro', 'draw', 'draw-result'].includes(game.phase)
+      ? Math.max(0, game.endsAt - Date.now()) : 0;
     const list = [...players.values()].map(p => ({
       id: p.id, name: p.name, color: p.color, avatar: p.avatar, score: p.score, online: p.online,
       voted: game.votes.has(p.id), timesPicked: p.timesPicked,
@@ -124,19 +149,22 @@ function createRoom(code) {
     return {
       // clients drop a snapshot that arrives after a newer one
       seq: ++sequence,
+      gameId: game.id,
       mode: game.mode,
       phase: game.phase,
+      lobbyStart: game.phase === 'lobby' ? lobbyStart(list) : undefined,
       round: game.round,
       totalRounds: game.totalRounds,
       anonymous: game.anonymous,
       question: game.question,
-      remainingMs: ['question', 'draw'].includes(game.phase) ? Math.max(0, game.endsAt - Date.now()) : 0,
+      remainingMs,
       durationMs: (game.mode === 'draw' ? DRAW_SECONDS : VOTE_SECONDS) * 1000,
       players: list,
       results: game.results,
+      standings: game.phase === 'final' ? finalStandings(list) : undefined,
       joinUrl: `${JOIN_URL}?room=${code}`,
       drawRoute: game.route,
-      drawing: publicDrawing(),
+      drawing: publicDrawing(remainingMs),
       dub: dub.publicState(),
       crowd: crowd.publicState(),
       quiz: quiz.publicState(),
@@ -156,19 +184,30 @@ function createRoom(code) {
     };
   }
 
-  function publicDrawing() {
+  function finalStandings(list) {
+    const ranked = list.filter(player => game.mode !== 'draw' || game.route.some(turn => turn.id === player.id))
+      .sort((a, b) => b.score - a.score);
+    let place = null;
+    return ranked.map((player, index) => {
+      if (ranked[0].score > 0 && player.score !== ranked[index - 1]?.score) place = index + 1;
+      return { id: player.id, place };
+    });
+  }
+
+  function publicDrawing(remainingMs) {
     const turn = game.drawing;
     if (!turn) return null;
     const revealed = game.phase === 'draw-result';
     return {
       id: turn.id,
       artist: turn.artist,
-      category: turn.card.category,
-      mask: maskWord(turn.card.word, turn.hint),
+      category: game.phase === 'draw-intro' ? null : turn.card.category,
+      mask: game.phase === 'draw-intro' ? null : maskWord(turn.card.word, turn.hint),
       skipped: game.skipped,
       solved: [...turn.solved],
       gained: turn.gained,
-      word: revealed ? turn.card.word : null,
+      word: revealed && remainingMs <= DRAW_RESULT_MS - DRAW_WORD_DELAY_MS ? turn.card.word : null,
+      showPoints: revealed && remainingMs <= DRAW_RESULT_MS - DRAW_POINTS_DELAY_MS,
     };
   }
 
@@ -182,8 +221,11 @@ function createRoom(code) {
     const selfId = sessions.get(client.pid) ?? null;
     const turn = game.drawing;
     const secretWord = game.phase === 'draw' && selfId === turn.artist ? turn.card.word : undefined;
+    const drawTeasers = client.host && !client.pid && state.phase === 'draw-result' && !state.drawing.word
+      ? turn.teasers.map(({ id, text }) => ({ id, text })) : undefined;
     // with one identity on two devices the latest connection is the active one
     const selfActive = !client.pid || [...clients].findLast(other => other.pid === client.pid) === client;
+    const inkSession = secretWord && selfActive ? (client.inkSession ??= randomUUID()) : undefined;
     const dubMine = dub.privateState(selfId) ?? undefined;
     const dubHost = client.host ? dub.hostState() ?? undefined : undefined;
     const crowdMine = crowd.privateState(selfId) ?? undefined;
@@ -200,7 +242,7 @@ function createRoom(code) {
     const monsterMine = monster.privateState(selfId) ?? undefined;
     const monsterHost = client.host ? monster.hostState() ?? undefined : undefined;
     const dictationMine = dictation.privateState(selfId) ?? undefined;
-    writeEvent(client, `data: ${JSON.stringify({ ...state, selfId, selfActive, secretWord, dubMine, dubHost, crowdMine, quizMine, duelMine, duelHost, fakeMine, fakeHost, telephoneMine, showMine, impostorMine, impostorHost, towerMine, monsterMine, monsterHost, dictationMine })}\n\n`);
+    writeEvent(client, `data: ${JSON.stringify({ ...state, selfId, selfActive, secretWord, inkSession, drawTeasers, dubMine, dubHost, crowdMine, quizMine, duelMine, duelHost, fakeMine, fakeHost, telephoneMine, showMine, impostorMine, impostorHost, towerMine, monsterMine, monsterHost, dictationMine })}\n\n`);
   }
   function writeEvent(client, event) {
     if (client.res.writableLength > 512 * 1024) client.res.destroy();
@@ -216,6 +258,7 @@ function createRoom(code) {
     const on = [...clients].some(c => c.pid === pid);
     if (p.online !== on) {
       p.online = on;
+      quiz.presenceChanged();
       broadcast();
       maybeAllVoted();
       maybeAllGuessed();
@@ -272,6 +315,13 @@ function createRoom(code) {
   function next() {
     if (game.phase === 'lobby') {
       if (!game.mode) return { error: 'Сначала выбери игру' };
+      if (game.mode === 'telephone') {
+        const started = telephone.start();
+        if (started.error) return started;
+        game.phase = 'telephone';
+        broadcast();
+        return;
+      }
       const online = [...players.values()].filter(p => p.online);
       if ((game.mode === 'vote' ? players.size : online.length) < 2) return;
       if (game.mode === 'dub') {
@@ -308,13 +358,6 @@ function createRoom(code) {
         const started = fake.start();
         if (started.error) return started;
         game.phase = 'fake';
-        broadcast();
-        return;
-      }
-      if (game.mode === 'telephone') {
-        const started = telephone.start();
-        if (started.error) return started;
-        game.phase = 'telephone';
         broadcast();
         return;
       }
@@ -365,14 +408,13 @@ function createRoom(code) {
     else if (game.phase === 'reveal') {
       if (game.round >= game.totalRounds) { game.phase = 'final'; broadcast(); }
       else startQuestion();
-    } else if (game.phase === 'draw') revealDrawing();
-    else if (game.phase === 'draw-result') nextDrawing();
-    else if (game.phase === 'final') toLobby();
+    }
   }
 
-  function toLobby() {
+  function resetGame(keepGuests) {
     clearTimeout(game.timer);
     clearTimeout(game.drawing?.hintTimer);
+    clearDrawRevealTimers();
     dub.stop();
     crowd.stop();
     quiz.stop();
@@ -392,6 +434,7 @@ function createRoom(code) {
     game.anonymous = anonymous;
     game.mode = mode;
     for (const p of players.values()) { p.score = 0; p.timesPicked = 0; }
+    if (keepGuests) return;
     // drop players that left while in lobby
     for (const [pid, id] of sessions) {
       if (!players.get(id).online) {
@@ -399,14 +442,21 @@ function createRoom(code) {
         sessions.delete(pid);
       }
     }
+  }
+
+  function toLobby(keepGuests = false) {
+    resetGame(keepGuests);
     broadcast();
   }
 
-  function nextDrawing() {
+  function nextDrawing(turnId) {
+    if (turnId !== undefined && !drawingInPhase('draw-result', turnId)) return;
+    clearTimeout(game.timer);
+    clearDrawRevealTimers();
     while (game.round < game.route.length) {
       const { id: artist } = game.route[game.round++];
       if (players.get(artist)?.online) {
-        startDrawing(artist);
+        prepareDrawing(artist);
         return;
       }
       game.skipped.push(artist);
@@ -416,7 +466,7 @@ function createRoom(code) {
     broadcast();
   }
 
-  function startDrawing(artist) {
+  function prepareDrawing(artist) {
     const turn = {
       id: randomUUID(),
       artist,
@@ -428,37 +478,67 @@ function createRoom(code) {
       solved: new Set(),
       guessedAt: new Map(),
       gained: {},
+      teasers: [],
+      revealTimers: [],
     };
     game.drawing = turn;
+    if (game.round === 1) {
+      game.phase = 'draw-intro';
+      game.endsAt = Date.now() + DRAW_INTRO_MS;
+      game.timer = setTimeout(() => {
+        if (drawingInPhase('draw-intro', turn.id)) startDrawing(turn);
+      }, DRAW_INTRO_MS);
+      broadcast();
+    } else {
+      startDrawing(turn);
+    }
+  }
+
+  function drawingInPhase(phase, turnId) {
+    return game.phase === phase && game.drawing?.id === turnId;
+  }
+
+  function startDrawing(turn) {
+    const turnId = turn.id;
     game.phase = 'draw';
     game.endsAt = Date.now() + DRAW_SECONDS * 1000;
-    game.timer = setTimeout(revealDrawing, DRAW_SECONDS * 1000);
+    game.timer = setTimeout(() => revealDrawing(turnId), DRAW_SECONDS * 1000);
     turn.hintTimer = setTimeout(() => {
+      if (!activeDrawing(turnId)) return;
       turn.hint = true;
       broadcast();
     }, DRAW_SECONDS * 600);
     broadcast();
   }
 
-  function revealDrawing() {
-    if (game.phase !== 'draw') return;
+  function revealDrawing(turnId) {
+    if (!drawingInPhase('draw', turnId)) return;
     clearTimeout(game.timer);
     clearTimeout(game.drawing.hintTimer);
     game.phase = 'draw-result';
+    game.endsAt = Date.now() + DRAW_RESULT_MS;
+    game.drawing.revealTimers = [DRAW_WORD_DELAY_MS, DRAW_POINTS_DELAY_MS].map(delay => setTimeout(() => {
+      if (drawingInPhase('draw-result', turnId)) broadcast();
+    }, delay));
+    game.timer = setTimeout(() => nextDrawing(turnId), DRAW_RESULT_MS);
     broadcast();
+  }
+
+  function clearDrawRevealTimers() {
+    for (const timer of game.drawing?.revealTimers ?? []) clearTimeout(timer);
   }
 
   function maybeAllGuessed() {
     if (game.phase !== 'draw') return false;
-    const { artist, solved } = game.drawing;
+    const { id, artist, solved } = game.drawing;
     const guessers = game.route.filter(p => p.id !== artist && players.get(p.id)?.online);
     if (guessers.length === 0 || !guessers.every(p => solved.has(p.id))) return false;
-    revealDrawing();
+    revealDrawing(id);
     return true;
   }
 
   function activeDrawing(turnId) {
-    return game.phase === 'draw' && game.drawing.id === turnId && Date.now() < game.endsAt ? game.drawing : null;
+    return drawingInPhase('draw', turnId) && Date.now() < game.endsAt ? game.drawing : null;
   }
 
   function allOnlinePlayersVoted() {
@@ -506,11 +586,12 @@ function createRoom(code) {
       sessions.delete(pid);
       players.delete(id);
       game.votes.delete(id);
+      quiz.presenceChanged();
       dub.playerLeft(id);
       dictation.presenceChanged();
       broadcast();
       maybeAllVoted();
-      if (game.phase === 'draw' && id === game.drawing.artist) revealDrawing();
+      if (game.phase === 'draw' && id === game.drawing.artist) revealDrawing(game.drawing.id);
       else maybeAllGuessed();
       return { ok: true };
     },
@@ -527,9 +608,12 @@ function createRoom(code) {
       maybeAllVoted();
       return { ok: true };
     },
-    ink({ pid, turnId, segments, clear }) {
+    ink({ pid, turnId, inkSession, segments, clear }) {
       const turn = activeDrawing(turnId);
       if (!turn || sessions.get(pid) !== turn.artist) return { error: 'Сейчас рисует другой игрок' };
+      if (!inkSession || [...clients].findLast(client => client.pid === pid)?.inkSession !== inkSession) {
+        return { error: 'Подключись заново, чтобы рисовать' };
+      }
       const now = Date.now();
       turn.inkBudget = Math.min(256, turn.inkBudget + (now - turn.lastInk) * .18);
       turn.lastInk = now;
@@ -562,7 +646,12 @@ function createRoom(code) {
       const now = Date.now();
       if (now - (turn.guessedAt.get(id) ?? 0) < 450) return { error: 'Слишком быстро. Попробуй через секунду' };
       turn.guessedAt.set(id, now);
-      if (!turn.card.answers.includes(guess)) return { correct: false };
+      if (!turn.card.answers.includes(guess)) {
+        if (turn.teasers.length < 2 && !turn.teasers.some(teaser => teaser.id === id || teaser.guess === guess)) {
+          turn.teasers.push({ id, text: text.trim().replace(/\s+/g, ' '), guess });
+        }
+        return { correct: false };
+      }
       turn.solved.add(id);
       const gain = 100 + Math.round(200 * (game.endsAt - now) / (DRAW_SECONDS * 1000));
       turn.gained[id] = gain;
@@ -574,11 +663,37 @@ function createRoom(code) {
       return { correct: true, gain };
     },
     // host (TV) actions
-    next({ phase, round }) {
+    next({ phase, round, mode, gameId, turnId }) {
+      if (gameId !== undefined && gameId !== game.id) return { ok: true };
+      if (mode !== undefined && mode !== game.mode) {
+        broadcast();
+        return { ok: true };
+      }
+      if (game.phase === 'final') {
+        if (phase !== game.phase || round !== game.round || gameId !== game.id) return { ok: true };
+        const start = lobbyStart([...players.values()]);
+        if (start.reason) return { error: 'Не хватает игроков для нового раунда', ...start };
+        resetGame(true);
+        return next() ?? { ok: true };
+      }
+      if (game.drawing) {
+        if (!turnId || !drawingInPhase(phase, turnId)) return { ok: true };
+        if (phase === 'draw') revealDrawing(turnId);
+        if (phase === 'draw-result') nextDrawing(turnId);
+        return { ok: true };
+      }
       if (phase === undefined || (phase === game.phase && round === game.round)) return next() ?? { ok: true };
       return { ok: true };
     },
-    lobby() { toLobby(); return { ok: true }; },
+    lobby({ phase, round, gameId, v }) {
+      if (gameId !== undefined) {
+        const roundState = { telephone, duel, fake }[game.phase]?.publicState();
+        if (gameId !== game.id || phase !== game.phase || round !== (roundState?.id ?? game.round) ||
+            (roundState && v !== roundState.version)) return { ok: true };
+      }
+      toLobby(gameId !== undefined);
+      return { ok: true };
+    },
     settings({ totalRounds, anonymous, mode, dubScene }) {
       if (game.phase !== 'lobby') return { error: 'Только в лобби' };
       if (totalRounds !== undefined && (!Number.isInteger(totalRounds) || totalRounds < 1 || totalRounds > 50)) return { error: 'Неверное число раундов' };
@@ -672,6 +787,7 @@ function createRoom(code) {
     dictation.stop();
     clearTimeout(game.timer);
     clearTimeout(game.drawing?.hintTimer);
+    clearDrawRevealTimers();
     for (const c of clients) c.res.end();
     clients.clear();
   }
