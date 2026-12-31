@@ -287,8 +287,9 @@
     grid-template-columns:minmax(0, 1fr);
   }
 }
-/* проектор 4:3: пример ужимается, чтобы цепочки и пример были видны вместе */
-@media (min-width:44.01rem) and (max-aspect-ratio:4/3) {
+/* низкий экран и проектор 4:3: пример ужимается, чтобы цепочки и пример были видны вместе */
+@media (min-width:44.01rem) and (max-aspect-ratio:4/3), (min-width:44.01rem) and (max-height:60rem) {
+  #telephoneStatus .telephone-current, #telephoneStatus .telephone-count { font-size:4.1vh; }
   #telephoneExample { gap:.75rem; font-size:2.6vh; }
   #telephoneExample .duel-card:first-child { grid-template-columns:minmax(0, 1fr) minmax(0, 14vh); }
   #telephoneExample .telephone-canvas { width:min(100%, 14vh); }
