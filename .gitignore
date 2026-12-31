@@ -5,6 +5,8 @@
 *.log
 node_modules/
 **/node_modules/
+games/**/.claude/
+site/**/.claude/
 .claude/*
 !.claude/agents/
 !.claude/settings.json
