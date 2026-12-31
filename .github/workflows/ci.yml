@@ -46,6 +46,24 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
 
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t shumy-game games/kto-iz-nas
+      - name: only runtime files
+        run: docker run --rm shumy-game sh -c 'ls -a && test ! -e test && test ! -e avatar-demo.js'
+      - name: pages answer
+        run: |
+          docker run -d --name game -p 5181:5181 shumy-game
+          # /tv ставит куку ведущего и перенаправляет в новую комнату, без куки перенаправления не кончатся
+          for page in / /tv; do
+            curl -sSfL --retry 20 --retry-delay 1 --retry-all-errors -c jar -b jar -o /dev/null -w "$page %{http_code}\n" "http://localhost:5181$page"
+          done
+      - if: failure()
+        run: docker logs game
+
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 8
