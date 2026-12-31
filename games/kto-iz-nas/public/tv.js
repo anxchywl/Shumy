@@ -125,7 +125,7 @@ $('inviteLink').setAttribute('aria-label', t('copyLink'));
 $('inviteLink').title = t('copyLink');
 const room = params.get('room') || '';
 const eventsUrl = './events?' + new URLSearchParams({ room });
-let S = null, localEnd = 0;
+let S = null;
 let modeSave = Promise.resolve();
 let pendingTransition = null;
 const transitionButtons = document.querySelectorAll('[data-transition]');
@@ -321,7 +321,6 @@ es.onopen = () => {
 function receiveState(snapshot) {
   if (S && snapshot.seq <= S.seq) return;
   S = snapshot;
-  localEnd = Date.now() + S.remainingMs;
   if (pendingTransition && pendingTransition.key !== transitionKey(S)) finishTransition();
   if (S.phase !== 'lobby') {
     stopModeCheck?.();
