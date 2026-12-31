@@ -174,7 +174,7 @@ const QUESTIONS = [
       { ru: 'Пингвина', en: 'A penguin', kk: 'Пингвин' },
     ],
     answer: 3,
-    fact: { ru: 'Это талисман гвардии Нильс Улаф, он живёт в зоопарке Эдинбурга.', en: "Nils Olav is the guard's mascot and lives at Edinburgh Zoo.", kk: 'Бұл гвардия тұмары Нильс Улаф, ол Эдинбург хайуанаттар бағында тұрады.' },
+    fact: { ru: 'Это талисман гвардии Нильс Улаф, он живёт в зоопарке Эдинбурга.', en: "Nils Olav is the guard's mascot and lives at Edinburgh Zoo.", kk: 'Бұл гвардия бойтұмары Нильс Улаф, ол Эдинбург хайуанаттар бағында тұрады.' },
     source: 'https://en.wikipedia.org/wiki/Nils_Olav',
   },
   {
@@ -464,7 +464,7 @@ const QUESTIONS = [
   },
   {
     id: 'fastest-checkmate', kind: 'number', level: 2,
-    text: { ru: 'Сколько своих ходов нужно сделать, чтобы быстрее всего поставить мат?', en: 'What is the fewest moves a chess player needs to checkmate?', kk: 'Шахматта ең тез мат қою үшін неше жүріс жасау керек?' },
+    text: { ru: 'За сколько своих ходов в шахматах можно поставить самый быстрый мат?', en: 'What is the fewest moves a chess player needs to checkmate?', kk: 'Шахматта ең тез мат қою үшін неше жүріс жасау керек?' },
     answer: 2, unit: { ru: 'ходов', en: 'moves', kk: 'жүріс' },
     fact: { ru: 'Чёрные ставят такой мат ферзём, если белые сами открыли короля.', en: "Black's queen does it if White leaves the king wide open.", kk: 'Ақ өз патшасын ашып қойса, қара уәзірімен осылай мат қояды.' },
     source: 'https://en.wikipedia.org/wiki/Fool%27s_mate',
@@ -480,7 +480,7 @@ const QUESTIONS = [
     id: 'perfect-bowling', kind: 'number', level: 2,
     text: { ru: 'Сколько очков можно набрать максимум за игру в обычном боулинге?', en: 'What is the highest possible score in a game of ten-pin bowling?', kk: 'Кәдімгі боулингте бір ойында ең көбі неше ұпай жинауға болады?' },
     answer: 300, unit: { ru: 'очков', en: 'points', kk: 'ұпай' },
-    fact: { ru: 'Для этого надо двенадцать раз подряд сбить все кегли одним броском.', en: 'It takes twelve strikes in a row.', kk: 'Ол үшін он екі рет қатарынан барлық кеглиді бір лақтырғанда құлату керек.' },
+    fact: { ru: 'Для этого надо двенадцать раз подряд сбить все кегли одним броском.', en: 'It takes twelve strikes in a row.', kk: 'Ол үшін он екі рет қатарынан барлық кегльді бір лақтырғанда құлату керек.' },
     source: 'https://en.wikipedia.org/wiki/Perfect_game_(bowling)',
   },
   {
