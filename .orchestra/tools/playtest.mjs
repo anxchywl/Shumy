@@ -25,7 +25,14 @@ const PHONES = [
   { name: 'iphone-se-375', width: 375, height: 667 },
   { name: 'android-412', width: 412, height: 915 },
 ];
+// ряд экранов для --screens: ноутбук ведущего, проектор 4:3, широкий и 4k тв, телефоны от самых маленьких, альбомная и планшет
+const SCREENS = {
+  tv: [[1024, 768], [1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2560, 1080], [3840, 2160]],
+  phone: [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [844, 390], [768, 1024]],
+};
 const NAMES = ['Аня', 'Бекзат', 'Вика', 'Гоша', 'Дана', 'Ерлан'];
+// предел поля имени 16 знаков, без пробелов переносить негде
+const LONG_NAMES = ['Константинополий', 'Нурмухаммедбеков', 'Александрина-Мар', 'Абдрахманкызылай', 'Екатеринославска', 'WWWWWWWWWWWWWWWW'];
 const WORDS = ['кот', 'пицца', 'ракета', 'бабушка', 'дракон', 'носок', 'тост', 'зонт', 'кактус', 'банан'];
 
 const args = parseArgs(process.argv.slice(2));
@@ -35,6 +42,8 @@ const random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return
 const modes = !args.modes || args.modes === 'all' ? ALL_MODES : args.modes.split(',').map(s => s.trim()).filter(Boolean);
 const players = Math.min(Math.max(Number(args.players) || 4, 2), PHONES.length);
 const seconds = Number(args.seconds) || 50;
+const lang = args.lang ? `?lang=${args.lang}` : '';
+const theme = args.dark ? 'dark' : 'light';
 const sampleEvery = Number(args.sample) || 6;
 const out = path.resolve(args.out || path.join(repo, '.orchestra', 'runs', `playtest-${stamp()}`));
 const checkSite = args.site !== 'no' && !args['no-site'];
@@ -86,9 +95,10 @@ async function playMode(mode, port) {
   try {
     const tvContext = await browser.newContext({ viewport: { width: 1920, height: 1080 }, locale: 'ru-RU' });
     contexts.push(tvContext);
+    await tvContext.addInitScript(value => localStorage.setItem('shumy-theme', value), theme);
     const tv = await tvContext.newPage();
     watch(tv, 'tv', issues);
-    await tv.goto(`${base}/tv`, { waitUntil: 'domcontentloaded' });
+    await tv.goto(`${base}/tv${lang}`, { waitUntil: 'domcontentloaded' });
     const code = new URL(tv.url()).searchParams.get('room');
     if (!code) throw new Error('тв не получил код комнаты');
     await tv.waitForTimeout(600);
@@ -104,9 +114,10 @@ async function playMode(mode, port) {
         permissions: ['microphone'],
       });
       contexts.push(context);
+      await context.addInitScript(value => localStorage.setItem('shumy-theme', value), theme);
       const page = await context.newPage();
       watch(page, spec.name, issues);
-      const name = NAMES[i];
+      const name = args.long ? LONG_NAMES[i] : NAMES[i];
       const stat = i === 0 ? await joinByCode(page, base, code, name, tv) : await joinByLink(page, base, code, name, tv);
       joinStats.push({ phone: spec.name, ...stat });
       phones.push({ page, spec, name, clicks: new Map() });
@@ -175,7 +186,7 @@ async function playMode(mode, port) {
 
 async function joinByLink(page, base, code, name, tv) {
   const t0 = Date.now();
-  await page.goto(`${base}/?room=${code}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${base}/?room=${code}${lang.replace('?', '&')}`, { waitUntil: 'domcontentloaded' });
   const nameInput = page.locator('#name');
   await nameInput.waitFor({ state: 'visible', timeout: 8000 });
   const firstScreen = await firstScreenFacts(page, '#name', '#joinButton');
@@ -188,7 +199,7 @@ async function joinByLink(page, base, code, name, tv) {
 
 async function joinByCode(page, base, code, name, tv) {
   const t0 = Date.now();
-  await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${base}/${lang}`, { waitUntil: 'domcontentloaded' });
   let actions = 0;
   const roomInput = page.locator('#roomInput');
   const hasRoomForm = await roomInput.isVisible({ timeout: 3000 }).catch(() => false);
@@ -319,6 +330,65 @@ async function sample(result, dir, label, tv, phones, issues) {
     entry.phones.push({ phone: phone.spec.name, file, text: await phone.page.evaluate(() => document.body.innerText.slice(0, 300)).catch(() => '') });
   }
   result.samples.push(entry);
+  if (args.screens) {
+    await checkScreens(tv, 'tv', { width: 1920, height: 1080 }, dir, label, issues);
+    for (const phone of phones.slice(0, 2)) await checkScreens(phone.page, 'phone', phone.spec, dir, label, issues);
+  }
+}
+
+// меняет размер окна прямо в партии, поэтому каждая фаза проверяется на всём ряду экранов
+async function checkScreens(page, kind, { width, height }, dir, label, issues) {
+  for (const [w, h] of SCREENS[kind] ?? [...SCREENS.tv, ...SCREENS.phone]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(120);
+    let faults = await screenFaults(page, kind);
+    // экран мог ещё въезжать, поэтому замечание подтверждаем после анимации
+    if (faults.length) {
+      await page.waitForTimeout(500);
+      faults = await screenFaults(page, kind);
+    }
+    for (const fault of faults) issues.add('экран', `${kind} ${w}x${h}`, label, fault);
+    if (faults.length || args.screens === 'all') await page.screenshot({ path: path.join(dir, `screen-${kind}-${w}x${h}-${label}.png`) }).catch(() => {});
+  }
+  await page.setViewportSize({ width, height });
+}
+
+async function screenFaults(page, kind) {
+  return page.evaluate(kind => {
+    const faults = [];
+    const name = el => (el.id ? '#' + el.id : el.className ? '.' + String(el.className.baseVal ?? el.className).split(' ')[0] : el.tagName.toLowerCase());
+    const shown = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !el.closest('.sr-only, .visually-hidden, [aria-hidden=true]');
+    const root = document.documentElement;
+    if (root.scrollWidth > innerWidth + 1) faults.push(`горизонтальная прокрутка ${root.scrollWidth}px`);
+    if (kind === 'tv' && root.scrollHeight > innerHeight + 4) faults.push(`не помещается по высоте: ${root.scrollHeight}px`);
+    for (const el of document.querySelectorAll('h1, h2, h3, p, li, button, input, select, canvas, span, strong')) {
+      if (!shown(el) || (!el.matches('canvas, input, select') && !el.innerText?.trim())) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      if (r.left < -1 || r.right > innerWidth + 1) faults.push(`${name(el)} уходит за край`);
+      const s = getComputedStyle(el);
+      if (s.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 2 && !el.matches('input, select')) faults.push(`${name(el)} обрезан по ширине`);
+      if (s.overflowY === 'hidden' && el.scrollHeight > el.clientHeight + 4 && el.clientHeight) faults.push(`${name(el)} обрезан по высоте`);
+      if (!el.matches('button, input, select') || el.disabled || r.top < 0 || r.bottom > innerHeight) continue;
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (top && top !== el && !el.contains(top) && !top.contains(el) && !top.closest('label')) faults.push(`${name(el)} перекрыт ${name(top)}`);
+    }
+    if (kind === 'tv') for (const el of document.querySelectorAll('.screen.on *')) {
+      if (/auto|scroll/.test(getComputedStyle(el).overflowY) && shown(el) && el.scrollHeight > el.clientHeight + 4) faults.push(`${name(el)} прячет ${Math.round((1 - el.clientHeight / el.scrollHeight) * 100)}% под прокруткой`);
+    }
+    const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    while (words.nextNode()) {
+      const node = words.currentNode;
+      if (!node.parentElement || node.parentElement.closest('script, style') || !shown(node.parentElement)) continue;
+      for (const { 0: word, index } of node.data.matchAll(/\p{L}{4,}/gu)) {
+        range.setStart(node, index);
+        range.setEnd(node, index + word.length);
+        if (new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size > 1) faults.push(`слово «${word}» разорвано`);
+      }
+    }
+    return [...new Set(faults)].slice(0, 8);
+  }, kind);
 }
 
 async function axeFacts(page) {
@@ -452,6 +522,7 @@ async function auditSite() {
       await page.waitForTimeout(500);
       const facts = await layoutFacts(page, 'phone');
       collectLayout(issues, `site-${width}`, { ...facts, kind: 'site' }, String(width));
+      if (args.screens && width === 1440) await checkScreens(page, 'page', { width, height: 900 }, dir, 'каталог', issues);
       if (width === 390 || width === 1440) collectAxe(issues, `site-${width}`, String(width), await axeFacts(page).catch(e => { log(`axe: ${e.message.slice(0, 160)}`); return []; }));
       const first = `site-${width}-first.png`;
       const full = `site-${width}-full.png`;
