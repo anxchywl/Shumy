@@ -247,11 +247,11 @@ const PROMPTS = [
   },
   {
     id: 'gps-tired',
-    text: { ru: 'Навигатор не выдержал и сказал…', en: 'The navigator finally lost it and said…', kk: 'Навигатордың шыдамы таусылып, былай деді…' },
+    text: { ru: 'Навигатор обиделся и теперь ведёт нас…', en: 'The navigator took offense and now leads us…', kk: 'Навигатор өкпелеп қалды, енді бізді апаратын жері…' },
     starters: {
-      ru: ['через двести метров', 'я сто раз'],
-      en: ['in two hundred meters', 'I\'ve told you a hundred times'],
-      kk: ['екі жүз метрден кейін', 'мен жүз рет'],
+      ru: ['прямо к', 'только через'],
+      en: ['straight to', 'only through'],
+      kk: ['тура', 'тек қана'],
     },
     words: {
       ru: ['поворот', 'мост', 'тупик', 'пробка', 'голос', 'карта'],
@@ -259,10 +259,10 @@ const PROMPTS = [
       kk: ['бұрылыс', 'көпір', 'тұйық', 'кептеліс', 'дауыс', 'карта'],
     },
     ready: [
-      { ru: 'поверните куда хотите, мне уже интересно', en: 'turn wherever you like, I\'m curious now', kk: 'қайда бұрылсаң да мейлің, енді өзіме қызық' },
-      { ru: 'маршрут построен, отношения нет', en: 'route rebuilt, trust not so much', kk: 'жол қайта құрылды, көңіл құрылған жоқ' },
-      { ru: 'вы прибыли, просто не туда', en: 'you have arrived, just not there', kk: 'келдіңіз, бірақ басқа жерге' },
-      { ru: 'спросите прохожего, раз он умнее', en: 'ask that man, since he knows better', kk: 'ақылды болса, анау кісіден сұра' },
+      { ru: 'туда, где сам давно мечтал побывать', en: 'to places it has always wanted to see', kk: 'өзі көптен көргісі келіп жүрген қала' },
+      { ru: 'кругами, пока кто-нибудь не извинится', en: 'around in circles until somebody apologizes', kk: 'біреу кешірім сұрағанша айналма жол' },
+      { ru: 'за соседней машиной, там ему говорят спасибо', en: 'behind another car, they say thank you in there', kk: 'көрші көліктің соңы, онда рақмет айтады екен' },
+      { ru: 'на завод, знакомиться с мамой', en: 'to the factory, to meet its mother', kk: 'зауыт, анасымен таныстырмақшы' },
     ],
   },
   {
@@ -487,11 +487,11 @@ const PROMPTS = [
   },
   {
     id: 'hamster-wheel',
-    text: { ru: 'Хомяк слез с колеса и сказал…', en: 'The hamster stepped off the wheel and said…', kk: 'Атжалман дөңгелектен түсіп, былай деді…' },
+    text: { ru: 'Хомяк десять лет бежал в колесе и добежал до…', en: 'The hamster ran in its wheel for ten years and finally reached…', kk: 'Атжалман дөңгелекте он жыл жүгіріп, ақыры жеткен жері…' },
     starters: {
-      ru: ['я понял, что', 'за всё это время'],
-      en: ['I\'ve just realized', 'after all this time'],
-      kk: ['енді түсіндім,', 'осынша уақыт'],
+      ru: ['того самого', 'места, где'],
+      en: ['the very same', 'the place where'],
+      kk: ['сол баяғы', 'бір орын, онда'],
     },
     words: {
       ru: ['опилки', 'клетка', 'семечко', 'пробежка', 'круг', 'карта'],
@@ -499,10 +499,10 @@ const PROMPTS = [
       kk: ['үгінді', 'тор', 'шемішке', 'жүгіру', 'шеңбер', 'карта'],
     },
     ready: [
-      { ru: 'кажется, мы уже проезжали это место', en: 'I think we passed this spot already', kk: 'осы жерден өткен сияқтымыз' },
-      { ru: 'дальше пешком', en: 'I\'ll walk from here', kk: 'ары қарай жаяу кетемін' },
-      { ru: 'пусть теперь колесо побегает', en: 'let the wheel do some running now', kk: 'енді дөңгелектің өзі жүгірсін' },
-      { ru: 'десять лет в пути, а пейзаж прежний', en: 'great trip, terrible scenery', kk: 'қанша жүрдім, көрініс сол баяғы' },
+      { ru: 'того же места, зато в отличной форме', en: 'the exact same spot, but in great shape', kk: 'баяғы орны, бірақ өзі шынығып қалыпты' },
+      { ru: 'края света, там стоит миска', en: 'the edge of the world, there\'s a food bowl there', kk: 'дүниенің шеті, онда жем салған ыдыс тұр екен' },
+      { ru: 'соседней комнаты, колесо плохо закрепили', en: 'the next room, the wheel had come loose', kk: 'көрші бөлме, дөңгелек босап кетіпті' },
+      { ru: 'мысли, что надо было свернуть налево', en: 'the conclusion that it should have turned left', kk: '«солға бұрылу керек еді» деген ой' },
     ],
   },
   {
@@ -987,11 +987,11 @@ const PROMPTS = [
   },
   {
     id: 'clouds-gossip',
-    text: { ru: 'Два облака встретились над городом, и одно сказало…', en: 'Two clouds met over the city, and one said…', kk: 'Қала үстінде екі бұлт кездесіп, біреуі айтты…' },
+    text: { ru: 'Два облака весь день ходили за одним прохожим, потому что…', en: 'Two clouds followed one man around all day because…', kk: 'Екі бұлт күні бойы бір адамның соңынан қалмады, өйткені…' },
     starters: {
-      ru: ['смотри, внизу', 'вчера я'],
-      en: ['look, down there', 'yesterday I'],
-      kk: ['қарашы, төменде', 'кеше мен'],
+      ru: ['он забыл', 'им понравился'],
+      en: ['he had forgotten', 'they liked his'],
+      kk: ['ол ұмытып кеткен', 'оларға ұнағаны'],
     },
     words: {
       ru: ['крыша', 'дождь', 'ветер', 'самолёт', 'зонт', 'радуга'],
@@ -999,10 +999,10 @@ const PROMPTS = [
       kk: ['шатыр', 'жаңбыр', 'жел', 'ұшақ', 'қолшатыр', 'кемпірқосақ'],
     },
     ready: [
-      { ru: 'давай туда, там только что помыли машину', en: 'let\'s go there, someone just washed a car', kk: 'анда барайық, біреу жаңа ғана көлігін жуды' },
-      { ru: 'меня вчера назвали барашком, я весь день сиял', en: 'a kid called me a sheep and it made my day', kk: 'кеше мені қозы деді, күні бойы жарқырап жүрдім' },
-      { ru: 'не толкайся, а то заплачу', en: 'stop pushing or I\'ll cry', kk: 'итермеші, жылап жіберем' },
-      { ru: 'пойдём постоим над пикником', en: 'come on, there\'s a picnic two streets over', kk: 'жүр, далада отырған адамдардың үстіне тұрайық' },
+      { ru: 'он только что помыл машину', en: 'he had just washed his car', kk: 'ол жаңа ғана көлігін жуған еді' },
+      { ru: 'спорили, на что он похож', en: 'they couldn\'t agree on what he looked like', kk: 'оның неге ұқсайтынын айтып таласып жүрді' },
+      { ru: 'он один взял зонт, неудобно было подвести', en: 'only he had an umbrella, and it felt rude not to', kk: 'жалғыз соның қолшатыры бар, ұят болмасын деді' },
+      { ru: 'ветер сказал «за мной», а они перепутали', en: 'the wind said "follow me" and they got mixed up', kk: 'жел «соңымнан ер» деген, олар шатастырып алды' },
     ],
   },
   {
@@ -1307,11 +1307,11 @@ const PROMPTS = [
   },
   {
     id: 'frog-prince',
-    text: { ru: 'Царевна поцеловала лягушку, а та сказала…', en: 'The princess kissed the frog, and it said…', kk: 'Ханшайым бақаны сүйіп еді, ол былай деді…' },
+    text: { ru: 'Царевна поцеловала лягушку, и на болоте…', en: 'The princess kissed the frog, and in the swamp…', kk: 'Ханшайым бақаны сүйіп еді, батпақта…' },
     starters: {
-      ru: ['спасибо, но', 'вообще-то я'],
-      en: ['thank you, but', 'actually, I\'m'],
-      kk: ['рақмет, бірақ', 'шынымда мен'],
+      ru: ['сразу', 'никто не'],
+      en: ['right away', 'nobody'],
+      kk: ['бірден', 'ешкім'],
     },
     words: {
       ru: ['болото', 'корона', 'кувшинка', 'стрела', 'комар', 'замок'],
@@ -1319,10 +1319,10 @@ const PROMPTS = [
       kk: ['батпақ', 'тәж', 'тұңғиық гүлі', 'жебе', 'маса', 'қамал'],
     },
     ready: [
-      { ru: 'я по поводу аренды болота', en: 'I just came about the pond', kk: 'мен тоған жайлы сөйлесуге келіп едім' },
-      { ru: 'превращаться не буду, у меня тут всё налажено', en: 'no thanks, I like my life as it is', kk: 'айналмаймын, маған осылай да жақсы' },
-      { ru: 'теперь ваша очередь квакать', en: 'great, now it\'s your turn to croak', kk: 'енді бақылдау кезегі сенікі' },
-      { ru: 'принц в соседней кувшинке, вечно нас путают', en: 'the prince is one lily pad over, happens all the time', kk: 'ханзада көрші жапырақта, бізді үнемі шатастырады' },
+      { ru: 'выстроилась очередь из комаров', en: 'a line of mosquitoes formed behind her', kk: 'масалар кезекке тұра қалды' },
+      { ru: 'заквакали «бис», пришлось повторить', en: 'everyone croaked "encore", so she did it again', kk: 'бәрі «тағы бір рет» деп бақылдап қоя берді' },
+      { ru: 'обиделся принц, он сидел на соседней кувшинке', en: 'the real prince sulked one lily pad over', kk: 'нағыз ханзада көрші жапырақта өкпелеп қалды' },
+      { ru: 'всё по-старому, только корона теперь у лягушки', en: 'nothing changed, except who was wearing the crown', kk: 'бәрі баяғыдай, тек тәж енді бақаның басында' },
     ],
   },
   {
@@ -1531,12 +1531,12 @@ const WARMUPS = [
   },
   {
     id: 'crocodile',
-    text: { ru: 'На фотосессии крокодил сказал…', en: 'At the photo shoot, the crocodile said…', kk: 'Суретке түсуге келген қолтырауын айтты…' },
+    text: { ru: 'Крокодил пришёл на фотосессию и…', en: 'The crocodile came to the photo shoot and…', kk: 'Қолтырауын суретке түсуге келіп…' },
     ready: [
-      { ru: 'это и есть улыбка', en: 'this is my smile', kk: 'менің күлкім осы' },
-      { ru: 'снимайте издалека, вам же спокойнее', en: 'feel free to use the zoom', kk: 'алыстан түсіріңіз, өзіңізге тыныш' },
-      { ru: 'левый бок у меня длиннее', en: 'my left side is longer', kk: 'сол жағым ұзынырақ' },
-      { ru: 'птичка уже вылетела, вкусная была', en: 'say cheese, or anything else edible', kk: 'құс ұшып шықты, дәмді екен' },
+      { ru: 'улыбнулся, теперь его снимают из дома напротив', en: 'smiled, so now they\'re shooting from across the street', kk: 'күліп еді, енді оны қарсы үйден түсіріп жатыр' },
+      { ru: 'не поместился, фото пришлют в двух частях', en: 'didn\'t fit, the picture will come in two parts', kk: 'кадрға сыймады, сурет екі бөлек болып шығады' },
+      { ru: 'съел птичку, которая должна была вылететь', en: 'ate the birdie everyone was told to watch', kk: 'ұшып шығатын құсты жеп қойды' },
+      { ru: 'полдня выбирал удачный бок, их длина мешает', en: 'took hours to find its good side, there\'s a lot of side', kk: 'әдемі жағын жарты күн іздеді, жағы ұзын екен' },
     ],
   },
   {
@@ -1681,12 +1681,12 @@ const WARMUPS = [
   },
   {
     id: 'ice-cream',
-    text: { ru: 'Мороженое тает и успевает сказать…', en: 'As it melts, the ice cream manages to say…', kk: 'Балмұздақ еріп бара жатып, айтып үлгерді…' },
+    text: { ru: 'Мороженое растаяло, и от него остались…', en: 'The ice cream melted, and all that\'s left is…', kk: 'Балмұздақ еріп кетті, одан қалғаны…' },
     ready: [
-      { ru: 'быстрее, у меня планы на асфальт', en: 'hurry up, the sidewalk is waiting', kk: 'тездет, мені асфальт күтіп тұр' },
-      { ru: 'рожок ни в чём не виноват', en: 'the cone had nothing to do with it', kk: 'вафлиде кінә жоқ' },
-      { ru: 'запомни меня твёрдым', en: 'remember me solid', kk: 'мені қатты күйімде есте сақта' },
-      { ru: 'салфетку бери две', en: 'you\'re going to need two napkins', kk: 'майлықтан екеуін ал' },
+      { ru: 'невиновный рожок и две салфетки', en: 'an innocent cone and two napkins', kk: 'жазықсыз вафли мен екі майлық' },
+      { ru: 'сладкие следы, ведут прямо к коту', en: 'a sweet trail leading straight to the cat', kk: 'тура мысыққа апаратын тәтті із' },
+      { ru: 'воспоминания, в основном на рукаве', en: 'a memory, mostly on my sleeve', kk: 'жеңіме жабысқан естелік' },
+      { ru: 'лужа и один очень счастливый муравей', en: 'a puddle and one very happy ant', kk: 'шалшық пен өте бақытты бір құмырсқа' },
     ],
   },
   {
@@ -1731,22 +1731,22 @@ const WARMUPS = [
   },
   {
     id: 'drum-violin',
-    text: { ru: 'Барабан жалуется скрипке…', en: 'The drum complained to the violin…', kk: 'Барабан скрипкаға шағымданды…' },
+    text: { ru: 'Барабан и скрипка поселились вместе, и соседи…', en: 'The drum and the violin moved in together, and the neighbors…', kk: 'Барабан мен скрипка бір пәтерге көшіп келді, енді көршілер…' },
     ready: [
-      { ru: 'тебя гладят, а меня колотят', en: 'you get stroked, and look what I get', kk: 'сені сипайды, ал мені көрдің ғой' },
-      { ru: 'со мной все говорят только палками', en: 'people only talk to me with sticks', kk: 'менімен тек таяқпен сөйлеседі' },
-      { ru: 'соседи опять передавали привет в стену', en: 'the neighbors sent their regards through the wall', kk: 'көршілер тағы қабырға арқылы сәлем жолдады' },
-      { ru: 'зато меня не надо настраивать полчаса', en: 'at least I don\'t need tuning for half an hour', kk: 'бірақ мені жарты сағат күйлеудің керегі жоқ' },
+      { ru: 'просят их завести хотя бы арфу', en: 'are begging them to adopt a harp', kk: 'арфа да алыңдаршы деп жалынып жүр' },
+      { ru: 'теперь засыпают под счёт', en: 'now fall asleep to a count of four', kk: '«бір, екі, үш» деп санап ұйықтайды' },
+      { ru: 'аплодируют, но в стену', en: 'do applaud, but on the wall', kk: 'қол шапалақтайды, бірақ қабырғаға' },
+      { ru: 'узнали, какие в доме тонкие стены', en: 'finally learned how thin the walls are', kk: 'қабырғаның жұқа екенін біліп алды' },
     ],
   },
   {
     id: 'last-page',
-    text: { ru: 'На последней странице инструкции написано…', en: 'The last page of the manual says…', kk: 'Нұсқаулықтың соңғы бетінде жазылғаны…' },
+    text: { ru: 'Шкаф собрали точно по инструкции, и получился…', en: 'They followed the manual step by step and built…', kk: 'Шкафты нұсқаулық бойынша жинап еді, шыққаны…' },
     ready: [
-      { ru: 'а теперь разберите и сделайте как на картинке', en: 'now take it apart and do it like the picture', kk: 'енді бөлшектеп, суреттегідей етіп жинаңыз' },
-      { ru: 'лишний болт оставьте себе на память', en: 'keep the extra screw as a souvenir', kk: 'артық бұранданы естелікке қалдырыңыз' },
-      { ru: 'если читаете это, вы первый', en: 'if you\'re reading this, you\'re the first', kk: 'мұны оқып тұрсаңыз, сіз біріншісіз' },
-      { ru: 'шкаф вас тоже боялся', en: 'the wardrobe was afraid of you too', kk: 'шкаф та сізден қорыққан' },
+      { ru: 'стол, но очень гордый', en: 'a table, though a very proud one', kk: 'үстел, бірақ өте тәкаппар' },
+      { ru: 'шкаф и ещё полшкафа из лишних деталей', en: 'a wardrobe, plus half of another from spare parts', kk: 'бір шкаф, артық бөлшектен тағы жарты шкаф' },
+      { ru: 'шкаф, который открывается только изнутри', en: 'a wardrobe that only opens from the inside', kk: 'тек іштен ашылатын шкаф' },
+      { ru: 'хороший вечер и плохая полка', en: 'one good evening and one bad shelf', kk: 'жақсы кеш пен қисық сөре' },
     ],
   },
   {
