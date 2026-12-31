@@ -870,37 +870,11 @@ function send(res, code, body, type = 'application/json; charset=utf-8') {
   res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
+const ASSET_TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 const files = new Map([
   ['/', ['play.html', 'text/html']],
-  ['/theme.js', ['theme.js', 'text/javascript']],
-  ['/theme.css', ['theme.css', 'text/css']],
-  ['/icons.svg', ['icons.svg', 'image/svg+xml']],
-  ['/objects.svg', ['objects.svg', 'image/svg+xml']],
-  ['/drawing.css', ['drawing.css', 'text/css']],
-  ['/drawing-client.js', ['drawing-client.js', 'text/javascript']],
-  ['/dub.css', ['dub.css', 'text/css']],
-  ['/dub-client.js', ['dub-client.js', 'text/javascript']],
-  ['/dub-host.js', ['dub-host.js', 'text/javascript']],
-  ['/dub-phone.js', ['dub-phone.js', 'text/javascript']],
-  ['/crowd.css', ['crowd.css', 'text/css']],
-  ['/crowd-ui.js', ['crowd-ui.js', 'text/javascript']],
-  ['/quiz.css', ['quiz.css', 'text/css']],
-  ['/quiz-ui.js', ['quiz-ui.js', 'text/javascript']],
-  ['/duel.css', ['duel.css', 'text/css']],
-  ['/duel-ui.js', ['duel-ui.js', 'text/javascript']],
-  ['/fake-ui.js', ['fake-ui.js', 'text/javascript']],
-  ['/telephone-ui.js', ['telephone-ui.js', 'text/javascript']],
-  ['/telephone.css', ['telephone.css', 'text/css']],
-  ['/show-ui.js', ['show-ui.js', 'text/javascript']],
-  ['/impostor-ui.js', ['impostor-ui.js', 'text/javascript']],
-  ['/tower-ui.js', ['tower-ui.js', 'text/javascript']],
-  ['/tower.css', ['tower.css', 'text/css']],
-  ['/monster-ui.js', ['monster-ui.js', 'text/javascript']],
-  ['/avatar-types.js', ['avatar-types.js', 'text/javascript']],
-  ['/avatar-art.js', ['avatar-art.js', 'text/javascript']],
-  ['/monster.css', ['monster.css', 'text/css']],
-  ['/dictation-ui.js', ['dictation-ui.js', 'text/javascript']],
-  ['/dictation.css', ['dictation.css', 'text/css']],
+  ...fs.readdirSync(path.join(__dirname, 'public')).filter(name => ASSET_TYPES[path.extname(name)])
+    .map(name => [`/${name}`, [name, ASSET_TYPES[path.extname(name)]]]),
   ...DUB_SCENES.filter(scene => !scene.problems.length).map(scene => [`/${scene.asset.file}`, [scene.asset.file, scene.asset.type]]),
 ]);
 

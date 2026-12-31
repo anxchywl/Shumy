@@ -1,4 +1,4 @@
-window.DuelUi = (() => {
+GameModes.duel = (() => {
   const copy = {
     ru: {
       game: 'Дуэль нелепых ответов', description: 'Два ответа, один выбор зала.', lobbyMode: 'Двое добровольцев отвечают на один вопрос. Остальные выбирают любимый ответ.',
@@ -225,5 +225,8 @@ window.DuelUi = (() => {
     if (phone) phone.$('duelClock').textContent = t(phone.locale, 'time', { seconds: Math.ceil(Math.max(0, phone.deadline - performance.now()) / 1000) });
     requestAnimationFrame(tickPhone);
   }
-  return { t, initHost, renderHost, initPhone, renderPhone };
+  function primary() {
+    host.$(host.state().duel.phase === 'result' ? 'duelNext' : 'duelAdvance').click();
+  }
+  return { t, versioned: true, initHost, renderHost, primary, initPhone, renderPhone };
 })();

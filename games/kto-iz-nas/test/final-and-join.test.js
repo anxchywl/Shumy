@@ -17,7 +17,8 @@ const createRoom = runInNewContext(readFileSync(serverFile, 'utf8') + '\ncreateR
   Date: { now: () => Date.now() },
   require: name => name === 'http' ? { createServer: () => ({ listen() {} }) } : serverRequire(name),
 });
-const playScript = readFileSync(join(root, 'public/play.html'), 'utf8').split('<script>').at(-1).split('</script>')[0];
+const playScript = ['modes.js', 'vote-ui.js', 'draw-ui.js', 'play.js']
+  .map(file => readFileSync(join(root, 'public', file), 'utf8')).join('\n');
 
 function connect(room, pid, headers = {}) {
   const req = new EventEmitter();

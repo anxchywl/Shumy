@@ -1,4 +1,4 @@
-window.QuizUi = (() => {
+GameModes.quiz = (() => {
   const copy = {
     ru: {
       game: 'Квиз с уверенностью', lobbyMode: 'Выбери ответ и степень уверенности. Верный ответ даёт очки, неверный снимает ставку.',
@@ -229,5 +229,9 @@ window.QuizUi = (() => {
     if (phone) phone.$('quizClock').textContent = t(phone.locale, 'time', { seconds: Math.ceil(Math.max(0, phone.deadline - performance.now()) / 1000) });
     requestAnimationFrame(tickPhone);
   }
-  return { t, initHost, renderHost, initPhone, renderPhone };
+  function primary() {
+    const { $ } = host;
+    ($('quizNext').hidden ? $('quizAdvance') : $('quizNext')).click();
+  }
+  return { t, initHost, renderHost, primary, initPhone, renderPhone };
 })();
