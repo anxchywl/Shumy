@@ -156,7 +156,7 @@ const QUESTIONS = [
     text: { ru: 'Что на орбите берут вместо хлеба, чтобы не летали крошки?', en: 'What do astronauts eat instead of bread to avoid floating crumbs?', kk: 'Ғарышта үгінді ұшпасын деп нанның орнына не жейді?' },
     options: [
       { ru: 'Тортильи', en: 'Tortillas', kk: 'Тортилья' },
-      { ru: 'Сухари', en: 'Rusks', kk: 'Кептірілген нан' },
+      { ru: 'Сухари', en: 'Crackers', kk: 'Кептірілген нан' },
       { ru: 'Попкорн', en: 'Popcorn', kk: 'Попкорн' },
       { ru: 'Вафли', en: 'Wafers', kk: 'Вафли' },
     ],
@@ -242,7 +242,7 @@ const QUESTIONS = [
   },
   {
     id: 'emoji-meaning', kind: 'choice', level: 3,
-    text: { ru: 'Из каких слов сложено японское «эмодзи»?', en: 'Which two words make up the Japanese word “emoji”?', kk: 'Жапонның «эмодзи» сөзі қай екі сөзден құралған?' },
+    text: { ru: 'Из каких слов сложено японское «эмодзи»?', en: 'Which two words make up the Japanese word “emoji”?', kk: 'Жапон тіліндегі «эмодзи» сөзі қай екі сөзден құралған?' },
     options: [
       { ru: '«Эмоция» и «значок»', en: '“Emotion” and “icon”', kk: '«Эмоция» мен «белгі»' },
       { ru: '«Лицо» и «улыбка»', en: '“Face” and “smile”', kk: '«Бет» пен «күлкі»' },
@@ -279,7 +279,7 @@ const QUESTIONS = [
   },
   {
     id: 'gomera-language', kind: 'choice', level: 2,
-    text: { ru: 'Как жители острова Гомера переговаривались через ущелья?', en: 'How did people on La Gomera island talk across deep ravines?', kk: 'Гомера аралының тұрғындары терең шатқалдан қалай тілдескен?' },
+    text: { ru: 'Как жители острова Гомера переговаривались через ущелья?', en: 'How did people on La Gomera island talk across deep ravines?', kk: 'Гомера аралының тұрғындары шатқалдың екі жағынан қалай тілдескен?' },
     options: [
       { ru: 'Барабанами', en: 'With drums', kk: 'Барабанмен' },
       { ru: 'Зеркалами', en: 'With mirrors', kk: 'Айнамен' },
@@ -500,7 +500,7 @@ const QUESTIONS = [
   {
     id: 'kazakh-letters', kind: 'number', level: 1,
     text: { ru: 'Сколько букв в казахском алфавите на кириллице?', en: 'How many letters are in the Kazakh Cyrillic alphabet?', kk: 'Кирилл жазуындағы қазақ әліпбиінде неше әріп бар?' },
-    answer: 42, unit: { ru: 'буквы', en: 'letters', kk: 'әріп' },
+    answer: 42, unit: { ru: 'букв', en: 'letters', kk: 'әріп' },
     fact: { ru: 'К 33 русским буквам добавили ещё девять.', en: 'It has the 33 Russian letters plus nine more.', kk: 'Орыс әліпбиіндегі 33 әріпке тағы тоғыз әріп қосылған.' },
     source: 'https://en.wikipedia.org/wiki/Kazakh_alphabets',
   },
@@ -515,13 +515,13 @@ const QUESTIONS = [
     id: 'almaty-metro', kind: 'number', level: 1,
     text: { ru: 'Сколько станций открыли в метро Алматы в первый день?', en: 'How many stations did the Almaty metro open with?', kk: 'Алматы метросы ашылған күні неше бекет жұмыс істеді?' },
     answer: 7, unit: { ru: 'станций', en: 'stations', kk: 'бекет' },
-    fact: { ru: 'Это было 1 декабря 2011 года, а строили метро больше 23 лет.', en: 'It opened on December 1, 2011, after more than 23 years of building.', kk: 'Метро 2011 жылғы 1 желтоқсанда ашылды, ал құрылысы 23 жылдан астамға созылды.' },
+    fact: { ru: 'Это было 1 декабря 2011 года, а строили метро больше 23 лет.', en: 'It opened on December 1, 2011, after more than 23 years of building.', kk: 'Метро 2011 жылғы 1 желтоқсанда ашылды, ал оны 23 жылдан астам салды.' },
     source: 'https://en.wikipedia.org/wiki/Almaty_Metro',
   },
   {
     id: 'medeu-altitude', kind: 'number', level: 2,
-    text: { ru: 'На скольких метрах над уровнем моря лежит каток Медеу?', en: 'How many meters above sea level is the Medeu ice rink?', kk: 'Медеу мұз айдыны теңіз деңгейінен неше метр биікте?' },
-    answer: 1691, unit: { ru: 'метр', en: 'meters', kk: 'метр' },
+    text: { ru: 'На какой высоте в метрах над уровнем моря лежит каток Медеу?', en: 'How many meters above sea level is the Medeu ice rink?', kk: 'Медеу мұз айдыны теңіз деңгейінен неше метр биікте?' },
+    answer: 1691, unit: { ru: 'метров', en: 'meters', kk: 'метр' },
     fact: { ru: 'Его ледовое поле занимает больше гектара.', en: 'Its ice covers more than a hectare.', kk: 'Оның мұзы бір гектардан астам жерді алып жатыр.' },
     source: 'https://en.wikipedia.org/wiki/Medeu',
   },
@@ -529,14 +529,14 @@ const QUESTIONS = [
     id: 'first-plane-flight', kind: 'number', level: 2,
     text: { ru: 'Сколько секунд длился первый полёт самолёта братьев Райт?', en: "How many seconds did the Wright brothers' first flight last?", kk: 'Ағайынды Райттардың ұшағы алғаш рет неше секунд ұшты?' },
     answer: 12, unit: { ru: 'секунд', en: 'seconds', kk: 'секунд' },
-    fact: { ru: 'За это время самолёт пролетел 37 метров.', en: 'The plane covered 37 meters in that time.', kk: 'Осы уақытта ұшақ 37 метр ұшып өтті.' },
-    source: 'https://en.wikipedia.org/wiki/Wright_brothers',
+    fact: { ru: 'Самолёт пролетел 37 метров, меньше размаха крыльев «Боинга-747».', en: 'It covered 37 meters, less than the wingspan of a Boeing 747.', kk: 'Ұшақ 37 метр ұшты, бұл «Боинг-747» қанатының құлашынан да аз.' },
+    source: 'https://en.wikipedia.org/wiki/Wright_Flyer',
   },
   {
     id: 'first-youtube-video', kind: 'number', level: 1,
     text: { ru: 'Сколько секунд длится самое первое видео на YouTube?', en: 'How many seconds long is the very first YouTube video?', kk: 'YouTube-тағы ең алғашқы бейне неше секундқа созылады?' },
     answer: 19, unit: { ru: 'секунд', en: 'seconds', kk: 'секунд' },
-    fact: { ru: 'Один из создателей сайта стоит в зоопарке и рассуждает о хоботах.', en: "One of the site's founders stands at a zoo and talks about trunks.", kk: 'Сайт құрушылардың бірі хайуанаттар бағында піл тұмсығы туралы айтады.' },
+    fact: { ru: 'Один из создателей сайта стоит в зоопарке и рассуждает о хоботах.', en: "One of the site's founders stands at a zoo and talks about trunks.", kk: 'Сайтты құрушылардың бірі хайуанаттар бағында піл тұмсығы туралы айтады.' },
     source: 'https://en.wikipedia.org/wiki/Me_at_the_zoo',
   },
 ];
