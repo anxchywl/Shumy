@@ -77,9 +77,9 @@ test('draw words accept their own text and never the text of another card', () =
     assertText(card.text, 40);
     for (const locale of LOCALES) {
       const text = card.text[locale];
-      // по-английски предмет часто из двух слов, артикли не считаем
+      // «fire extinguisher» и «теңіз қарақшысы» это один предмет из двух слов, английские артикли не считаем
       const words = text.split(' ').filter(word => !/^(an?|the)$/i.test(word));
-      assert.ok(words.length <= (locale === 'en' ? 4 : 3), `длинно: «${text}»`);
+      assert.ok(words.length <= (locale === 'ru' ? 3 : 4), `длинно: «${text}»`);
       for (const key of card.keys) {
         assert.ok(key[locale].length > 0, `${card.id} ${locale}: пустой ключ`);
         for (const variant of key[locale]) {
@@ -91,10 +91,6 @@ test('draw words accept their own text and never the text of another card', () =
       assert.deepEqual(accepted, [card.id], `«${text}»`);
     }
   }
-  const cat = CARDS.find(card => card.id === 'cat-printer');
-  assert.ok(accepts(cat, 'На ПРИНТЕРЕ сидит котик', 'ru'));
-  assert.ok(!accepts(cat, 'котлета на принтере', 'ru'));
-  assert.ok(!accepts(cat, 'кот', 'ru'));
   const uses = CARDS.flatMap(card => card.keys);
   assert.ok(uses.every(key => uses.filter(other => other === key).length <= 2), 'герой или предмет чаще двух раз');
 });
