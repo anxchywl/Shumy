@@ -354,7 +354,7 @@ async function checkScreens(page, kind, { width, height }, dir, label, issues) {
 }
 
 async function screenFaults(page, kind) {
-  return page.evaluate(kind => {
+  return page.evaluate(([kind, longNames]) => {
     const faults = [];
     const name = el => (el.id ? '#' + el.id : el.className ? '.' + String(el.className.baseVal ?? el.className).split(' ')[0] : el.tagName.toLowerCase());
     const shown = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !el.closest('.sr-only, .visually-hidden, [aria-hidden=true]');
@@ -374,7 +374,8 @@ async function screenFaults(page, kind) {
       if (top && top !== el && !el.contains(top) && !top.contains(el) && !top.closest('label')) faults.push(`${name(el)} перекрыт ${name(top)}`);
     }
     if (kind === 'tv') for (const el of document.querySelectorAll('.screen.on *')) {
-      if (/auto|scroll/.test(getComputedStyle(el).overflowY) && shown(el) && el.scrollHeight > el.clientHeight + 4) faults.push(`${name(el)} прячет ${Math.round((1 - el.clientHeight / el.scrollHeight) * 100)}% под прокруткой`);
+      // список игроков может прокручиваться: в полной комнате их больше, чем строк, а число видно в заголовке
+      if (!el.matches('.players') && /auto|scroll/.test(getComputedStyle(el).overflowY) && shown(el) && el.scrollHeight > el.clientHeight + 4) faults.push(`${name(el)} прячет ${Math.round((1 - el.clientHeight / el.scrollHeight) * 100)}% под прокруткой`);
     }
     const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
@@ -382,13 +383,15 @@ async function screenFaults(page, kind) {
       const node = words.currentNode;
       if (!node.parentElement || node.parentElement.closest('script, style') || !shown(node.parentElement)) continue;
       for (const { 0: word, index } of node.data.matchAll(/\p{L}{4,}/gu)) {
+        // имя без пробелов длиннее карточки обязано переноситься
+        if (longNames.includes(word)) continue;
         range.setStart(node, index);
         range.setEnd(node, index + word.length);
         if (new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size > 1) faults.push(`слово «${word}» разорвано`);
       }
     }
     return [...new Set(faults)].slice(0, 8);
-  }, kind);
+  }, [kind, args.long ? LONG_NAMES.join(' ') : '']);
 }
 
 async function axeFacts(page) {
