@@ -344,6 +344,7 @@ async function playTelephone(phone, hold) {
     return shown('telephoneForm') && { draw: shown('telephoneCanvas'), flag: shown('telephoneFlag'), text: document.getElementById('telephoneText').value };
   });
   if (!form) {
+    if (hold && await page.locator('#telephoneBody [data-action=telephoneVote]').count()) return true;
     // жалобы и возврат к шагу оставляем людям, иначе показывать будет нечего
     const choices = page.locator('#telephoneBody button:visible:not([aria-disabled=true], [aria-pressed=true], .is-quiet)');
     const count = await choices.count();
