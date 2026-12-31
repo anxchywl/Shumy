@@ -8,3 +8,24 @@
 .sketch-clock { font-weight:750; font-variant-numeric:tabular-nums; color:var(--sketch-accent); }
 .sketch-clock.urgent { color:var(--danger); }
 .sketch-kicker { color:var(--sketch-accent); font-weight:700; }
+.sketch-screen.is-intro .sketch-layout { display:grid; grid-template-columns:minmax(0, 1fr); place-items:center; }
+.sketch-screen.is-intro .sketch-stage { display:block; width:min(100%, 72rem); }
+.sketch-screen.is-intro .sketch-route { display:none; }
+.sketch-screen.is-intro #sketchTitle { font-size:clamp(2rem, 8vh, 6rem); }
+#sketchIntroRule { margin:2vh 0 0; font-size:clamp(1.5rem, 5vh, 4rem); line-height:1.15; }
+
+#sketch .draw-form { grid-template-columns:minmax(0, 1fr) auto; gap:.5rem; margin-top:.65rem; }
+#sketch .sketch-kicker, #sketch .sketch-clock:not(.urgent) { color:var(--text); }
+#sketch .draw-form label { grid-column:1 / -1; }
+#guessInput { min-width:0; font-size:max(16px, 1rem); }
+#sketch .draw-form button { width:auto; padding:.6rem .75rem; }
+#guessInput, #guessButton { min-width:44px; min-height:44px; }
+#guessFeedback { min-height:1.5em; margin:.4rem 0 0; overflow-wrap:anywhere; }
+html[data-player-screen="sketch"] .brand,
+html[data-game-mode="draw"][data-player-screen="final"] .brand { display:inline-flex; align-items:center; min-height:44px; }
+
+html[data-player-screen="sketch"][data-draw-keyboard] main { min-height:0; padding-top:.5rem; }
+html[data-player-screen="sketch"][data-draw-keyboard] main > header,
+html[data-player-screen="sketch"][data-draw-keyboard] #drawCanvas,
+html[data-player-screen="sketch"][data-draw-keyboard] #drawRule { display:none; }
+html[data-player-screen="sketch"][data-draw-keyboard] #sketch { animation:none; }

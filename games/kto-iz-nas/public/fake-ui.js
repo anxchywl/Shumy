@@ -1,8 +1,17 @@
 window.FakeUi = (() => {
   const copy = {
-    ru: { game: 'Фальшивое определение', description: 'Придумай значение слова и найди настоящее.', lobby: '3–8 игроков. Напиши ложное определение, затем найди настоящее.', write: 'Придумываем определения', review: 'Проверка ведущего', vote: 'Ищем настоящее', result: 'Настоящее определение', writeLead: 'Напиши правдоподобное определение. До 110 знаков.', sent: 'Определение принято. Жди остальных.', reviewLead: 'Ведущий проверяет определения.', voteLead: 'Выбери настоящее определение. Авторы пока скрыты.', voted: 'Выбор принят. До конца времени его можно изменить.', audience: 'Ты присоединился после начала раунда. Смотри за игрой.', text: 'Твоё определение', submit: 'Отправить', advanceWrite: 'Проверить определения', advanceReview: 'Показать определения', advanceVote: 'Открыть ответ', next: 'Следующее слово', back: 'В лобби', hide: 'Скрыть', restore: 'Вернуть', correct: 'Верно', fake: 'Выдумано', by: 'Авторы', source: 'Источник определения', count: 'Ответов: {count} из {total}', votes: 'Выборов: {count}', seconds: 'Осталось {count} с', error: 'Не удалось отправить. Проверь связь и попробуй снова.' },
-    en: { game: 'Fake Definition', description: 'Invent a meaning, then find the real one.', lobby: '3–8 players. Write a fake definition, then find the real one.', write: 'Writing definitions', review: 'Host review', vote: 'Find the real meaning', result: 'The real definition', writeLead: 'Write a plausible definition, up to 110 characters.', sent: 'Definition received. Waiting for others.', reviewLead: 'The host is checking definitions.', voteLead: 'Pick the real definition. Authors are hidden for now.', voted: 'Choice received. You can change it before time runs out.', audience: 'You joined after the round started. Watch this round.', text: 'Your definition', submit: 'Submit', advanceWrite: 'Review definitions', advanceReview: 'Show definitions', advanceVote: 'Reveal answer', next: 'Next word', back: 'Back to lobby', hide: 'Hide', restore: 'Restore', correct: 'Real', fake: 'Invented', by: 'Authors', source: 'Definition source', count: 'Definitions: {count} of {total}', votes: 'Choices: {count}', seconds: '{count} s left', error: 'Could not send. Check your connection and try again.' },
-    kk: { game: 'Жалған анықтама', description: 'Мағына ойлап тап та, шын анықтаманы тап.', lobby: '3–8 ойыншы. Жалған анықтама жазып, шындықты тап.', write: 'Анықтама жазылып жатыр', review: 'Жүргізуші тексереді', vote: 'Шын мағынаны іздейміз', result: 'Шын анықтама', writeLead: 'Шындыққа ұқсас анықтама жаз. 110 таңбаға дейін.', sent: 'Анықтама қабылданды. Басқаларды күт.', reviewLead: 'Жүргізуші анықтамаларды тексереді.', voteLead: 'Шын анықтаманы таңда. Авторлар әзірге жасырын.', voted: 'Таңдау қабылданды. Уақыт біткенше өзгерте аласың.', audience: 'Сен раунд басталғаннан кейін қосылдың. Бұл раундты бақыла.', text: 'Сенің анықтамаң', submit: 'Жіберу', advanceWrite: 'Анықтамаларды тексеру', advanceReview: 'Анықтамаларды көрсету', advanceVote: 'Жауапты ашу', next: 'Келесі сөз', back: 'Бөлмеге оралу', hide: 'Жасыру', restore: 'Қайтару', correct: 'Шын', fake: 'Ойдан шығарылған', by: 'Авторлар', source: 'Анықтама көзі', count: 'Анықтамалар: {count}/{total}', votes: 'Таңдаулар: {count}', seconds: '{count} с қалды', error: 'Жіберілмеді. Байланысты тексеріп, қайта көр.' },
+    ru: { game: 'Фальшивое определение', description: 'Придумай значение слова и найди настоящее.', lobby: '3–8 игроков. Напиши ложное определение, затем найди настоящее.', write: 'Придумываем определения', review: 'Проверка ведущего', vote: 'Ищем настоящее', result: 'Настоящее определение', writeLead: 'Напиши ложное определение, которому поверят. До 110 знаков.', sent: 'Определение принято. Жди остальных.', reviewLead: 'Ведущий проверяет определения.', voteLead: 'Выбери настоящее определение. Авторы пока скрыты.', voted: 'Выбор принят. До конца времени его можно изменить.', audience: 'Ты присоединился после начала раунда. Смотри за игрой.', text: 'Твоё определение', submit: 'Отправить', advanceWrite: 'Проверить определения', advanceReview: 'Показать определения', advanceVote: 'Открыть ответ', back: 'В лобби', hide: 'Скрыть', restore: 'Вернуть', correct: 'Верно', fake: 'Выдумано', source: 'Источник определения', count: 'Ответов: {count} из {total}', seconds: 'Осталось {count} с', error: 'Не удалось отправить. Проверь связь и попробуй снова.',
+      round: 'Раунд {number}', leaders: 'Лидеры по очкам — {names} · {score}', leader: 'Лидер по очкам — {names} · {score}', bestScore: 'Лучший результат — {score}', noVotes: 'Никто не проголосовал', noPoints: 'Никто не набрал очков',
+      writeGoal: 'Придумай определение, которому поверят другие.', voteGoal: 'Выбери на телефоне настоящее определение.', ballot: 'Проголосовали {count} из {total}',
+      reveal: 'Раскрываем определения', watch: 'Смотри, кто кого убедил, на общем экране.', seeAnswers: 'Посмотреть ответы', nextDefinition: 'Открыть следующее', showScores: 'Показать очки', fooled: 'Поверили — {count}', found: 'Угадали — {count}' },
+    en: { game: 'Fake Definition', description: 'Invent a meaning, then find the real one.', lobby: '3–8 players. Write a fake definition, then find the real one.', write: 'Writing definitions', review: 'Host review', vote: 'Find the real meaning', result: 'The real definition', writeLead: 'Write a fake definition others will believe, up to 110 characters.', sent: 'Definition received. Waiting for others.', reviewLead: 'The host is checking definitions.', voteLead: 'Pick the real definition. Authors are hidden for now.', voted: 'Choice received. You can change it before time runs out.', audience: 'You joined after the round started. Watch this round.', text: 'Your definition', submit: 'Submit', advanceWrite: 'Review definitions', advanceReview: 'Show definitions', advanceVote: 'Reveal answer', back: 'Back to lobby', hide: 'Hide', restore: 'Restore', correct: 'Real', fake: 'Invented', source: 'Definition source', count: 'Definitions: {count} of {total}', seconds: '{count} s left', error: 'Could not send. Check your connection and try again.',
+      round: 'Round {number}', leaders: 'Tied for most points — {names} · {score}', leader: 'Points leader — {names} · {score}', bestScore: 'Top score — {score}', noVotes: 'Nobody voted', noPoints: 'No one scored',
+      writeGoal: 'Make up a definition that other players will believe.', voteGoal: 'Pick the real definition on your phone.', ballot: '{count} of {total} voted',
+      reveal: 'Revealing the definitions', watch: 'Watch the shared screen to see who fooled whom.', seeAnswers: 'See the answers', nextDefinition: 'Reveal the next definition', showScores: 'Show scores', fooled: 'Fooled — {count}', found: 'Guessed correctly — {count}' },
+    kk: { game: 'Жалған анықтама', description: 'Мағына ойлап тап та, шын анықтаманы тап.', lobby: '3–8 ойыншы. Жалған анықтама жазып, шындықты тап.', write: 'Анықтама жазылып жатыр', review: 'Жүргізуші тексереді', vote: 'Шын мағынаны іздейміз', result: 'Шын анықтама', writeLead: 'Басқалар сенетін жалған анықтама жаз. 110 таңбаға дейін.', sent: 'Анықтама қабылданды. Басқаларды күт.', reviewLead: 'Жүргізуші анықтамаларды тексереді.', voteLead: 'Шын анықтаманы таңда. Авторлар әзірге жасырын.', voted: 'Таңдау қабылданды. Уақыт біткенше өзгерте аласың.', audience: 'Сен раунд басталғаннан кейін қосылдың. Бұл раундты бақыла.', text: 'Сенің анықтамаң', submit: 'Жіберу', advanceWrite: 'Анықтамаларды тексеру', advanceReview: 'Анықтамаларды көрсету', advanceVote: 'Жауапты ашу', back: 'Бөлмеге оралу', hide: 'Жасыру', restore: 'Қайтару', correct: 'Шын', fake: 'Ойдан шығарылған', source: 'Анықтама көзі', count: 'Анықтамалар: {count}/{total}', seconds: '{count} с қалды', error: 'Жіберілмеді. Байланысты тексеріп, қайта көр.',
+      round: '{number}-раунд', leaders: 'Ұпай көшбасшылары — {names} · {score}', leader: 'Ұпай көшбасшысы — {names} · {score}', bestScore: 'Үздік нәтиже — {score}', noVotes: 'Ешкім дауыс бермеді', noPoints: 'Ешкім ұпай жинамады',
+      writeGoal: 'Басқалар сенетін анықтама ойлап тап.', voteGoal: 'Телефоннан шын анықтаманы таңда.', ballot: '{total} ойыншының {count}-і дауыс берді',
+      reveal: 'Анықтамаларды ашамыз', watch: 'Кім кімді сендіргенін ортақ экраннан көр.', seeAnswers: 'Жауаптарды көру', nextDefinition: 'Келесі анықтаманы ашу', showScores: 'Ұпайларды көрсету', fooled: 'Сенгендер — {count}', found: 'Дұрыс тапқандар — {count}' },
   };
   const t = (locale, key, values = {}) => (copy[locale] ?? copy.ru)[key].replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
   const pick = (value, locale) => typeof value === 'string' ? value : value?.[locale] ?? value?.ru ?? '';
@@ -13,15 +22,24 @@ window.FakeUi = (() => {
     const card = document.createElement('div');
     card.className = 'duel-card';
     card.append(paragraph(pick(choice.text, locale)));
-    if (result) card.append(paragraph(`${t(locale, choice.real ? 'correct' : 'fake')} · ${result.counts[choice.id]}${choice.authors?.length ? ` · ${t(locale, 'by')}: ${choice.authors.join(', ')}` : ''}`));
+    if (result) {
+      const count = result.counts[choice.id];
+      const votes = t(locale, choice.real ? 'found' : 'fooled', { count });
+      const credit = paragraph([t(locale, choice.real ? 'correct' : 'fake'), votes, choice.authors?.filter(Boolean).join(', ')].filter(Boolean).join(' · '));
+      credit.className = 'fake-credit';
+      card.append(credit);
+    }
     return card;
   }
   function initHost(options) {
     host = { ...options, deadline: 0 };
-    const { $, api, state } = host;
-    $('fakeAdvance').onclick = () => { const round = state().fake; api('fakeAdvance', { round: round.id, v: round.version }); };
-    $('fakeNext').onclick = () => { const round = state().fake; api('fakeNext', { round: round.id, v: round.version }); };
-    $('fakeLobby').onclick = () => api('lobby');
+    const { $, api, state, transition } = host;
+    $('fakeAdvance').onclick = () => {
+      if (state().fake?.phase === 'result') advanceReveal();
+      else transition('fakeAdvance');
+    };
+    $('fakeNext').onclick = () => transition('fakeNext');
+    $('fakeLobby').onclick = () => transition('lobby');
     $('fakeCards').onclick = event => {
       const button = event.target.closest('[data-author]');
       if (!button) return;
@@ -30,16 +48,53 @@ window.FakeUi = (() => {
     };
     requestAnimationFrame(tickHost);
   }
+  function advanceReveal() {
+    const state = host.state();
+    if (state.phase !== 'fake' || state.fake?.id !== host.reveal.id || state.fake.phase !== 'result') return;
+    clearTimeout(host.reveal.timer);
+    host.reveal.timer = undefined;
+    if (host.reveal.step < state.fake.choices.length) host.reveal.step += 1;
+    renderHost(state);
+  }
   function renderHost(state) {
     if (!host || !state.fake) return;
-    const { $, locale } = host;
+    const { $, locale, finalActions } = host;
     const round = state.fake;
+    const finished = round.phase === 'result';
+    if (finished && host.reveal?.id !== round.id) {
+      clearTimeout(host.reveal?.timer);
+      host.reveal = { id: round.id, step: 0 };
+    }
+    const step = finished ? host.reveal.step : 0;
+    const scoresVisible = finished && step === round.choices.length;
+    const realVisible = finished && step >= round.choices.length - 1;
+    if (finished && !scoresVisible && host.reveal.timer === undefined) {
+      host.reveal.timer = setTimeout(advanceReveal, 3000);
+    }
     host.deadline = performance.now() + round.deadlineInMs;
-    $('fakeRound').textContent = `${round.number}`;
-    $('fakePhase').textContent = t(locale, round.phase);
+    $('fakeRound').textContent = t(locale, 'round', round);
+    $('fakePhase').textContent = t(locale, { write: 'writeGoal', vote: 'voteGoal', result: realVisible ? 'result' : 'reveal' }[round.phase] ?? round.phase);
     $('fakeWord').textContent = pick(round.word, locale);
     $('fakeClock').hidden = ['review', 'result'].includes(round.phase);
-    $('fakeStatus').textContent = round.phase === 'write' ? t(locale, 'count', { count: round.submitted, total: round.eligible }) : round.phase === 'vote' ? t(locale, 'votes', { count: round.voters }) : '';
+    let summary = '';
+    if (scoresVisible) {
+      const scores = Object.values(round.result.gained);
+      const topScore = Math.max(0, ...scores);
+      const leaders = state.players.filter(player => round.result.gained[player.id] === topScore);
+      const chose = Object.values(round.result.counts).some(count => count > 0);
+      const allLeadersPresent = leaders.length === scores.filter(score => score === topScore).length;
+      const title = !allLeadersPresent ? 'bestScore' : leaders.length > 1 ? 'leaders' : 'leader';
+      summary = topScore ? t(locale, title, { names: leaders.map(player => player.name).join(', '), score: topScore })
+        : t(locale, chose ? 'noPoints' : 'noVotes');
+    } else if (round.phase === 'write') summary = t(locale, 'count', { count: round.submitted, total: round.eligible });
+    else if (round.phase === 'vote') summary = t(locale, 'ballot', { count: round.voters, total: round.eligible });
+    $('fakeStatus').textContent = summary;
+    $('fakeStatus').hidden = !summary;
+    const choices = finished
+      ? [...round.choices].sort((a, b) => Number(a.real) - Number(b.real) || round.result.counts[b.id] - round.result.counts[a.id])
+      : round.choices ?? [];
+    const shownChoices = finished ? [choices[Math.min(step, choices.length - 1)]] : choices;
+    $('fakeCards').classList.toggle('is-result', finished);
     const cards = round.phase === 'review' ? (state.fakeHost?.submissions ?? []).map(item => {
       const card = choiceCard({ text: item.text }, locale);
       card.prepend(paragraph(item.name));
@@ -47,13 +102,17 @@ window.FakeUi = (() => {
       button.type = 'button'; button.dataset.author = item.id; button.dataset.hidden = String(!item.hidden); button.textContent = t(locale, item.hidden ? 'restore' : 'hide');
       card.append(button);
       return card;
-    }) : (round.choices ?? []).map(choice => choiceCard(choice, locale, round.result));
+    }) : shownChoices.map(choice => {
+      const card = choiceCard(choice, locale, round.result);
+      if (finished && choice.real) card.classList.add('is-correct');
+      return card;
+    });
     $('fakeCards').replaceChildren(...cards);
-    $('fakeAdvance').hidden = round.phase === 'result';
-    $('fakeAdvance').textContent = t(locale, { write: 'advanceWrite', review: 'advanceReview', vote: 'advanceVote' }[round.phase] ?? 'next');
-    $('fakeNext').hidden = round.phase !== 'result'; $('fakeNext').textContent = t(locale, 'next'); $('fakeLobby').textContent = t(locale, 'back');
-    $('fakeSource').hidden = round.phase !== 'result';
-    if (round.phase === 'result') { $('fakeSource').href = round.result.source; $('fakeSource').textContent = t(locale, 'source'); }
+    $('fakeAdvance').hidden = scoresVisible;
+    if (!scoresVisible) $('fakeAdvance').textContent = t(locale, { write: 'advanceWrite', review: 'advanceReview', vote: 'advanceVote', result: step === choices.length - 1 ? 'showScores' : 'nextDefinition' }[round.phase]);
+    $('fakeNext').hidden = !scoresVisible; $('fakeNext').textContent = finalActions.again; $('fakeLobby').textContent = finished ? finalActions.lobby : t(locale, 'back');
+    $('fakeSource').hidden = !scoresVisible;
+    if (scoresVisible) { $('fakeSource').href = round.result.source; $('fakeSource').textContent = t(locale, 'source'); }
   }
   function tickHost() {
     if (host) host.$('fakeClock').textContent = t(host.locale, 'seconds', { count: Math.ceil(Math.max(0, host.deadline - performance.now()) / 1000) });
@@ -88,10 +147,10 @@ window.FakeUi = (() => {
     phone.state = state; phone.connected = connected;
     const round = state.fake, mine = state.fakeMine ?? { audience: true };
     phone.deadline = performance.now() + round.deadlineInMs;
-    if (phone.round !== round.id) { phone.round = round.id; $('fakeText').value = ''; $('fakeFeedback').textContent = ''; }
-    $('fakePhase').textContent = t(locale, round.phase);
+    if (phone.round !== round.id) { phone.round = round.id; $('fakeText').value = ''; $('fakeFeedback').textContent = ''; $('fakeResult').open = false; }
+    $('fakePhase').textContent = t(locale, round.phase === 'result' ? 'reveal' : round.phase);
     $('fakeWord').textContent = pick(round.word, locale);
-    $('fakeLead').textContent = mine.audience ? t(locale, 'audience') : round.phase === 'write' ? t(locale, mine.submitted ? 'sent' : 'writeLead') : round.phase === 'review' ? t(locale, 'reviewLead') : round.phase === 'vote' ? t(locale, mine.vote === undefined ? 'voteLead' : 'voted') : t(locale, 'result');
+    $('fakeLead').textContent = round.phase === 'result' ? t(locale, 'watch') : mine.audience ? t(locale, 'audience') : round.phase === 'write' ? t(locale, mine.submitted ? 'sent' : 'writeLead') : round.phase === 'review' ? t(locale, 'reviewLead') : t(locale, mine.vote === undefined ? 'voteLead' : 'voted');
     $('fakeForm').hidden = round.phase !== 'write' || mine.audience || mine.submitted;
     $('fakeTextLabel').textContent = t(locale, 'text'); $('fakeSubmit').textContent = t(locale, 'submit');
     $('fakeSubmit').disabled = !connected || phone.pending || state.selfActive === false;
@@ -101,7 +160,10 @@ window.FakeUi = (() => {
       button.setAttribute('aria-pressed', String(mine.vote === choice.id)); button.disabled = !connected || phone.pending || state.selfActive === false; return button;
     }));
     $('fakeResult').hidden = round.phase !== 'result';
-    if (round.phase === 'result') $('fakeResult').replaceChildren(...round.choices.map(choice => choiceCard(choice, locale, round.result)));
+    if (round.phase === 'result') {
+      $('fakeResultLabel').textContent = t(locale, 'seeAnswers');
+      $('fakeResultCards').replaceChildren(...round.choices.map(choice => choiceCard(choice, locale, round.result)));
+    }
     $('fakeClock').hidden = ['review', 'result'].includes(round.phase);
   }
   function tickPhone() {
