@@ -24,8 +24,8 @@ const WORDS = [
     level: 1,
     text: { ru: 'зубная щётка', en: 'toothbrush', kk: 'тіс щёткасы' },
     answers: {
-      ru: ['зубная щётка', 'чистить зубы', 'чистка зубов'],
-      en: ['toothbrush', 'brushing teeth'],
+      ru: ['зубная щётка', 'чистить зубы', 'чистка зубов', 'щётка'],
+      en: ['toothbrush', 'brushing teeth', 'brush teeth', 'brushing your teeth'],
       kk: ['тіс щёткасы', 'тіс тазалау', 'тіс жуу'],
     },
   },
@@ -75,7 +75,7 @@ const WORDS = [
     text: { ru: 'стирка', en: 'laundry', kk: 'кір жуу' },
     answers: {
       ru: ['стирка', 'стирать', 'стирать бельё'],
-      en: ['laundry', 'washing clothes', 'doing laundry'],
+      en: ['laundry', 'washing clothes', 'doing laundry', 'doing the laundry'],
       kk: ['кір жуу'],
     },
   },
@@ -104,8 +104,8 @@ const WORDS = [
     level: 1,
     text: { ru: 'мыльные пузыри', en: 'soap bubbles', kk: 'сабын көпіршігі' },
     answers: {
-      ru: ['мыльные пузыри', 'пузыри', 'пузырь'],
-      en: ['soap bubbles', 'bubbles', 'bubble'],
+      ru: ['мыльные пузыри', 'пузыри', 'пузырь', 'мыльный пузырь'],
+      en: ['soap bubbles', 'bubbles', 'bubble', 'soap bubble', 'blowing bubbles'],
       kk: ['сабын көпіршігі', 'көпіршік'],
     },
   },
@@ -135,7 +135,7 @@ const WORDS = [
     text: { ru: 'флейта', en: 'flute', kk: 'флейта' },
     answers: {
       ru: ['флейта', 'дудочка', 'флейтист'],
-      en: ['flute', 'recorder'],
+      en: ['flute', 'recorder', 'playing the flute'],
       kk: ['флейта', 'сыбызғы'],
     },
   },
@@ -154,8 +154,8 @@ const WORDS = [
     level: 2,
     text: { ru: 'воздушный змей', en: 'kite', kk: 'батпырауық' },
     answers: {
-      ru: ['воздушный змей', 'запускать змея'],
-      en: ['kite', 'flying kite'],
+      ru: ['воздушный змей', 'запускать змея', 'змей'],
+      en: ['kite', 'flying kite', 'flying a kite'],
       kk: ['батпырауық', 'батпырауық ұшыру'],
     },
   },
@@ -165,7 +165,7 @@ const WORDS = [
     text: { ru: 'расчёска', en: 'comb', kk: 'тарақ' },
     answers: {
       ru: ['расчёска', 'расчёсываться', 'причёсываться', 'гребень'],
-      en: ['comb', 'hairbrush', 'combing hair', 'brushing hair'],
+      en: ['comb', 'hairbrush', 'combing hair', 'brushing hair', 'combing your hair', 'brushing your hair'],
       kk: ['тарақ', 'шаш тарау'],
     },
   },
@@ -175,7 +175,7 @@ const WORDS = [
     text: { ru: 'дверной звонок', en: 'doorbell', kk: 'есік қоңырауы' },
     answers: {
       ru: ['дверной звонок', 'звонок', 'звонить в дверь'],
-      en: ['doorbell', 'ringing doorbell'],
+      en: ['doorbell', 'ringing doorbell', 'ringing the doorbell', 'ringing a doorbell'],
       kk: ['есік қоңырауы'],
     },
   },
@@ -185,7 +185,7 @@ const WORDS = [
     text: { ru: 'гитара', en: 'guitar', kk: 'гитара' },
     answers: {
       ru: ['гитара', 'гитарист', 'играть на гитаре'],
-      en: ['guitar', 'guitarist', 'playing guitar'],
+      en: ['guitar', 'guitarist', 'playing guitar', 'playing the guitar'],
       kk: ['гитара', 'гитарист'],
     },
   },
@@ -205,7 +205,7 @@ const WORDS = [
     text: { ru: 'руль', en: 'steering wheel', kk: 'руль' },
     answers: {
       ru: ['руль', 'водитель', 'вести машину', 'водить машину', 'машина'],
-      en: ['steering wheel', 'driving', 'driver', 'car'],
+      en: ['steering wheel', 'driving', 'driver', 'car', 'driving a car'],
       kk: ['руль', 'жүргізуші', 'көлік жүргізу', 'машина', 'көлік'],
     },
   },
@@ -265,7 +265,7 @@ const WORDS = [
     text: { ru: 'шитьё', en: 'sewing', kk: 'тігу' },
     answers: {
       ru: ['шитьё', 'шить', 'иголка', 'иголка с ниткой', 'игла'],
-      en: ['sewing', 'sew', 'needle', 'needle and thread'],
+      en: ['sewing', 'sew', 'needle', 'needle and thread', 'threading a needle'],
       kk: ['тігу', 'тігін тігу', 'ине', 'ине-жіп'],
     },
   },
@@ -285,7 +285,7 @@ const WORDS = [
     text: { ru: 'фен', en: 'hair dryer', kk: 'фен' },
     answers: {
       ru: ['фен', 'сушить волосы'],
-      en: ['hair dryer', 'hairdryer', 'blow dryer'],
+      en: ['hair dryer', 'hairdryer', 'blow dryer', 'drying hair', 'drying your hair'],
       kk: ['фен', 'шаш кептіру'],
     },
   },
@@ -295,7 +295,7 @@ const WORDS = [
     text: { ru: 'метла', en: 'broom', kk: 'сыпырғыш' },
     answers: {
       ru: ['метла', 'подметать', 'веник', 'подметание'],
-      en: ['broom', 'sweeping', 'sweep'],
+      en: ['broom', 'sweeping', 'sweep', 'sweeping the floor'],
       kk: ['сыпырғыш', 'сыпыру', 'еден сыпыру'],
     },
   },
@@ -305,7 +305,7 @@ const WORDS = [
     text: { ru: 'блины', en: 'pancakes', kk: 'құймақ' },
     answers: {
       ru: ['блины', 'блин', 'блинчики', 'жарить блины'],
-      en: ['pancakes', 'pancake', 'flipping pancakes'],
+      en: ['pancakes', 'pancake', 'flipping pancakes', 'flipping a pancake', 'making pancakes'],
       kk: ['құймақ', 'құймақ пісіру'],
     },
   },
@@ -325,7 +325,7 @@ const WORDS = [
     text: { ru: 'снежки', en: 'snowball fight', kk: 'қар лақтыру' },
     answers: {
       ru: ['снежки', 'снежок', 'играть в снежки'],
-      en: ['snowball fight', 'snowball', 'snowballs'],
+      en: ['snowball fight', 'snowball', 'snowballs', 'throwing snowballs'],
       kk: ['қар лақтыру', 'қар ату', 'қар атысу'],
     },
   },
@@ -382,11 +382,11 @@ const WORDS = [
   {
     id: 'balloon',
     level: 1,
-    text: { ru: 'воздушный шарик', en: 'balloon', kk: 'әуе шары' },
+    text: { ru: 'воздушный шарик', en: 'balloon', kk: 'шар' },
     answers: {
       ru: ['воздушный шарик', 'шарик', 'шар', 'воздушный шар', 'надувать шарик'],
-      en: ['balloon', 'blowing balloon'],
-      kk: ['әуе шары', 'шар', 'шар үрлеу'],
+      en: ['balloon', 'blowing balloon', 'blowing up a balloon'],
+      kk: ['шар', 'әуе шары', 'шар үрлеу'],
     },
   },
   {
@@ -455,7 +455,7 @@ const WORDS = [
     text: { ru: 'дрель', en: 'drill', kk: 'бұрғы' },
     answers: {
       ru: ['дрель', 'сверлить', 'перфоратор'],
-      en: ['drill', 'drilling'],
+      en: ['drill', 'drilling', 'drilling a hole'],
       kk: ['бұрғы', 'дрель', 'бұрғылау'],
     },
   },
@@ -465,7 +465,7 @@ const WORDS = [
     text: { ru: 'галстук', en: 'necktie', kk: 'галстук' },
     answers: {
       ru: ['галстук', 'завязывать галстук'],
-      en: ['necktie', 'tie', 'tying tie'],
+      en: ['necktie', 'tie', 'tying tie', 'tying a tie'],
       kk: ['галстук'],
     },
   },
@@ -515,7 +515,7 @@ const WORDS = [
     text: { ru: 'пуговица', en: 'buttons', kk: 'түйме' },
     answers: {
       ru: ['пуговица', 'пуговицы', 'застёгивать пуговицы'],
-      en: ['buttons', 'button', 'buttoning'],
+      en: ['buttons', 'button', 'buttoning', 'buttoning a shirt'],
       kk: ['түйме', 'түймелеу', 'түйме қадау'],
     },
   },
@@ -525,7 +525,7 @@ const WORDS = [
     text: { ru: 'пианино', en: 'piano', kk: 'пианино' },
     answers: {
       ru: ['пианино', 'рояль', 'фортепиано', 'пианист'],
-      en: ['piano', 'pianist', 'playing piano'],
+      en: ['piano', 'pianist', 'playing piano', 'playing the piano'],
       kk: ['пианино', 'рояль', 'фортепиано', 'күйсандық'],
     },
   },
@@ -565,7 +565,7 @@ const WORDS = [
     text: { ru: 'велосипед', en: 'bicycle', kk: 'велосипед' },
     answers: {
       ru: ['велосипед', 'велик', 'велосипедист'],
-      en: ['bicycle', 'bike', 'cycling', 'cyclist'],
+      en: ['bicycle', 'bike', 'cycling', 'cyclist', 'riding a bike', 'riding a bicycle'],
       kk: ['велосипед', 'велосипедші', 'велосипед тебу'],
     },
   },
@@ -605,7 +605,7 @@ const WORDS = [
     text: { ru: 'шнурки', en: 'shoelaces', kk: 'бәтеңке бауы' },
     answers: {
       ru: ['шнурки', 'шнурок', 'завязывать шнурки'],
-      en: ['shoelaces', 'shoelace', 'laces', 'tying shoes'],
+      en: ['shoelaces', 'shoelace', 'laces', 'tying shoes', 'tying your shoes', 'tying shoelaces'],
       kk: ['бәтеңке бауы', 'бау', 'бау байлау'],
     },
   },
@@ -625,7 +625,7 @@ const WORDS = [
     text: { ru: 'мытьё посуды', en: 'washing dishes', kk: 'ыдыс жуу' },
     answers: {
       ru: ['мытьё посуды', 'мыть посуду'],
-      en: ['washing dishes', 'dishwashing'],
+      en: ['washing dishes', 'dishwashing', 'washing the dishes', 'doing the dishes', 'doing dishes'],
       kk: ['ыдыс жуу'],
     },
   },
@@ -695,7 +695,7 @@ const WORDS = [
     text: { ru: 'точилка', en: 'pencil sharpener', kk: 'ұштағыш' },
     answers: {
       ru: ['точилка', 'точить карандаш'],
-      en: ['pencil sharpener', 'sharpener', 'sharpening pencil'],
+      en: ['pencil sharpener', 'sharpener', 'sharpening pencil', 'sharpening a pencil'],
       kk: ['ұштағыш', 'қарындаш ұштау'],
     },
   },
@@ -795,7 +795,7 @@ const WORDS = [
     text: { ru: 'маляр', en: 'house painter', kk: 'сырлаушы' },
     answers: {
       ru: ['маляр', 'малярный валик', 'красить стену', 'валик'],
-      en: ['house painter', 'paint roller', 'painting wall'],
+      en: ['house painter', 'paint roller', 'painting wall', 'painting a wall', 'painting the wall'],
       kk: ['сырлаушы', 'қабырға сырлау', 'бояушы'],
     },
   },
@@ -805,7 +805,7 @@ const WORDS = [
     text: { ru: 'очки', en: 'glasses', kk: 'көзілдірік' },
     answers: {
       ru: ['очки', 'надеть очки'],
-      en: ['glasses', 'eyeglasses', 'sunglasses', 'spectacles'],
+      en: ['glasses', 'eyeglasses', 'sunglasses', 'spectacles', 'putting on glasses'],
       kk: ['көзілдірік'],
     },
   },
@@ -815,7 +815,7 @@ const WORDS = [
     text: { ru: 'яичница', en: 'fried egg', kk: 'қуырылған жұмыртқа' },
     answers: {
       ru: ['яичница', 'глазунья', 'разбить яйцо'],
-      en: ['fried egg', 'fried eggs', 'scrambled eggs'],
+      en: ['fried egg', 'fried eggs', 'scrambled eggs', 'frying an egg', 'cracking an egg'],
       kk: ['қуырылған жұмыртқа', 'жұмыртқа қуыру'],
     },
   },
@@ -845,7 +845,7 @@ const WORDS = [
     text: { ru: 'скрипка', en: 'violin', kk: 'скрипка' },
     answers: {
       ru: ['скрипка', 'скрипач'],
-      en: ['violin', 'violinist', 'fiddle'],
+      en: ['violin', 'violinist', 'fiddle', 'playing the violin'],
       kk: ['скрипка', 'скрипкашы'],
     },
   },
@@ -885,7 +885,7 @@ const WORDS = [
     text: { ru: 'мотоцикл', en: 'motorcycle', kk: 'мотоцикл' },
     answers: {
       ru: ['мотоцикл', 'мотоциклист', 'байк', 'байкер'],
-      en: ['motorcycle', 'motorbike', 'biker'],
+      en: ['motorcycle', 'motorbike', 'biker', 'riding a motorcycle'],
       kk: ['мотоцикл', 'мотоциклші'],
     },
   },
@@ -915,7 +915,7 @@ const WORDS = [
     text: { ru: 'конверт', en: 'envelope', kk: 'конверт' },
     answers: {
       ru: ['конверт', 'письмо', 'заклеить конверт'],
-      en: ['envelope', 'letter'],
+      en: ['envelope', 'letter', 'sealing an envelope'],
       kk: ['конверт', 'хат'],
     },
   },
@@ -925,7 +925,7 @@ const WORDS = [
     text: { ru: 'зонт', en: 'umbrella', kk: 'қолшатыр' },
     answers: {
       ru: ['зонт', 'зонтик', 'открыть зонт'],
-      en: ['umbrella', 'opening umbrella'],
+      en: ['umbrella', 'opening umbrella', 'opening an umbrella'],
       kk: ['қолшатыр'],
     },
   },
@@ -945,7 +945,7 @@ const WORDS = [
     text: { ru: 'молоток', en: 'hammer', kk: 'балға' },
     answers: {
       ru: ['молоток', 'забивать гвоздь'],
-      en: ['hammer', 'hammering'],
+      en: ['hammer', 'hammering', 'hammering a nail'],
       kk: ['балға', 'шеге қағу'],
     },
   },
@@ -995,7 +995,7 @@ const WORDS = [
     text: { ru: 'насос', en: 'bike pump', kk: 'насос' },
     answers: {
       ru: ['насос', 'качать насос', 'накачивать шину'],
-      en: ['bike pump', 'pump', 'pumping'],
+      en: ['bike pump', 'pump', 'pumping', 'pumping a tire'],
       kk: ['насос', 'сорғы'],
     },
   },
@@ -1005,7 +1005,7 @@ const WORDS = [
     text: { ru: 'зеркало', en: 'mirror', kk: 'айна' },
     answers: {
       ru: ['зеркало', 'смотреться в зеркало'],
-      en: ['mirror'],
+      en: ['mirror', 'looking in the mirror'],
       kk: ['айна', 'айнаға қарау'],
     },
   },
@@ -1015,7 +1015,7 @@ const WORDS = [
     text: { ru: 'резать лук', en: 'chopping onions', kk: 'пияз турау' },
     answers: {
       ru: ['резать лук', 'лук', 'луковица'],
-      en: ['chopping onions', 'onion', 'cutting onions'],
+      en: ['chopping onions', 'onion', 'cutting onions', 'chopping an onion', 'cutting an onion'],
       kk: ['пияз турау', 'пияз'],
     },
   },
@@ -1085,7 +1085,7 @@ const WORDS = [
     text: { ru: 'банан', en: 'banana', kk: 'банан' },
     answers: {
       ru: ['банан', 'чистить банан', 'бананы'],
-      en: ['banana', 'peeling banana'],
+      en: ['banana', 'peeling banana', 'peeling a banana'],
       kk: ['банан'],
     },
   },
@@ -1105,7 +1105,7 @@ const WORDS = [
     text: { ru: 'лопата', en: 'shovel', kk: 'күрек' },
     answers: {
       ru: ['лопата', 'копать'],
-      en: ['shovel', 'digging', 'spade', 'dig'],
+      en: ['shovel', 'digging', 'spade', 'dig', 'digging a hole'],
       kk: ['күрек', 'жер қазу', 'қазу'],
     },
   },
@@ -1115,7 +1115,7 @@ const WORDS = [
     text: { ru: 'игральный кубик', en: 'dice', kk: 'ойын сүйегі' },
     answers: {
       ru: ['игральный кубик', 'кубик', 'кубики', 'кости', 'бросить кубик'],
-      en: ['dice', 'die', 'rolling dice'],
+      en: ['dice', 'die', 'rolling dice', 'rolling the dice'],
       kk: ['ойын сүйегі', 'кубик', 'ойын кубигі'],
     },
   },
@@ -1125,7 +1125,7 @@ const WORDS = [
     text: { ru: 'телефон', en: 'phone', kk: 'телефон' },
     answers: {
       ru: ['телефон', 'звонить', 'звонок по телефону'],
-      en: ['phone', 'telephone', 'phone call', 'calling'],
+      en: ['phone', 'telephone', 'phone call', 'calling', 'talking on the phone', 'making a call'],
       kk: ['телефон', 'телефон соғу'],
     },
   },
@@ -1135,7 +1135,7 @@ const WORDS = [
     text: { ru: 'водопроводный кран', en: 'faucet', kk: 'шүмек' },
     answers: {
       ru: ['водопроводный кран', 'кран', 'открыть кран'],
-      en: ['faucet', 'tap', 'water tap'],
+      en: ['faucet', 'tap', 'water tap', 'turning on the tap'],
       kk: ['шүмек', 'су шүмегі', 'кран'],
     },
   },
@@ -1165,7 +1165,7 @@ const WORDS = [
     text: { ru: 'книга', en: 'book', kk: 'кітап' },
     answers: {
       ru: ['книга', 'читать', 'читать книгу', 'книжка'],
-      en: ['book', 'reading', 'reading book'],
+      en: ['book', 'reading', 'reading book', 'reading a book'],
       kk: ['кітап', 'кітап оқу'],
     },
   },
@@ -1185,7 +1185,7 @@ const WORDS = [
     text: { ru: 'барабан', en: 'drum', kk: 'барабан' },
     answers: {
       ru: ['барабан', 'барабаны', 'барабанщик'],
-      en: ['drum', 'drums', 'drummer', 'drumming'],
+      en: ['drum', 'drums', 'drummer', 'drumming', 'playing the drums'],
       kk: ['барабан', 'барабаншы'],
     },
   },
@@ -1215,7 +1215,7 @@ const WORDS = [
     text: { ru: 'чемодан', en: 'suitcase', kk: 'чемодан' },
     answers: {
       ru: ['чемодан', 'катить чемодан', 'собирать чемодан'],
-      en: ['suitcase', 'luggage', 'packing'],
+      en: ['suitcase', 'luggage', 'packing', 'packing a suitcase'],
       kk: ['чемодан'],
     },
   },
@@ -1265,7 +1265,7 @@ const WORDS = [
     text: { ru: 'селфи', en: 'selfie', kk: 'селфи' },
     answers: {
       ru: ['селфи', 'сэлфи', 'фото', 'фотография'],
-      en: ['selfie', 'photo'],
+      en: ['selfie', 'photo', 'taking a selfie'],
       kk: ['селфи', 'сэлфи', 'сурет'],
     },
   },
@@ -1285,7 +1285,7 @@ const WORDS = [
     text: { ru: 'поливать цветы', en: 'watering flowers', kk: 'гүл суару' },
     answers: {
       ru: ['поливать цветы', 'полив цветов', 'лейка'],
-      en: ['watering flowers', 'watering can', 'watering plants'],
+      en: ['watering flowers', 'watering can', 'watering plants', 'watering the flowers', 'watering the plants'],
       kk: ['гүл суару', 'суқұйғыш'],
     },
   },
@@ -1295,7 +1295,7 @@ const WORDS = [
     text: { ru: 'перетягивание каната', en: 'tug-of-war', kk: 'арқан тартыс' },
     answers: {
       ru: ['перетягивание каната', 'канат', 'тянуть канат'],
-      en: ['tug-of-war', 'rope pulling', 'pulling rope'],
+      en: ['tug-of-war', 'rope pulling', 'pulling rope', 'pulling a rope'],
       kk: ['арқан тартыс', 'арқан тарту', 'арқан'],
     },
   },
@@ -1315,7 +1315,7 @@ const WORDS = [
     text: { ru: 'шторы', en: 'curtains', kk: 'перде' },
     answers: {
       ru: ['шторы', 'занавески', 'занавес', 'открыть шторы'],
-      en: ['curtains', 'curtain', 'drapes'],
+      en: ['curtains', 'curtain', 'drapes', 'opening the curtains'],
       kk: ['перде', 'перде ашу'],
     },
   },
@@ -1324,7 +1324,7 @@ const WORDS = [
     level: 1,
     text: { ru: 'рыбалка', en: 'fishing', kk: 'балық аулау' },
     answers: {
-      ru: ['рыбалка', 'рыбак', 'удочка', 'ловить рыбу'],
+      ru: ['рыбалка', 'рыбак', 'удочка', 'ловить рыбу', 'рыбачить'],
       en: ['fishing', 'fisherman', 'fishing rod'],
       kk: ['балық аулау', 'балықшы', 'қармақ'],
     },
@@ -1335,7 +1335,7 @@ const WORDS = [
     text: { ru: 'карта мира', en: 'world map', kk: 'әлем картасы' },
     answers: {
       ru: ['карта мира', 'карта', 'разворачивать карту'],
-      en: ['world map', 'map', 'unfolding map'],
+      en: ['world map', 'map', 'unfolding map', 'unfolding a map'],
       kk: ['әлем картасы', 'карта'],
     },
   },
@@ -1385,7 +1385,7 @@ const WORDS = [
     text: { ru: 'фотоаппарат', en: 'camera', kk: 'фотоаппарат' },
     answers: {
       ru: ['фотоаппарат', 'фотограф', 'камера', 'фотографировать'],
-      en: ['camera', 'photographer', 'taking pictures'],
+      en: ['camera', 'photographer', 'taking pictures', 'taking a picture', 'taking a photo'],
       kk: ['фотоаппарат', 'камера', 'фотограф', 'суретке түсіру'],
     },
   },
@@ -1425,7 +1425,7 @@ const WORDS = [
     text: { ru: 'окно', en: 'window', kk: 'терезе' },
     answers: {
       ru: ['окно', 'окошко', 'открыть окно'],
-      en: ['window', 'opening window'],
+      en: ['window', 'opening window', 'opening a window', 'opening the window'],
       kk: ['терезе', 'терезе ашу'],
     },
   },
@@ -1455,7 +1455,7 @@ const WORDS = [
     text: { ru: 'выключатель', en: 'light switch', kk: 'сөндіргіш' },
     answers: {
       ru: ['выключатель', 'включить свет', 'выключить свет', 'свет'],
-      en: ['light switch', 'light'],
+      en: ['light switch', 'light', 'turning on the light'],
       kk: ['сөндіргіш', 'ажыратқыш', 'жарық'],
     },
   },
@@ -1564,8 +1564,8 @@ const WORDS = [
     level: 1,
     text: { ru: 'штанга', en: 'barbell', kk: 'штанга' },
     answers: {
-      ru: ['штанга', 'штангист'],
-      en: ['barbell', 'weights', 'weightlifting'],
+      ru: ['штанга', 'штангист', 'поднимать штангу', 'тяжёлая атлетика'],
+      en: ['barbell', 'weights', 'weightlifting', 'lifting weights'],
       kk: ['штанга', 'штангашы'],
     },
   },
@@ -1575,7 +1575,7 @@ const WORDS = [
     text: { ru: 'ремень безопасности', en: 'seat belt', kk: 'қауіпсіздік белдігі' },
     answers: {
       ru: ['ремень безопасности', 'пристегнуться', 'ремень'],
-      en: ['seat belt', 'seatbelt', 'buckling up'],
+      en: ['seat belt', 'seatbelt', 'buckling up', 'fastening a seat belt'],
       kk: ['қауіпсіздік белдігі', 'белдік тағу', 'белдік'],
     },
   },
@@ -1625,7 +1625,7 @@ const WORDS = [
     text: { ru: 'дверь', en: 'door', kk: 'есік' },
     answers: {
       ru: ['дверь', 'открыть дверь', 'стучать в дверь'],
-      en: ['door', 'opening door', 'knocking'],
+      en: ['door', 'opening door', 'knocking', 'opening a door', 'opening the door', 'knocking on the door'],
       kk: ['есік', 'есік ашу', 'есік қағу'],
     },
   },
@@ -1665,7 +1665,7 @@ const WORDS = [
     text: { ru: 'газета', en: 'newspaper', kk: 'газет' },
     answers: {
       ru: ['газета', 'читать газету'],
-      en: ['newspaper', 'paper'],
+      en: ['newspaper', 'paper', 'reading a newspaper', 'reading the newspaper'],
       kk: ['газет', 'газет оқу'],
     },
   },
@@ -1685,7 +1685,7 @@ const WORDS = [
     text: { ru: 'наушники', en: 'headphones', kk: 'құлаққап' },
     answers: {
       ru: ['наушники', 'слушать музыку'],
-      en: ['headphones', 'earphones', 'earbuds', 'listening music'],
+      en: ['headphones', 'earphones', 'earbuds', 'listening to music'],
       kk: ['құлаққап', 'музыка тыңдау', 'әуен тыңдау'],
     },
   },
@@ -1715,7 +1715,7 @@ const WORDS = [
     text: { ru: 'пазл', en: 'jigsaw puzzle', kk: 'пазл' },
     answers: {
       ru: ['пазл', 'пазлы', 'собирать пазл'],
-      en: ['jigsaw puzzle', 'puzzle', 'jigsaw'],
+      en: ['jigsaw puzzle', 'puzzle', 'jigsaw', 'doing a puzzle'],
       kk: ['пазл'],
     },
   },
@@ -1745,7 +1745,7 @@ const WORDS = [
     text: { ru: 'подарок', en: 'gift', kk: 'сыйлық' },
     answers: {
       ru: ['подарок', 'открывать подарок'],
-      en: ['gift', 'present', 'unwrapping gift'],
+      en: ['gift', 'present', 'unwrapping gift', 'unwrapping a gift', 'opening a gift'],
       kk: ['сыйлық', 'сыйлық ашу'],
     },
   },
@@ -1795,7 +1795,7 @@ const WORDS = [
     text: { ru: 'пожарный', en: 'firefighter', kk: 'өрт сөндіруші' },
     answers: {
       ru: ['пожарный', 'тушить пожар'],
-      en: ['firefighter', 'fireman', 'fire hose'],
+      en: ['firefighter', 'fireman', 'fire hose', 'putting out a fire'],
       kk: ['өрт сөндіруші', 'өрт сөндіру'],
     },
   },
@@ -1845,7 +1845,7 @@ const WORDS = [
     text: { ru: 'колокольчик', en: 'bell', kk: 'қоңырау' },
     answers: {
       ru: ['колокольчик', 'колокол'],
-      en: ['bell', 'hand bell'],
+      en: ['bell', 'hand bell', 'ringing a bell'],
       kk: ['қоңырау', 'қоңырау соғу'],
     },
   },
@@ -1945,7 +1945,7 @@ const WORDS = [
     text: { ru: 'цветок', en: 'flower', kk: 'гүл' },
     answers: {
       ru: ['цветок', 'нюхать цветок', 'цветы'],
-      en: ['flower', 'smelling flower', 'flowers'],
+      en: ['flower', 'smelling flower', 'flowers', 'smelling a flower'],
       kk: ['гүл', 'гүл иіскеу'],
     },
   },
@@ -1995,7 +1995,7 @@ const WORDS = [
     text: { ru: 'холодильник', en: 'fridge', kk: 'тоңазытқыш' },
     answers: {
       ru: ['холодильник', 'открыть холодильник'],
-      en: ['fridge', 'refrigerator'],
+      en: ['fridge', 'refrigerator', 'opening the fridge'],
       kk: ['тоңазытқыш'],
     },
   },
@@ -2156,7 +2156,7 @@ const WORDS = [
     answers: {
       ru: ['стиральная машина', 'стиралка', 'стиральная машинка'],
       en: ['washing machine', 'washer'],
-      kk: ['кір жуғыш', 'кіржуғыш', 'кір машина'],
+      kk: ['кір жуғыш', 'кіржуғыш', 'кір машина', 'кір жуғыш машина'],
     },
   },
   {
@@ -2205,7 +2205,7 @@ const WORDS = [
     text: { ru: 'лифт', en: 'elevator', kk: 'лифт' },
     answers: {
       ru: ['лифт', 'кнопка лифта', 'вызвать лифт'],
-      en: ['elevator', 'lift', 'elevator button'],
+      en: ['elevator', 'lift', 'elevator button', 'calling the elevator'],
       kk: ['лифт'],
     },
   },
@@ -2225,7 +2225,7 @@ const WORDS = [
     text: { ru: 'секрет', en: 'secret', kk: 'құпия' },
     answers: {
       ru: ['секрет', 'шептать', 'шёпот', 'тайна'],
-      en: ['secret', 'whisper', 'whispering'],
+      en: ['secret', 'whisper', 'whispering', 'telling a secret'],
       kk: ['құпия', 'сыр', 'сыбырлау'],
     },
   },
@@ -2235,7 +2235,7 @@ const WORDS = [
     text: { ru: 'такси', en: 'taxi', kk: 'такси' },
     answers: {
       ru: ['такси', 'ловить такси'],
-      en: ['taxi', 'cab', 'hailing taxi'],
+      en: ['taxi', 'cab', 'hailing taxi', 'hailing a taxi', 'hailing a cab'],
       kk: ['такси', 'такси тоқтату', 'такси ұстау'],
     },
   },
@@ -2245,7 +2245,7 @@ const WORDS = [
     text: { ru: 'снеговик', en: 'snowman', kk: 'аққала' },
     answers: {
       ru: ['снеговик', 'лепить снеговика'],
-      en: ['snowman', 'building snowman'],
+      en: ['snowman', 'building snowman', 'building a snowman'],
       kk: ['аққала', 'аққала жасау'],
     },
   },
@@ -2312,21 +2312,21 @@ const WORDS = [
   {
     id: 'lollipop',
     level: 2,
-    text: { ru: 'леденец', en: 'lollipop', kk: 'кәмпит' },
+    text: { ru: 'леденец', en: 'lollipop', kk: 'таяқшалы кәмпит' },
     answers: {
       ru: ['леденец', 'конфета'],
       en: ['lollipop', 'candy'],
-      kk: ['кәмпит'],
+      kk: ['таяқшалы кәмпит', 'кәмпит'],
     },
   },
   {
     id: 'candle',
     level: 1,
-    text: { ru: 'свеча', en: 'candle', kk: 'шырақ' },
+    text: { ru: 'свеча', en: 'candle', kk: 'балауыз шам' },
     answers: {
       ru: ['свеча', 'свечка', 'задуть свечу'],
-      en: ['candle', 'blowing candle'],
-      kk: ['шырақ', 'балауыз шам', 'майшам', 'шам'],
+      en: ['candle', 'blowing candle', 'blowing out a candle'],
+      kk: ['балауыз шам', 'шырақ', 'майшам', 'шам'],
     },
   },
   {
@@ -2355,7 +2355,7 @@ const WORDS = [
     text: { ru: 'спичка', en: 'matchstick', kk: 'сіріңке' },
     answers: {
       ru: ['спичка', 'спички', 'зажечь спичку'],
-      en: ['matchstick', 'match', 'matches', 'lighting match'],
+      en: ['matchstick', 'match', 'matches', 'lighting match', 'lighting a match', 'striking a match'],
       kk: ['сіріңке', 'сіріңке жағу'],
     },
   },
@@ -2395,7 +2395,7 @@ const WORDS = [
     text: { ru: 'песочный замок', en: 'sandcastle', kk: 'құм қамал' },
     answers: {
       ru: ['песочный замок', 'замок из песка'],
-      en: ['sandcastle', 'sand castle'],
+      en: ['sandcastle', 'sand castle', 'building a sandcastle'],
       kk: ['құм қамал', 'құмнан қамал'],
     },
   },
@@ -2430,7 +2430,7 @@ const WARMUPS = [
   { id: 'finger-bird', text: { ru: 'Посади на палец птичку', en: 'Perch a bird on your finger', kk: 'Саусағыңа құс қондыр' } },
   { id: 'thick-rope', text: { ru: 'Потяни толстый канат', en: 'Pull a thick rope', kk: 'Жуан арқанды тарт' } },
   { id: 'release-butterfly', text: { ru: 'Выпусти бабочку из ладоней', en: 'Release a butterfly from your hands', kk: 'Алақаныңнан көбелек ұшыр' } },
-  { id: 'paint-wall', text: { ru: 'Покрась стену валиком', en: 'Paint a wall with a roller', kk: 'Қабырғаны сырла' } },
+  { id: 'paint-wall', text: { ru: 'Покрась стену валиком', en: 'Paint a wall with a roller', kk: 'Қабырғаны валикпен сырла' } },
   { id: 'gift-bow', text: { ru: 'Завяжи бант на подарке', en: 'Tie a bow on a gift', kk: 'Сыйлыққа бант байла' } },
   { id: 'hand-binoculars', text: { ru: 'Сложи бинокль из ладоней', en: 'Make binoculars with your hands', kk: 'Алақаныңнан дүрбі жаса' } },
   { id: 'pizza-cheese', text: { ru: 'Посыпь пиццу сыром', en: 'Sprinkle cheese on a pizza', kk: 'Пиццаға ірімшік сеп' } },

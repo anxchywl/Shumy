@@ -35,7 +35,7 @@ const PAIRS = [
     b: { ru: 'петух', en: 'rooster', kk: 'әтеш' },
     decoys: [
       { ru: 'звонок', en: 'doorbell', kk: 'қоңырау' },
-      { ru: 'радио', en: 'radio', kk: 'радио' },
+      { ru: 'соловей', en: 'nightingale', kk: 'бұлбұл' },
       { ru: 'кофеварка', en: 'coffee maker', kk: 'кофеқайнатқыш' },
     ],
   },
@@ -66,7 +66,7 @@ const PAIRS = [
     decoys: [
       { ru: 'турникет', en: 'turnstile', kk: 'турникет' },
       { ru: 'лестница', en: 'staircase', kk: 'баспалдақ' },
-      { ru: 'фуникулёр', en: 'cable car', kk: 'фуникулёр' },
+      { ru: 'фуникулёр', en: 'funicular', kk: 'фуникулёр' },
     ],
   },
   {
@@ -164,7 +164,7 @@ const PAIRS = [
     a: { ru: 'палатка', en: 'tent', kk: 'шатыр' },
     b: { ru: 'гамак', en: 'hammock', kk: 'гамак' },
     decoys: [
-      { ru: 'спальник', en: 'sleeping bag', kk: 'ұйықтайтын қап' },
+      { ru: 'спальник', en: 'sleeping bag', kk: 'ұйықтау қабы' },
       { ru: 'шезлонг', en: 'deck chair', kk: 'шезлонг' },
       { ru: 'раскладушка', en: 'folding bed', kk: 'жиналмалы төсек' },
     ],
@@ -226,7 +226,7 @@ const PAIRS = [
     decoys: [
       { ru: 'тарелка', en: 'plate', kk: 'тәрелке' },
       { ru: 'сыр', en: 'cheese', kk: 'ірімшік' },
-      { ru: 'часы', en: 'clock', kk: 'сағат' },
+      { ru: 'солнце', en: 'sun', kk: 'күн' },
     ],
   },
   {
@@ -292,11 +292,11 @@ const PAIRS = [
   {
     id: 'keyboard-piano',
     a: { ru: 'клавиатура', en: 'keyboard', kk: 'пернетақта' },
-    b: { ru: 'пианино', en: 'piano', kk: 'пианино' },
+    b: { ru: 'рояль', en: 'piano', kk: 'рояль' },
     decoys: [
       { ru: 'калькулятор', en: 'calculator', kk: 'калькулятор' },
       { ru: 'арфа', en: 'harp', kk: 'арфа' },
-      { ru: 'банджо', en: 'banjo', kk: 'банджо' },
+      { ru: 'аккордеон', en: 'accordion', kk: 'аккордеон' },
     ],
   },
   {
@@ -315,7 +315,7 @@ const PAIRS = [
     b: { ru: 'эхо', en: 'echo', kk: 'жаңғырық' },
     decoys: [
       { ru: 'след', en: 'footprint', kk: 'із' },
-      { ru: 'отражение', en: 'reflection', kk: 'бейне' },
+      { ru: 'отражение', en: 'reflection', kk: 'шағылысу' },
       { ru: 'тишина', en: 'silence', kk: 'тыныштық' },
     ],
   },
@@ -384,7 +384,7 @@ const PAIRS = [
     a: { ru: 'яблоко', en: 'apple', kk: 'алма' },
     b: { ru: 'помидор', en: 'tomato', kk: 'қызанақ' },
     decoys: [
-      { ru: 'вишня', en: 'cherry', kk: 'шие' },
+      { ru: 'перец', en: 'pepper', kk: 'бұрыш' },
       { ru: 'гранат', en: 'pomegranate', kk: 'анар' },
       { ru: 'авокадо', en: 'avocado', kk: 'авокадо' },
     ],
@@ -402,7 +402,7 @@ const PAIRS = [
   {
     id: 'ball-balloon',
     a: { ru: 'мяч', en: 'ball', kk: 'доп' },
-    b: { ru: 'шарик', en: 'balloon', kk: 'әуе шары' },
+    b: { ru: 'шарик', en: 'balloon', kk: 'шар' },
     decoys: [
       { ru: 'апельсин', en: 'orange', kk: 'апельсин' },
       { ru: 'глобус', en: 'globe', kk: 'глобус' },
@@ -425,7 +425,7 @@ const PAIRS = [
     b: { ru: 'шланг', en: 'hose', kk: 'шланг' },
     decoys: [
       { ru: 'верёвка', en: 'rope', kk: 'арқан' },
-      { ru: 'ремень', en: 'belt', kk: 'белбеу' },
+      { ru: 'червяк', en: 'worm', kk: 'құрт' },
       { ru: 'хвост', en: 'tail', kk: 'құйрық' },
     ],
   },
@@ -452,7 +452,7 @@ const PAIRS = [
   {
     id: 'popcorn-chips',
     a: { ru: 'попкорн', en: 'popcorn', kk: 'попкорн' },
-    b: { ru: 'чипсы', en: 'potato chips', kk: 'чипсы' },
+    b: { ru: 'чипсы', en: 'potato chips', kk: 'чипс' },
     decoys: [
       { ru: 'орехи', en: 'nuts', kk: 'жаңғақ' },
       { ru: 'семечки', en: 'sunflower seeds', kk: 'шемішке' },
@@ -465,7 +465,7 @@ const PAIRS = [
     b: { ru: 'башня', en: 'tower', kk: 'мұнара' },
     decoys: [
       { ru: 'скала', en: 'cliff', kk: 'жартас' },
-      { ru: 'крыша', en: 'roof', kk: 'шатыр' },
+      { ru: 'крыша', en: 'roof', kk: 'төбе' },
       { ru: 'маяк', en: 'lighthouse', kk: 'маяк' },
     ],
   },
@@ -496,7 +496,7 @@ const PAIRS = [
     decoys: [
       { ru: 'вертолёт', en: 'helicopter', kk: 'тікұшақ' },
       { ru: 'ракета', en: 'rocket', kk: 'зымыран' },
-      { ru: 'дрон', en: 'drone', kk: 'дрон' },
+      { ru: 'бабочка', en: 'butterfly', kk: 'көбелек' },
     ],
   },
   {
@@ -506,7 +506,7 @@ const PAIRS = [
     decoys: [
       { ru: 'чеснок', en: 'garlic', kk: 'сарымсақ' },
       { ru: 'имбирь', en: 'ginger', kk: 'зімбір' },
-      { ru: 'перец', en: 'pepper', kk: 'бұрыш' },
+      { ru: 'грейпфрут', en: 'grapefruit', kk: 'грейпфрут' },
     ],
   },
   {
@@ -516,7 +516,7 @@ const PAIRS = [
     decoys: [
       { ru: 'глина', en: 'clay', kk: 'саз' },
       { ru: 'воск', en: 'wax', kk: 'балауыз' },
-      { ru: 'мыло', en: 'soap', kk: 'сабын' },
+      { ru: 'масло', en: 'butter', kk: 'сары май' },
     ],
   },
   {
@@ -555,8 +555,8 @@ const PAIRS = [
     b: { ru: 'подарок', en: 'gift', kk: 'сыйлық' },
     decoys: [
       { ru: 'букет', en: 'bouquet', kk: 'гүл шоғы' },
-      { ru: 'открытка', en: 'greeting card', kk: 'ашықхат' },
-      { ru: 'шарик', en: 'balloon', kk: 'әуе шары' },
+      { ru: 'конфеты', en: 'candy', kk: 'кәмпит' },
+      { ru: 'шарик', en: 'balloon', kk: 'шар' },
     ],
   },
   {
