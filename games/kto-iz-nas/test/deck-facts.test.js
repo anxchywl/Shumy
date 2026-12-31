@@ -94,3 +94,43 @@ test('draw words accept their own text and never the text of another card', () =
   const uses = CARDS.flatMap(card => card.keys);
   assert.ok(uses.every(key => uses.filter(other => other === key).length <= 2), 'герой или предмет чаще двух раз');
 });
+
+const GUESSES = [
+  // id, язык, принять, отклонить
+  ['cat-printer', 'ru', ['На ПРИНТЕРЕ сидит котик', 'кошка и принтер'], ['котлета на принтере', 'кот']],
+  ['car-tree', 'ru', ['машинка на деревьях'], ['машина в деревне', 'машинист на дереве']],
+  ['turtle-rocket', 'ru', ['черепашка летит на ракете'], ['черепаха с ракеткой']],
+  ['robot-flower', 'ru', ['робот с цветочком'], ['робот цветной']],
+  ['hippo-wings', 'ru', ['крылатый бегемот'], ['бегемот на крыльце']],
+  ['frog-glass', 'ru', ['лягушка в банке'], ['лягушка и банкир']],
+  ['onion-crying', 'ru', ['лук ревёт', 'плачущий лук'], ['лук и ревность']],
+  ['clock-legs', 'ru', ['часы на ножках'], ['часы и ногти']],
+  ['watermelon-helmet', 'ru', ['арбуз в шлеме'], ['арбузный каскад']],
+  ['teapot-sled', 'ru', ['чайник едет на санках'], ['чайник и санкции']],
+  ['alien-pizza', 'ru', ['пришелец ест пиццу'], ['кто-то пришёл с пиццей']],
+  ['mouse-motorcycle', 'ru', ['мышка на байке'], ['мышь на Байкале']],
+  ['cat-aquarium', 'ru', ['кот в банке'], ['кот в банкомате']],
+  ['duck-fishing', 'ru', ['утка ловит рыбу'], ['утка и рыба']],
+  ['goat-roof', 'ru', ['козлик на крыше'], ['коза и крышка', 'коза в доме']],
+  ['dinosaur-cake', 'en', ['T-Rex with a cake'], ['dinosaur']],
+  ['camel-skates', 'en', ['camel skates'], ['camel on a skateboard']],
+  ['fork-spoon', 'en', ['a fork hugging a spoon'], ['fork and huge spoon']],
+  ['mosquito-straw', 'en', ['mosquito with straws'], ['mosquito on a strawberry']],
+  ['onion-crying', 'en', ['the onion cries'], ['crystal onion']],
+  ['duck-surfboard', 'en', ['surfing duck'], ['duck on the surface']],
+  ['cat-aquarium', 'en', ['kitty in a tank'], ['cat on a tanker']],
+  ['snail-house', 'kk', ['ұлу үйімен жүр'], ['ұлу мен үйрек']],
+  ['astronaut-horse', 'kk', ['аттағы ғарышкер'], ['ғарышкер']],
+  ['snowman-campfire', 'kk', ['аққала отта тұр'], ['аққала отыр']],
+  ['goat-roof', 'kk', ['шатырдағы ешкі'], ['төбеде ешкім жоқ', 'ешкі төбелесіп жатыр']],
+  ['potato-crown', 'kk', ['картоптың тәжі бар'], ['картоп тәжірибесі']],
+  ['pirate-iron', 'kk', ['қарақшы үтікпен'], ['теңіз қарақшысы']],
+];
+
+test('draw words take obvious guesses and refuse lookalikes', () => {
+  for (const [id, locale, right, wrong] of GUESSES) {
+    const card = CARDS.find(item => item.id === id);
+    for (const guess of right) assert.ok(accepts(card, guess, locale), `${id}: отклонено «${guess}»`);
+    for (const guess of wrong) assert.ok(!accepts(card, guess, locale), `${id}: принято «${guess}»`);
+  }
+});
