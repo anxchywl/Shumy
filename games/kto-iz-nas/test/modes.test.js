@@ -28,7 +28,7 @@ const HOST_ACTIONS = {
   quiz: ['quizAdvance', 'quizNext'],
   duel: ['duelAdvance', 'duelHide', 'duelNext'],
   fake: ['fakeAdvance', 'fakeHide', 'fakeNext'],
-  telephone: ['telephoneAdvance', 'telephoneNext'],
+  telephone: ['telephoneAdvance', 'telephoneHide', 'telephoneNext'],
   show: ['showAdvance', 'showNext'],
   impostor: ['impostorAdvance', 'impostorHide', 'impostorNext'],
   tower: ['towerAdvance', 'towerNext'],
