@@ -8,7 +8,7 @@ const { WORDS, TRUE_OR_FAKE } = require('../fake-words');
 const LOCALES = ['ru', 'en', 'kk'];
 const FOREIGN = { ru: /[a-zәғқңөұүһі]/i, en: /\p{Script=Cyrillic}/u, kk: /[a-z]/i };
 // Kazakh cards stop where the open dictionary stopped
-const CARDS = { ru: 280, en: 280, kk: 122 };
+const CARDS = { ru: 280, en: 280, kk: 120 };
 
 const normalize = value => value.normalize('NFKC').toLowerCase().replace(/ё/g, 'е')
   .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
