@@ -1,596 +1,772 @@
 GameModes.telephone = (() => {
+  const WIDTH = 600, HEIGHT = 400, STROKES_MAX = 250, POINTS_MAX = 1000, TEXT_MAX = 60;
   const tile = `
 <button class="game-tile" type="button" data-mode="telephone" aria-pressed="false">
   <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="9" y="15" width="40" height="34" rx="5" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><rect x="71" y="41" width="40" height="34" rx="5" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M49 32h23l-7-6m7 6-7 6" fill="none" stroke="#30342f" stroke-width="3"/></svg>
   <span class="game-tile-name" data-telephone="game">Телефон без слов</span>
 </button>`;
   const hostScreen = `
-<section class="screen duel-screen flagship" id="s-telephone">
-  <div class="top"><h1 id="telephoneTitle"></h1><span id="telephoneFrameProgress" class="telephone-progress" hidden></span><span id="telephoneFrameClock" class="telephone-timer" role="timer" hidden></span></div>
+<section class="screen flagship" id="s-telephone">
+  <div class="top"><h1 id="telephoneTitle"></h1><span id="telephoneMeta" role="status"></span><span id="telephoneTimer" role="timer" hidden></span></div>
   <p id="telephoneHostConnection" role="status" hidden></p>
-  <div class="duel-main"><p id="telephoneRule" hidden></p><div id="telephoneStatus"></div><aside id="telephoneExample" hidden></aside><div id="telephoneCards"></div><p id="telephoneReplayHint" role="status" hidden></p></div>
-  <div class="bar"><button class="btn" id="telephoneAdvance" data-transition></button><button class="btn" id="telephoneNext" data-transition></button><button class="btn quiet" id="telephoneLobby" data-transition></button></div>
+  <div id="telephoneStage"></div>
+  <div class="bar"><ul id="telephonePeople" hidden></ul><button class="btn" id="telephoneAdvance" data-transition></button><button class="btn" id="telephoneNext" data-transition></button><button class="btn quiet" id="telephoneLobby" data-transition></button><p id="telephoneReplayHint" role="status" hidden></p></div>
 </section>`;
   const phoneScreen = `
 <section id="telephone" hidden>
-  <p class="eyebrow" id="telephonePhase"></p>
+  <div class="telephone-head"><p class="eyebrow" id="telephonePhase"></p><p id="telephoneClock" role="timer" hidden></p></div>
   <h1 id="telephoneLead" tabindex="-1" aria-live="polite"></h1>
-  <div class="telephone-phase"><p id="telephoneDetail"></p><p id="telephoneClock" role="timer" hidden></p></div>
-  <p id="telephoneAudiencePrompt" hidden></p>
-  <div id="telephonePrevious" hidden></div>
-  <form id="telephoneForm" hidden><canvas id="telephoneCanvas" class="telephone-canvas" width="600" height="400" aria-label="Поле для рисунка"></canvas>
-    <div id="telephoneTextRow"><label id="telephoneTextLabel" for="telephoneText"></label><input id="telephoneText" maxlength="90" autocomplete="off"></div>
-    <div class="telephone-actions">
-      <button id="telephoneClear" type="button"></button><button id="telephoneSkip" type="button"></button>
-      <button id="telephoneSubmit" type="submit"></button>
-    </div>
+  <p id="telephoneDetail"></p>
+  <form id="telephoneForm" hidden novalidate>
+    <div id="telephoneGiven"></div>
+    <button id="telephoneFlag" type="button"></button>
+    <canvas id="telephoneCanvas" class="telephone-canvas"></canvas>
+    <div id="telephoneTextRow"><label id="telephoneTextLabel" for="telephoneText"></label><output id="telephoneCount" for="telephoneText"></output><input id="telephoneText" maxlength="${TEXT_MAX}" autocomplete="off" enterkeyhint="done"></div>
+    <div class="telephone-actions"><button id="telephoneUndo" type="button"></button><button id="telephoneSubmit" type="submit"></button></div>
   </form>
-  <button id="telephoneReaction" type="button" aria-pressed="false" hidden></button>
-  <p id="telephoneFeedback" role="status"></p><div id="telephoneReveal" hidden></div>
+  <p id="telephoneFeedback" role="status"></p>
+  <div id="telephoneBody"></div>
 </section>`;
 
   const copy = {
-    ru: { intro: 'Сейчас начнём', first: 'Ты рисуешь первым', compare: 'С чего начали и к чему пришли', empty: 'Цепочка осталась без ответов', between: 'Открываем следующую цепочку', historyTitle: 'Посмотри, как менялась цепочка', guessExample: 'Крикни свою подпись к рисунку', exampleAnswer: 'А вот наша подпись', exampleBike: 'Привидение торопится на велопарад', exampleTea: 'Динозавр заваривает чай в лейке',
-      game: 'Телефон без слов', description: 'Рисунок становится фразой, фраза — новым рисунком.', lobby: '3–10 игроков на связи. Нарисуй фразу или опиши рисунок предыдущего игрока.', play: 'Цепочки в работе', reveal: 'Открываем цепочки', result: 'Цепочки завершены', prompt: 'Начальная фраза', draw: 'Нарисуй фразу', text: 'Дай рисунку подпись', audience: 'Раунд уже идёт. Смотри на ТВ, сыграешь в следующем.', missing: 'Шаг пропущен', clear: 'Очистить рисунок', skip: 'Пропустить', nextCard: 'Показать следующий шаг', back: 'В лобби', by: 'Автор: {name}', seconds: 'Осталось {count} с', error: 'Не удалось отправить. Проверь связь и попробуй снова.',
-      chain: 'Цепочка {number}', turn: 'Ход {done} из {total}', complete: 'Без пропусков', answers: 'Ответили на {done} из {total} ходов', history: 'Показать предыдущие шаги',
-      hostPlay: 'Как изменится фраза?', hostRule: 'На телефоне нарисуй фразу или опиши рисунок.',
-      drawing: 'Рисует фразу', describing: 'Описывает рисунок', chainDone: 'Цепочка готова',
-      givenPhrase: 'Фраза для рисунка', givenDrawing: 'Рисунок для описания', textEntry: 'Твоя фраза',
-      inventDrawing: 'Придумай и нарисуй сценку', inventPhrase: 'Придумай сценку одной фразой',
-      watchReveal: 'Смотри, как меняется фраза на ТВ.',
-      react: 'Аплодировать', reacted: 'Аплодисменты отправлены', reactions: 'Аплодисменты',
-      finalCaption: 'Итоговая подпись', noCaption: 'В цепочке нет подписи', previousStep: 'Предыдущий шаг',
-      capacity: 'На связи должны быть {min}–{max} игроков',
-      turnsDone: 'Готово {done} из {total}',
-      waitAfter: 'Твой ход после игрока {name}',
-      waitingFor: 'Сейчас ходит {name}.',
-      waitingOffline: '{name} потерял связь. Ждём до конца хода.',
-      waitingReveal: 'Ждём завершения всех цепочек.',
-      joinExample: 'Предложи вслух подпись к рисунку на ТВ.',
-      accepted: 'Твой шаг принят',
-      expired: 'Время вышло',
-      skipped: 'Ты пропустил ход',
-      offline: 'Нет связи. Подключаемся снова…',
-      replayNeedsPlayers: 'Для повтора нужно хотя бы {min} игрока на связи.',
-      submitDraw: 'Отправить рисунок',
-      submitText: 'Отправить подпись',
-      drawRequired: 'Сначала нарисуй сценку.', captionRequired: 'Сначала напиши подпись.',
-      sending: 'Отправляем…' },
-    en: { intro: 'Get ready', first: 'You draw first', compare: 'Where we started and where we ended up', empty: 'This chain got no answers', between: 'Opening the next chain', historyTitle: 'See how the chain changed', guessExample: 'Call out your caption for this drawing', exampleAnswer: 'Here’s our caption', exampleBike: 'A ghost rushes to a bike parade', exampleTea: 'A dinosaur makes tea in a watering can',
-      game: 'Telephone Without Words', description: 'A drawing becomes a phrase, then a drawing again.', lobby: '3–10 connected players. Draw a phrase or describe the previous player’s drawing.', play: 'Chains in progress', reveal: 'Revealing chains', result: 'Chains complete', prompt: 'Starting phrase', draw: 'Draw the phrase', text: 'Caption the drawing', audience: 'The round has started. Watch the TV and play next round.', missing: 'Step skipped', clear: 'Clear drawing', skip: 'Skip', nextCard: 'Show next step', back: 'Back to lobby', by: 'By {name}', seconds: '{count} s left', error: 'Could not send. Check your connection and try again.',
-      chain: 'Chain {number}', turn: 'Turn {done} of {total}', complete: 'Every turn answered', answers: '{done} of {total} turns answered', history: 'Show earlier steps',
-      hostPlay: 'How will the phrase change?', hostRule: 'On your phone, draw a phrase or describe a drawing.',
-      drawing: 'Is drawing a phrase', describing: 'Is describing a drawing', chainDone: 'Chain complete',
-      givenPhrase: 'Phrase to draw', givenDrawing: 'Drawing to describe', textEntry: 'Your phrase',
-      inventDrawing: 'Make up a scene and draw it', inventPhrase: 'Make up a scene in one sentence',
-      watchReveal: 'Watch the chain unfold on the TV.',
-      react: 'Applaud', reacted: 'Applause sent', reactions: 'Applause',
-      finalCaption: 'Final caption', noCaption: 'This chain has no caption', previousStep: 'Previous step',
-      capacity: '{min}–{max} players must be connected',
-      turnsDone: '{done} of {total} turns done',
-      waitAfter: 'Your turn is after {name}',
-      waitingFor: 'It’s {name}’s turn.',
-      waitingOffline: '{name} lost connection. We’ll wait until the turn ends.',
-      waitingReveal: 'Waiting for all chains to finish.',
-      joinExample: 'Call out a caption for the drawing on TV.',
-      accepted: 'Your turn was accepted',
-      expired: 'Time’s up',
-      skipped: 'You skipped your turn',
-      offline: 'Connection lost. Reconnecting…',
-      replayNeedsPlayers: 'At least {min} players need to be online to play again.',
-      submitDraw: 'Send drawing',
-      submitText: 'Send caption',
-      drawRequired: 'Draw the scene first.', captionRequired: 'Write a caption first.',
-      sending: 'Sending…' },
-    kk: { intro: 'Дайындал', first: 'Суретті бірінші болып саласың', compare: 'Неден бастадық, немен аяқтадық', empty: 'Бұл тізбекте жауап болмады', between: 'Келесі тізбекті ашамыз', historyTitle: 'Тізбектің қалай өзгергенін көр', guessExample: 'Суретке ойлап тапқан сипаттамаңды дауыстап айт', exampleAnswer: 'Ал біздің сипаттамамыз мынау', exampleBike: 'Елес велошеруге асығып барады', exampleTea: 'Динозавр суқұйғышқа шай демдеп жатыр',
-      game: 'Сөзсіз телефон', description: 'Сурет сөзге, сөз қайта суретке айналады.', lobby: 'Байланыста 3–10 ойыншы керек. Сөйлемді суретке сал немесе алдыңғы ойыншының суретін сипатта.', play: 'Тізбектер жалғасып жатыр', reveal: 'Тізбектер ашылып жатыр', result: 'Тізбектер аяқталды', prompt: 'Бастапқы сөйлем', draw: 'Сөйлемді суретке сал', text: 'Суретке сипаттама жаз', audience: 'Раунд басталып кетті. Теледидардан көр, келесі раундта ойнайсың.', missing: 'Қадам өткізіліп жіберілді', clear: 'Суретті тазалау', skip: 'Өткізу', nextCard: 'Келесі қадамды көрсету', back: 'Бөлмеге оралу', by: 'Автор: {name}', seconds: '{count} с қалды', error: 'Жіберілмеді. Байланысты тексеріп, қайта көр.',
-      chain: '{number}-тізбек', turn: '{total}-ден {done}-кезек', complete: 'Барлық қадам орындалды', answers: 'Жауап берілген қадамдар — {done}/{total}', history: 'Алдыңғы қадамдарды көрсету',
-      hostPlay: 'Сөйлем қалай өзгереді?', hostRule: 'Телефоныңда сөйлемді суретке сал немесе суретті сипатта.',
-      drawing: 'Сөйлемді суретке салып жатыр', describing: 'Суретті сипаттап жатыр', chainDone: 'Тізбек дайын',
-      givenPhrase: 'Суретке салатын сөйлем', givenDrawing: 'Сипаттайтын сурет', textEntry: 'Сенің сөйлемің',
-      inventDrawing: 'Көрініс ойлап тауып, суретін сал', inventPhrase: 'Көріністі бір сөйлеммен ойлап жаз',
-      watchReveal: 'Тізбектің қалай өзгергенін теледидардан көр.',
-      react: 'Қол соғу', reacted: 'Қол соқтың', reactions: 'Қошемет',
-      finalCaption: 'Соңғы сипаттама', noCaption: 'Тізбекте сипаттама жоқ', previousStep: 'Алдыңғы қадам',
-      capacity: 'Байланыста {min}–{max} ойыншы болуы керек',
-      turnsDone: 'Орындалды: {done}/{total}',
-      waitAfter: '{name} ойнағаннан кейін кезек саған келеді',
-      waitingFor: 'Қазір {name} ойнап жатыр.',
-      waitingOffline: '{name} байланыстан ажырады. Кезектің аяқталуын күтеміз.',
-      waitingReveal: 'Барлық тізбек аяқталғанша күтеміз.',
-      joinExample: 'Теледидардағы суретке ойлап тапқан сипаттамаңды дауыстап айт.',
-      accepted: 'Қадамың қабылданды',
-      expired: 'Уақыт бітті',
-      skipped: 'Кезегіңді өткізіп жібердің',
-      offline: 'Байланыс жоқ. Қайта қосылып жатырмыз…',
-      replayNeedsPlayers: 'Қайта ойнау үшін кемінде {min} ойыншы байланыста болуы керек.',
-      submitDraw: 'Суретті жібер',
-      submitText: 'Сипаттаманы жібер',
-      drawRequired: 'Алдымен сурет сал.', captionRequired: 'Алдымен сипаттама жаз.',
-      sending: 'Жіберіліп жатыр…' },
+    ru: {
+      game: 'Телефон без слов', capacity: 'Нужно от {min} игроков. Играют до {max}, остальные смотрят и голосуют',
+      rule: 'Нарисуй фразу, подпиши чужой рисунок и смотри, во что она превратилась.',
+      back: 'В лобби', seconds: '{count} с', step: 'Шаг {step} из {steps}', ready: 'Готово', readyCount: 'Готово {done} из {total}', away: 'Нет связи',
+      drawAll: 'Все рисуют', captionAll: 'Все подписывают', checkAll: 'Что получилось?', checkNote: 'Последний взгляд на подписи, и открываем цепочки.',
+      exampleAsk: 'Что здесь нарисовано?', exampleHow: 'Шаг сделан? Выбери подпись на телефоне.', exampleAnswer: 'Зал решил', exampleNobody: 'Каждый видит своё',
+      chainOf: 'Цепочка {number} из {total}', chain: 'Цепочка {number}', claps: 'Аплодисменты: {count}', source: 'Сначала было', was: 'Было', became: 'Стало', lossless: 'Дошло без потерь',
+      next: 'Дальше', hide: 'Скрыть', vote: 'Какая цепочка лучше?', votes: 'Голосов: {count}', winner: 'Лучшая цепочка', tie: 'Поровну голосов', result: 'Раунд окончен',
+      resultNote: 'Все цепочки открыты на телефонах.', nobody: 'Никто не успел', nobodyNote: 'В этом раунде не осталось ни одной подписи.',
+      replayNeedsPlayers: 'Для нового раунда нужно хотя бы {min} игрока на связи.',
+      introLead: 'Сейчас рисуешь', introDetail: 'Фраза появится здесь.', watchLead: 'Ты в зале', watchDetail: 'Сейчас мест нет, в следующем раунде зрители играют в первую очередь.',
+      draw: 'Нарисуй фразу', caption: 'Что здесь нарисовано?', retell: 'Перескажи фразу иначе', flag: 'Неуместно', flagged: 'Убрали. Вот другая фраза.',
+      undo: 'Отменить штрих', canvas: 'Лист для рисунка', drawing: 'Рисунок', yourCaption: 'Твоя подпись', edit: 'Поправить', readyLead: 'Шаг принят', readyDetail: 'Пока остальные заканчивают, подпиши этот рисунок.',
+      drawRequired: 'Сначала нарисуй что-нибудь.', captionRequired: 'Сначала напиши подпись.', rude: 'Напиши то же самое без грубых слов.', full: 'Лист заполнен. Отмени пару штрихов.',
+      late: 'Время вышло.', offline: 'Нет связи. Подключаемся снова.', retry: 'Не отправилось. Нажми ещё раз.', sending: 'Отправляем', resend: 'Нет связи. Отправим сами, не закрывай страницу.',
+      otherDevice: 'Игра открыта на другом устройстве.', check: 'Эту подпись можно на ТВ?', checkWait: 'Сейчас всё увидим', checkDetail: 'Смотри на ТВ.', fine: 'Можно', checked: 'Ответ принят',
+      reveal: 'Смотри на ТВ', own: 'Твой шаг', ownDetail: 'Кроме тебя этого никто не знает.', react: 'Аплодировать', reacted: 'Хлопок засчитан', like: 'Нравится этот шаг? Похлопай.', begin: 'Сейчас увидим, что нарисовали.', compared: 'Сравни начало и конец.', drew: 'Рисовали это',
+      choose: 'Выбрать', chosen: 'Твой голос', voteDetail: 'Голос можно поменять, пока идёт время.', story: 'Твоя история', historyLead: 'Все цепочки', historyDetail: 'Листай и ищи свои шаги.',
+    },
+    en: {
+      game: 'Telephone Without Words', capacity: 'At least {min} players. Up to {max} play, the rest watch and vote',
+      rule: 'Draw a phrase, caption someone else’s drawing and see what it turns into.',
+      back: 'Back to lobby', seconds: '{count} s', step: 'Step {step} of {steps}', ready: 'Done', readyCount: '{done} of {total} done', away: 'Offline',
+      drawAll: 'Everyone is drawing', captionAll: 'Everyone is writing captions', checkAll: 'So what came out?', checkNote: 'One last look at the captions, then we open the chains.',
+      exampleAsk: 'What is this a drawing of?', exampleHow: 'Done with your step? Pick a caption on your phone.', exampleAnswer: 'The room says', exampleNobody: 'Everyone sees their own thing',
+      chainOf: 'Chain {number} of {total}', chain: 'Chain {number}', claps: 'Applause: {count}', source: 'It started as', was: 'Before', became: 'After', lossless: 'Arrived intact',
+      next: 'Next', hide: 'Hide', vote: 'Which chain is the best?', votes: 'Votes: {count}', winner: 'Best chain', tie: 'It’s a tie', result: 'Round over',
+      resultNote: 'Every chain is open on your phones.', nobody: 'Nobody made it', nobodyNote: 'Not a single caption survived this round.',
+      replayNeedsPlayers: 'A new round needs at least {min} connected players.',
+      introLead: 'You draw first', introDetail: 'Your phrase will appear here.', watchLead: 'You’re in the audience', watchDetail: 'All seats are taken. Next round, the audience plays first.',
+      draw: 'Draw this phrase', caption: 'What is this a drawing of?', retell: 'Say it another way', flag: 'Not OK', flagged: 'Removed. Here’s another phrase.',
+      undo: 'Undo stroke', canvas: 'Drawing sheet', drawing: 'Drawing', yourCaption: 'Your caption', edit: 'Change it', readyLead: 'Got your step', readyDetail: 'While the others finish, caption this drawing.',
+      drawRequired: 'Draw something first.', captionRequired: 'Write a caption first.', rude: 'Say the same thing without rude words.', full: 'The sheet is full. Undo a few strokes.',
+      late: 'Time’s up.', offline: 'Connection lost. Reconnecting.', retry: 'That didn’t send. Tap again.', sending: 'Sending', resend: 'No connection. We’ll keep sending, leave this page open.',
+      otherDevice: 'The game is open on another device.', check: 'Is this caption OK for the TV?', checkWait: 'About to find out', checkDetail: 'Watch the TV.', fine: 'It’s OK', checked: 'Answer saved',
+      reveal: 'Watch the TV', own: 'Your step', ownDetail: 'Nobody knows but you.', react: 'Applaud', reacted: 'Applause counted', like: 'Like this step? Give it a hand.', begin: 'Let’s see what they drew.', compared: 'Compare the start and the end.', drew: 'Drawn from',
+      choose: 'Choose', chosen: 'Your vote', voteDetail: 'You can change your vote until time runs out.', story: 'Your story', historyLead: 'All chains', historyDetail: 'Scroll through and find your steps.',
+    },
+    kk: {
+      game: 'Сөзсіз телефон', capacity: 'Кемінде {min} ойыншы керек. {max} адамға дейін ойнайды, қалғаны көріп, дауыс береді',
+      rule: 'Сөйлемді суретке сал, өзгенің суретіне атау бер де, соңында не шыққанын көр.',
+      back: 'Бөлмеге оралу', seconds: '{count} с', step: '{step}/{steps}-қадам', ready: 'Дайын', readyCount: 'Дайын: {done}/{total}', away: 'Байланыс жоқ',
+      drawAll: 'Бәрі сурет салады', captionAll: 'Бәрі атау береді', checkAll: 'Не шықты екен?', checkNote: 'Атауларды соңғы рет қарап шығып, тізбектерді ашамыз.',
+      exampleAsk: 'Мұнда не салынған?', exampleHow: 'Қадамың дайын ба? Телефоннан атау таңда.', exampleAnswer: 'Көпшілік таңдауы', exampleNobody: 'Әркім әртүрлі көреді',
+      chainOf: '{number}/{total}-тізбек', chain: '{number}-тізбек', claps: 'Қошемет: {count}', source: 'Басында былай еді', was: 'Басында', became: 'Соңында', lossless: 'Өзгеріссіз жетті',
+      next: 'Әрі қарай', hide: 'Жасыру', vote: 'Қай тізбек үздік?', votes: 'Дауыс саны: {count}', winner: 'Үздік тізбек', tie: 'Дауыс тең түсті', result: 'Раунд аяқталды',
+      resultNote: 'Барлық тізбек телефондарыңда ашық.', nobody: 'Ешкім үлгермеді', nobodyNote: 'Бұл раундта бірде-бір атау қалмады.',
+      replayNeedsPlayers: 'Жаңа раунд үшін кемінде {min} ойыншы байланыста болуы керек.',
+      introLead: 'Қазір сурет саласың', introDetail: 'Сөйлем осы жерде шығады.', watchLead: 'Сен көрерменсің', watchDetail: 'Қазір орын жоқ, келесі раундта алдымен көрермендер ойнайды.',
+      draw: 'Сөйлемді суретке сал', caption: 'Мұнда не салынған?', retell: 'Сөйлемді басқаша айт', flag: 'Орынсыз', flagged: 'Алып тастадық. Міне, басқа сөйлем.',
+      undo: 'Сызықты қайтару', canvas: 'Сурет салатын парақ', drawing: 'Сурет', yourCaption: 'Сенің атауың', edit: 'Түзету', readyLead: 'Қадамың қабылданды', readyDetail: 'Басқалар аяқтағанша, мына суретке атау таңда.',
+      drawRequired: 'Алдымен бірдеңе сал.', captionRequired: 'Алдымен атау жаз.', rude: 'Соны дөрекі сөзсіз жаз.', full: 'Парақ толды. Бірнеше сызықты қайтар.',
+      late: 'Уақыт бітті.', offline: 'Байланыс жоқ. Қайта қосылып жатырмыз.', retry: 'Жіберілмеді. Тағы бір рет бас.', sending: 'Жіберіліп жатыр', resend: 'Байланыс жоқ. Өзіміз жібереміз, бетті жаппа.',
+      otherDevice: 'Ойын басқа құрылғыда ашық.', check: 'Мына атауды теледидарға шығаруға бола ма?', checkWait: 'Қазір бәрін көреміз', checkDetail: 'Теледидарға қара.', fine: 'Болады', checked: 'Жауабың қабылданды',
+      reveal: 'Теледидарға қара', own: 'Сенің қадамың', ownDetail: 'Мұны сенен басқа ешкім білмейді.', react: 'Қол соғу', reacted: 'Қол соққаның есепке алынды', like: 'Осы қадам ұнады ма? Қол соқ.', begin: 'Не салғанын қазір көреміз.', compared: 'Басы мен соңын салыстыр.', drew: 'Осы сөйлем салынды',
+      choose: 'Таңдау', chosen: 'Сенің дауысың', voteDetail: 'Уақыт біткенше дауысыңды өзгерте аласың.', story: 'Сенің тарихың', historyLead: 'Барлық тізбек', historyDetail: 'Парақтап, өз қадамдарыңды тап.',
+    },
   };
   const t = (locale, key, values = {}) => (copy[locale] ?? copy.ru)[key].replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
   const pick = (value, locale) => typeof value === 'string' ? value : value?.[locale] ?? value?.ru ?? '';
-  const exampleDelay = 10000;
-  const exampleCaptionDelay = 3000;
+
+  // примеры для ожидания: рисунок на листе 600 на 400 и три подписи
+  const ring = (x, y, rx, ry = rx) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0`;
   const examples = [
-    { caption: 'exampleBike', paths: [
-      [[.21,.65],[.14,.72],[.15,.83],[.22,.87],[.29,.82],[.30,.72],[.21,.65]],
-      [[.68,.65],[.61,.72],[.62,.83],[.69,.87],[.76,.82],[.77,.72],[.68,.65]],
-      [[.22,.76],[.38,.54],[.47,.76],[.22,.76],[.59,.55],[.69,.76]],
-      [[.47,.76],[.59,.55],[.56,.47],[.63,.47]], [[.34,.54],[.42,.54]],
-      [[.32,.54],[.34,.33],[.41,.20],[.52,.17],[.61,.23],[.65,.34],[.61,.46],[.53,.40],[.46,.52],[.39,.42],[.32,.54]],
-      [[.43,.29],[.43,.32]], [[.54,.29],[.54,.32]],
-    ] },
-    { caption: 'exampleTea', paths: [
-      [[.13,.66],[.23,.51],[.27,.31],[.35,.23],[.51,.24],[.56,.32],[.43,.37],[.35,.54],[.44,.69],[.38,.82],[.33,.82],[.34,.73],[.25,.73],[.24,.82],[.18,.82],[.19,.71],[.13,.66],[.06,.61],[.13,.66]],
-      [[.39,.29],[.40,.30]], [[.37,.49],[.46,.54],[.53,.49]],
-      [[.55,.61],[.73,.61],[.72,.80],[.55,.80],[.55,.61],[.52,.54],[.60,.53],[.64,.61]],
-      [[.73,.70],[.84,.52],[.89,.54],[.73,.79]], [[.64,.56],[.62,.49],[.65,.43],[.63,.38]],
-    ] },
+    { // кот в стиральной машине
+      art: `M165 45L435 42L440 368L162 371ZM164 98L437 96${ring(395, 70, 13)}M190 62h70v18h-70z${ring(300, 232, 108)}${ring(300, 232, 88)}M243 262L240 178L272 204Q300 194 328 204L360 178L357 262Q330 300 300 298Q268 298 243 262${ring(276, 236, 5)}${ring(324, 236, 5)}M293 254h14l-7 8zM300 262q-8 14-20 8M300 262q8 14 20 8M262 258l-40-8M262 266l-38 8M338 258l40-8M338 266l38 8`,
+      captions: {
+        ru: ['Кот выбрал деликатный режим', 'Космонавт просится домой', 'Отпуск, где всё включено'],
+        en: ['The cat picked a delicate cycle', 'An astronaut wants to go home', 'An all-inclusive spa day'],
+        kk: ['Мысық нәзік режимді таңдады', 'Ғарышкер үйіне сұранып тұр', 'Мысықтың спадағы демалысы'],
+      },
+    },
+    { // летающая тарелка уносит носок
+      art: `M185 118Q300 60 415 118Q430 150 300 156Q170 150 185 118ZM238 95Q245 38 300 36Q355 38 362 95${ring(230, 124, 8)}${ring(300, 132, 8)}${ring(370, 124, 8)}${ring(284, 72, 5)}${ring(316, 72, 5)}M288 88q12 8 24 0M245 158L170 368M355 158L430 368M278 205L322 200L326 275Q372 282 374 308Q370 328 335 325Q290 326 284 300ZM279 222L323 217M330 322q-4-26 22-38M100 370h390`,
+      captions: {
+        ru: ['Так вот куда пропадают носки', 'Инопланетяне мёрзнут', 'Доставка обуви за 30 минут'],
+        en: ['So that’s where the socks go', 'The aliens have cold feet', 'Laundry pickup, galaxy-wide'],
+        kk: ['Шұлықтар осында жоғалады екен', 'Бөтен планеталық тоңып қалды', 'Кір жинау қызметі келді'],
+      },
+    },
+    { // кактус обнимает воздушный шарик
+      art: `M212 285Q205 120 250 100Q298 118 292 285M212 220Q160 225 158 165Q160 145 178 148Q190 152 188 172Q190 190 212 188M292 235Q350 240 392 210Q405 192 390 186Q372 190 350 204Q320 210 292 205M185 285L320 285L300 372L205 372ZM180 285v-20h145v20${ring(236, 160, 5)}${ring(268, 160, 5)}M236 182q16 16 32 0M388 188Q408 170 420 152M420 152Q360 110 385 62Q425 20 465 62Q485 115 420 152M412 160h18l-10-9M225 125l-10-8M275 125l10-8M250 215v14M232 245v14M270 250v14M166 180l-14 4M340 238l4 12M445 62q14 10 12 30`,
+      captions: {
+        ru: ['Шарик верит в лучшее', 'Кактус обещал не обниматься', 'Дружба до первого укола'],
+        en: ['The balloon hopes for the best', 'The cactus promised: no hugs', 'Friends until the first poke'],
+        kk: ['Шар жақсылыққа сеніп тұр', 'Кактус құшақтамаймын деп уәде берді', 'Алғашқы тікенге дейінгі достық'],
+      },
+    },
+    { // рыба под зонтом
+      art: `M150 262Q230 170 360 232Q390 250 440 205Q432 262 446 322Q395 285 360 296Q230 352 150 262M205 250a7 7 0 1 0 1 0M172 278q22 10 40 2M242 222Q262 260 240 306M285 250q14 10 0 24M320 250q14 10 0 24M290 215L290 82M290 82M160 132Q180 52 290 48Q400 52 420 132Q398 112 376 132Q354 112 332 132Q312 112 290 132Q268 112 246 132Q224 112 204 132Q182 112 160 132M290 48v-14M90 60l-12 34M130 100l-12 34M470 60l-12 34M510 110l-12 34M100 180l-12 34M490 190l-12 34M60 130l-12 34M60 360q30-20 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0`,
+      captions: {
+        ru: ['Рыба боится промокнуть', 'Щука вышла в свет', 'Суп пока не в курсе'],
+        en: ['The fish hates getting wet', 'A trout on a night out', 'Nobody has told the soup yet'],
+        kk: ['Балық су боламын деп қорқады', 'Шортан қыдыруға шықты', 'Сорпа әлі ештеңе білмейді'],
+      },
+    },
+    { // привидение на скейте
+      art: `M205 298Q195 90 300 72Q410 90 398 298Q375 275 352 300Q328 276 302 300Q276 276 252 300Q228 278 205 298M262 150a10 14 0 1 0 1 0M330 150a10 14 0 1 0 1 0M282 212a16 20 0 1 0 32 0a16 20 0 1 0 -32 0M208 215Q160 205 140 170M397 210Q440 190 462 212M140 310Q160 330 190 328L420 328Q450 330 468 308${ring(215, 350, 17)}${ring(395, 350, 17)}M40 368h520M40 180h70M30 225h100M50 270h80`,
+      captions: {
+        ru: ['Привидение опаздывает на работу', 'Простыня сбежала из стирки', 'Дедушка вспомнил молодость'],
+        en: ['The ghost is late for work', 'A bedsheet escapes laundry day', 'Grandpa feels young again'],
+        kk: ['Елес жұмысқа кешігіп барады', 'Ақжайма кір жуудан қашты', 'Атам жастығын есіне алды'],
+      },
+    },
+    { // яйцо убегает от сковороды
+      art: `M400 205Q392 95 450 82Q512 95 505 205Q500 252 452 254Q405 252 400 205${ring(437, 160, 6)}${ring(472, 160, 6)}${ring(455, 200, 12, 15)}M400 190L362 160M505 190L545 215M432 252L405 300L372 296M475 252L500 305L535 292M428 142l-14-8M480 142l14-8M75 265Q80 325 175 326Q268 325 275 265M75 265Q175 238 275 265Q175 292 75 265M78 272L14 190L4 200L76 288M120 232q-14-18 0-36t0-36M175 226q-14-18 0-36t0-36M230 232q-14-18 0-36t0-36M300 180h36M295 225h46M300 268h40M20 345h560`,
+      captions: {
+        ru: ['Завтрак передумал', 'Утренняя пробежка', 'Яйцо увидело меню'],
+        en: ['Breakfast changed its mind', 'A brisk morning run', 'The egg has read the menu'],
+        kk: ['Таңғы ас райынан қайтты', 'Таңертеңгі жүгіріс', 'Жұмыртқа мәзірді оқып қойды'],
+      },
+    },
+    { // диван на лыжах
+      art: `M176 150Q178 96 210 96L395 78Q424 80 428 128M176 150L182 218L440 192L428 128M176 150Q140 142 136 172L144 246L184 242M182 184L432 160M306 88L312 204M428 128Q466 116 472 146L476 212L442 216M144 246L476 212M178 244L182 276M440 218L446 248M72 292Q90 292 110 288L530 240Q562 234 566 206M20 330L580 262M250 62L214 14M232 38l14-14M372 50L398 6M50 120v24M38 132h24M42 124l16 16M42 140l16-16M530 60v24M518 72h24M522 64l16 16M522 80l16-16M100 40v24M88 52h24M92 44l16 16M92 60l16-16M500 330v24M488 342h24M492 334l16 16M492 350l16-16`,
+      captions: {
+        ru: ['Диван дождался отпуска', 'Спорт для тех, кто устал', 'Доставка мебели в горы'],
+        en: ['The sofa finally got a holiday', 'Sport for tired people', 'Furniture delivery, alpine style'],
+        kk: ['Диван демалысқа әрең жетті', 'Шаршағандарға арналған спорт', 'Тауға жиһаз жеткізу'],
+      },
+    },
+    { // осьминог с кружками
+      art: `M225 215Q195 60 300 52Q405 60 375 215M225 215Q300 238 375 215${ring(270, 135, 16)}${ring(330, 135, 16)}${ring(272, 138, 4)}${ring(332, 138, 4)}M280 180q20 16 40 0M228 205Q150 205 122 160M240 220Q170 260 98 248M262 226Q245 300 172 336M338 226Q355 300 428 336M360 220Q430 260 502 248M372 205Q450 205 478 160M90 105h52l-6 52h-40zM90 115q-22 14 6 30M458 105h52l-6 52h-40zM510 115q22 14-6 30M56 205h52l-6 52h-40zM56 215q-22 14 6 30M492 205h52l-6 52h-40zM544 215q22 14-6 30M130 310h52l-6 52h-40zM130 320q-22 14 6 30M418 310h52l-6 52h-40zM470 320q22 14-6 30M108 92q-8-12 2-24M124 92q-8-12 2-24M476 92q-8-12 2-24M492 92q-8-12 2-24`,
+      captions: {
+        ru: ['Обычный понедельник', 'Осьминог устроился официантом', 'Тебе с сахаром или без?'],
+        en: ['Just a regular Monday', 'The octopus got a barista job', 'One coffee per arm, please'],
+        kk: ['Кәдімгі дүйсенбі', 'Сегізаяқ даяшы болып орналасты', 'Саған қант қосайын ба?'],
+      },
+    },
+    { // утка с галстуком и портфелем
+      art: `M235 118Q236 62 290 60Q342 64 340 118Q338 150 325 168Q410 172 470 140Q474 250 390 288Q300 312 240 270Q200 226 250 172Q236 150 235 118M238 100L170 116L180 134L238 134M172 122L236 118${ring(272, 98, 6)}M256 172L300 174M280 174L270 190L282 250L298 232L292 190L282 174M330 210Q380 240 425 200M290 296L288 348L262 352M288 348L306 354M350 296L354 348L328 352M354 348L372 354M118 262h106v72h-106zM150 262v-18h42v18M118 292h106M164 286h14v14h-14zM236 250L205 246L190 244M50 360h500`,
+      captions: {
+        ru: ['Утка идёт на собеседование', 'Новый директор пруда', 'Кряк по расписанию в девять'],
+        en: ['The duck has a job interview', 'The new head of the pond', 'Quack meeting at nine sharp'],
+        kk: ['Үйрек сұхбатқа бара жатыр', 'Көлдің жаңа директоры', 'Сағат тоғызда қаңқылдау жиналысы'],
+      },
+    },
+    { // улитка с телевизором вместо домика
+      art: `M70 330Q80 292 150 292L395 292Q425 290 428 245Q430 190 470 184Q512 188 508 238Q502 330 420 332ZM452 186L436 132M488 186L502 130${ring(434, 124, 9)}${ring(504, 122, 9)}M478 232q12 10 24 2${ring(486, 212, 4)}M150 130L372 126L376 290L148 292ZM168 148L318 146L320 270L166 272Z${ring(346, 164, 9)}${ring(346, 194, 9)}M334 226h24M334 242h24M334 258h24M262 126L220 62M262 126L318 58M206 252L206 206L244 176L284 206L284 252ZM232 252v-28h22v28M30 345h540`,
+      captions: {
+        ru: ['Улитка не пропустит сериал', 'Домашний кинотеатр ползёт к тебе', 'Работаю из дома, дом со мной'],
+        en: ['The snail never misses an episode', 'Home cinema, very slow delivery', 'Working from home, literally'],
+        kk: ['Ұлу сериалды өткізіп алмайды', 'Үй кинотеатры жылжып келеді', 'Үйден жұмыс істеймін, үйім арқамда'],
+      },
+    },
   ];
-  let host, phone;
-  function paint(canvas, paths) {
-    const context = canvas.getContext('2d');
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.strokeStyle = '#30342f'; context.lineWidth = 5; context.lineCap = 'round'; context.lineJoin = 'round';
-    for (const path of paths ?? []) {
-      context.beginPath();
-      path.forEach(([x, y], index) => index ? context.lineTo(x * canvas.width, y * canvas.height) : context.moveTo(x * canvas.width, y * canvas.height));
-      context.stroke();
-    }
+
+  // по http в локальной сети randomUUID нет
+  const uuid = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
   }
-  function contribution(item, locale, label, avatar) {
-    const card = document.createElement('div'); card.className = 'duel-card';
-    const title = document.createElement('strong');
-    title.className = 'telephone-attribution';
-    if (avatar && item.author) title.insertAdjacentHTML('afterbegin', avatar(item.author));
-    title.append(label);
-    card.append(title);
-    if (item?.kind === 'draw' && item.content) {
-      const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 400; canvas.className = 'telephone-canvas'; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', label); card.append(canvas); requestAnimationFrame(() => paint(canvas, item.content));
-    } else { const p = document.createElement('p'); p.textContent = item?.content ? pick(item.content, locale) : t(locale, 'missing'); card.append(p); }
+  function setText(node, text) {
+    if (node.textContent !== text) node.textContent = text;
+  }
+  function trace(path) {
+    const line = new Path2D();
+    line.moveTo(path[0], path[1]);
+    for (let index = 2; index < path.length - 2; index += 2) {
+      line.quadraticCurveTo(path[index], path[index + 1], (path[index] + path[index + 2]) / 2, (path[index + 1] + path[index + 3]) / 2);
+    }
+    line.lineTo(path.at(-2), path.at(-1));
+    return line;
+  }
+  function paint(canvas, lines) {
+    const context = canvas.getContext('2d');
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.scale(canvas.width / WIDTH, canvas.height / HEIGHT);
+    context.strokeStyle = '#30342f';
+    context.lineWidth = 5;
+    context.lineCap = context.lineJoin = 'round';
+    for (const line of lines) context.stroke(line);
+  }
+  function sheet(lines, label, scale = 1) {
+    const canvas = el('canvas', 'telephone-canvas');
+    canvas.width = WIDTH * scale;
+    canvas.height = HEIGHT * scale;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', label);
+    paint(canvas, lines);
+    return canvas;
+  }
+  const drawn = (paths, locale, scale) => sheet(paths.map(trace), t(locale, 'drawing'), scale);
+  const exampleArt = (index, locale, scale) => sheet([new Path2D(examples[index].art)], t(locale, 'drawing'), scale);
+  const exampleCaptions = (index, locale) => examples[index].captions[locale] ?? examples[index].captions.ru;
+  const finalCaption = chain => chain.steps.findLast(step => step.kind === 'caption').content;
+
+  function fitted(canvas) {
+    const box = el('div', 'telephone-fit');
+    box.append(canvas);
+    return box;
+  }
+  // рисунок вместе с подписью под ним, как в показе
+  function frames(chain, locale, scale, own = []) {
+    const list = [];
+    chain.steps.forEach((step, index) => {
+      const before = list.at(-1);
+      const joins = step.kind === 'caption' && before && !before.querySelector('.telephone-caption');
+      const figure = joins ? before : el('figure', 'telephone-frame');
+      if (step.kind === 'draw') figure.append(scale > 1 ? fitted(drawn(step.content, locale, scale)) : drawn(step.content, locale, scale));
+      else figure.append(el('figcaption', 'telephone-caption', step.content));
+      if (own.includes(index)) figure.append(el('small', 'telephone-own', t(locale, 'own')));
+      if (!joins) list.push(figure);
+    });
+    return list;
+  }
+  function chainStory(chain, locale, scale, own) {
+    const box = el('div', 'telephone-story');
+    const source = el('p', 'telephone-source', pick(chain.source, locale));
+    const path = el('div', 'telephone-path');
+    path.append(...frames(chain, locale, scale, own));
+    path.dataset.count = path.childElementCount;
+    box.append(source, path);
+    if (chain.lossless) box.append(el('p', 'telephone-lossless', t(locale, 'lossless')));
+    return box;
+  }
+  // коротко: с чего началось, последний рисунок и чем кончилось
+  function chainBrief(chain, locale, scale) {
+    const card = el('article', 'telephone-brief');
+    const drawing = chain.steps.findLast(step => step.kind === 'draw');
+    card.append(el('p', 'telephone-source', pick(chain.source, locale)));
+    if (drawing) card.append(drawn(drawing.content, locale, scale));
+    card.append(el('p', 'telephone-caption', finalCaption(chain)));
     return card;
   }
+
+  // ---------- ТВ ----------
+  let host, phone;
   function initHost(options) {
-    host = { ...options, clocks: [] };
-    const { $, transition } = host;
-    const progress = $('telephoneFrameProgress');
-    const frameMeta = document.createElement('div');
-    frameMeta.id = 'telephoneFrameMeta';
-    frameMeta.hidden = true;
-    progress.before(frameMeta);
-    progress.hidden = false;
-    const reactions = document.createElement('span');
-    reactions.id = 'telephoneReactions';
-    reactions.hidden = true;
-    reactions.append(t(host.locale, 'reactions'), ' ', document.createElement('strong'));
-    frameMeta.append(progress, reactions);
-    host.reactions = reactions;
-    $('telephoneAdvance').onclick = () => {
-      if (!$('telephoneAdvance').hidden) transition('telephoneAdvance');
-    };
+    host = { ...options, key: '', deadline: 0 };
+    const { $, api, state, transition } = host;
+    $('telephoneAdvance').onclick = () => { if (!$('telephoneAdvance').hidden) transition('telephoneAdvance'); };
     $('telephoneNext').onclick = () => transition('telephoneNext');
     $('telephoneLobby').onclick = () => transition('lobby');
+    $('telephoneStage').onclick = event => {
+      const button = event.target.closest('button[data-chain]');
+      const round = state().telephone;
+      if (button && round) api('telephoneHide', { round: round.id, v: round.version, chain: button.dataset.chain });
+    };
     requestAnimationFrame(tickHost);
   }
   function tickHost() {
-    const now = performance.now();
-    for (const { clock, deadline } of host.clocks) updateClock(clock, host.locale, deadline, now);
-    if (host.example) {
-      const { start, panel, caption } = host.example;
-      panel.hidden = now < start;
-      caption.hidden = now < start + exampleCaptionDelay;
-    }
+    const clock = host.$('telephoneTimer');
+    if (!clock.hidden) setText(clock, t(host.locale, 'seconds', { count: Math.ceil(Math.max(0, host.deadline - performance.now()) / 1000) }));
     requestAnimationFrame(tickHost);
   }
-  function updateClock(clock, locale, deadline, now) {
-    const count = Math.ceil(Math.max(0, deadline - now) / 1000);
-    const label = t(locale, 'seconds', { count });
-    if (clock.textContent !== label) clock.textContent = label;
+  function hideButton(chain) {
+    const button = el('button', 'telephone-hide', t(host.locale, 'hide'));
+    button.type = 'button';
+    button.dataset.chain = chain.id;
+    button.setAttribute('aria-label', `${t(host.locale, 'hide')}: ${pick(chain.source, host.locale)}`);
+    return button;
   }
-  function hostClock(clock, remainingMs) {
-    clock.textContent = t(host.locale, 'seconds', { count: Math.ceil(remainingMs / 1000) });
-    host.clocks.push({ clock, deadline: performance.now() + remainingMs });
+  function renderPeople(round, state) {
+    const { $, locale, avatar } = host;
+    const list = $('telephonePeople');
+    list.hidden = !round.people;
+    if (!round.people) return;
+    const working = ['draw', 'caption'].includes(round.phase);
+    list.replaceChildren(...round.people.map(({ id, ready, away }) => {
+      const player = state.players.find(item => item.id === id);
+      const entry = el('li', ready ? 'is-ready' : away ? 'is-away' : '');
+      if (!player) return entry;
+      entry.insertAdjacentHTML('afterbegin', avatar(player));
+      const label = el('span', '', player.name);
+      entry.append(label);
+      if (working && ready) entry.insertAdjacentHTML('beforeend', `<svg class="icon" role="img" aria-label="${t(locale, 'ready')}"><use href="./icons.svg#check"/></svg>`);
+      else if (working && away) label.append(' ', el('small', '', t(locale, 'away')));
+      return entry;
+    }));
   }
-  function promptCard(chain, locale) {
-    return contribution({ kind: 'text', content: chain.reveal.prompt }, locale, t(locale, 'prompt'));
+  function exampleStage(example, locale) {
+    const box = el('div', 'telephone-example');
+    const side = el('div', 'telephone-side');
+    const answer = example.phase === 'answer';
+    const best = answer ? Math.max(...example.counts) : 0;
+    side.append(el('h2', '', t(locale, !answer ? 'exampleAsk' : best ? 'exampleAnswer' : 'exampleNobody')));
+    const list = el('ol');
+    exampleCaptions(example.index, locale).forEach((caption, index) => {
+      const entry = el('li', best && example.counts[index] === best ? 'is-best' : '', caption);
+      if (best) entry.append(el('strong', '', String(example.counts[index])));
+      list.append(entry);
+    });
+    side.append(list);
+    // строка остаётся на месте, иначе список прыгает при ответе
+    const how = el('p', '', t(locale, 'exampleHow'));
+    how.style.visibility = answer ? 'hidden' : '';
+    side.append(how);
+    box.append(fitted(exampleArt(example.index, locale, 2)), side);
+    return box;
   }
-  function stepCard(step, locale, avatar) {
-    return contribution(step, locale, t(locale, 'by', { name: step.by }), avatar);
-  }
-  function pairedSteps(chain, index, locale) {
-    const pair = document.createElement('div');
-    pair.className = 'telephone-pair';
-    const step = chain.reveal.steps[index];
-    const previous = chain.reveal.steps[index - 1];
-    const together = step.content && previous?.content;
-    if (together) pair.dataset.layout = step.kind === 'draw' ? 'new-drawing' : 'new-caption';
-    else if (step.kind === 'text' && step.content) pair.classList.add('telephone-solo-caption');
-    if (together) pair.append(stepCard(previous, locale, host.avatar));
-    pair.append(stepCard(step, locale, host.avatar));
-    return pair;
-  }
-  function comparison(chain, locale) {
-    const group = document.createElement('div');
-    group.className = 'telephone-comparison';
-    const steps = chain.reveal.steps;
-    const last = steps.findLastIndex(step => step.kind === 'text' && step.outcome === 'accepted');
-    const ending = contribution({
-      kind: 'text',
-      content: steps[last]?.content ?? t(locale, steps.some(step => step.content) ? 'noCaption' : 'empty'),
-    }, locale, t(locale, 'finalCaption'));
-    ending.classList.add('telephone-ending');
-    const previous = steps[last - 1];
-    group.append(promptCard(chain, locale), ending);
-    if (previous?.kind === 'draw' && previous.content) {
-      group.append(contribution(previous, locale, t(locale, 'previousStep')));
+  function revealStage({ frame, chain }, locale) {
+    const box = el('div', 'telephone-reveal');
+    box.dataset.kind = frame.kind;
+    if (frame.kind === 'compare') {
+      const was = el('p', 'telephone-was', pick(chain.source, locale));
+      was.prepend(el('small', '', t(locale, 'was')));
+      const became = el('p', 'telephone-became', finalCaption(chain));
+      became.prepend(el('small', '', t(locale, chain.lossless ? 'lossless' : 'became')));
+      box.append(was, became);
+      return box;
     }
-    return group;
+    const source = el('p', 'telephone-source', pick(chain.source, locale));
+    source.prepend(el('small', '', t(locale, 'source')));
+    box.append(source);
+    const current = frames(chain, locale, 2).at(-1);
+    if (current) {
+      const picture = current.querySelector('.telephone-fit');
+      if (picture) {
+        const middle = el('div', 'telephone-middle');
+        // второй рисунок без своей фразы не понять, она стоит рядом
+        const drawing = chain.steps.findLastIndex(step => step.kind === 'draw');
+        const before = chain.steps.slice(0, drawing).findLast(step => step.kind === 'caption');
+        if (before) {
+          const phrase = el('p', 'telephone-before', before.content);
+          phrase.prepend(el('small', '', t(locale, 'drew')));
+          middle.append(phrase);
+        }
+        middle.append(picture);
+        box.append(middle);
+      } else box.classList.add('is-words');
+      box.append(current.querySelector('.telephone-caption') ?? el('p', 'telephone-caption'));
+    }
+    return box;
+  }
+  function renderStage(round, locale) {
+    const { phase, example } = round;
+    if (phase === 'intro') {
+      const box = el('div', 'telephone-intro');
+      box.append(el('p', 'telephone-rule', t(locale, 'rule')), fitted(exampleArt(round.number % examples.length, locale, 2)));
+      return [box];
+    }
+    if (phase === 'draw' || phase === 'caption') return example ? [exampleStage(example, locale)] : [];
+    if (phase === 'check') return [el('p', 'telephone-rule', t(locale, 'checkNote'))];
+    if (phase === 'reveal') return [revealStage(round, locale)];
+    if (phase === 'winner' || (phase === 'result' && round.winners.length)) {
+      const chain = round.winners[phase === 'winner' ? round.winner : 0];
+      const box = chainStory(chain, locale, 2);
+      box.append(hideButton(chain));
+      return [box];
+    }
+    const chains = phase === 'vote' ? round.chains : round.chains.slice(0, 4);
+    if (!chains.length) return [el('p', 'telephone-rule', t(locale, round.empty ? 'nobodyNote' : 'resultNote'))];
+    const grid = el('div', 'telephone-cards');
+    grid.dataset.count = chains.length;
+    grid.append(...chains.map(chain => {
+      const card = chainBrief(chain, locale, 2);
+      card.append(hideButton(chain));
+      return card;
+    }));
+    return [grid];
+  }
+  function titleOf(round, locale) {
+    if (round.phase === 'reveal') return t(locale, 'chainOf', { number: round.frame.chain, total: round.frame.chains });
+    if (round.phase === 'winner') return t(locale, round.winners.length > 1 ? 'tie' : 'winner');
+    if (round.phase === 'result') return t(locale, round.empty ? 'nobody' : round.winners.length ? 'winner' : 'result');
+    return t(locale, { intro: 'game', draw: 'drawAll', caption: 'captionAll', check: 'checkAll', vote: 'vote' }[round.phase]);
+  }
+  function metaOf(round, locale) {
+    if (round.phase === 'reveal') return t(locale, 'claps', { count: round.frame.claps });
+    if (round.phase === 'vote') return t(locale, 'votes', { count: round.votes });
+    if (round.score) return t(locale, 'votes', { count: round.score });
+    if (['draw', 'caption'].includes(round.phase)) {
+      return `${t(locale, 'step', round)} · ${t(locale, 'readyCount', { done: round.people.filter(person => person.ready).length, total: round.people.length })}`;
+    }
+    return '';
+  }
+  function renderHost(state) {
+    if (!host || !state.telephone) return;
+    const { $, locale, finalActions } = host, round = state.telephone, { phase } = round;
+    host.deadline = performance.now() + round.remainingMs;
+    $('telephoneTimer').hidden = !['draw', 'caption', 'vote'].includes(phase);
+    setText($('telephoneTitle'), titleOf(round, locale));
+    setText($('telephoneMeta'), metaOf(round, locale));
+    renderPeople(round, state);
+    const finished = phase === 'result';
+    const hint = $('telephoneReplayHint');
+    hint.hidden = !finished || !round.replay.reason;
+    if (!hint.hidden) setText(hint, t(locale, 'replayNeedsPlayers', round.replay));
+    // счётчики живут отдельно, кадр перерисовываем только со сменой содержания
+    const shown = [...round.chains ?? [], ...round.winners ?? []].map(chain => chain.id);
+    const key = [round.id, round.version, round.example?.index, round.example?.phase, ...shown].join(':');
+    if (host.key === key) return;
+    host.key = key;
+    const stage = $('telephoneStage');
+    stage.dataset.phase = phase;
+    stage.replaceChildren(...renderStage(round, locale));
+    $('telephoneAdvance').hidden = phase !== 'reveal';
+    $('telephoneAdvance').textContent = t(locale, 'next');
+    $('telephoneNext').hidden = !finished;
+    $('telephoneNext').textContent = finalActions.again;
+    $('telephoneLobby').hidden = !['intro', 'draw', 'caption', 'result'].includes(phase);
+    $('telephoneLobby').textContent = finished ? finalActions.lobby : t(locale, 'back');
   }
   function setHostConnection(connected) {
     const status = host.$('telephoneHostConnection');
     status.textContent = connected ? '' : t(host.locale, 'offline');
     status.hidden = connected;
   }
-  function renderQueue(status, round, locale) {
-    status.dataset.chains = round.chains.length;
-    status.replaceChildren(...round.chains.map(chain => {
-      const panel = document.createElement('section');
-      panel.className = 'duel-card';
-      const current = round.phase === 'play' && chain.queue[chain.done];
-      const title = document.createElement('h2');
-      title.textContent = t(locale, 'chain', { number: chain.index + 1 });
-      const progress = document.createElement('p');
-      progress.className = 'telephone-count';
-      progress.textContent = t(locale, 'turnsDone', chain);
-      const action = document.createElement('div');
-      action.className = 'telephone-current';
-      if (round.phase === 'play') {
-        const name = document.createElement('strong');
-        name.textContent = current ? current.name : t(locale, 'chainDone');
-        action.append(name);
-      }
-      if (current) {
-        const task = document.createElement('span');
-        task.textContent = t(locale, chain.done % 2 ? 'describing' : 'drawing');
-        const clock = document.createElement('span');
-        clock.className = 'telephone-timer';
-        clock.setAttribute('role', 'timer');
-        hostClock(clock, chain.remainingMs);
-        action.append(task, clock);
-      }
-      const queue = document.createElement('ol');
-      queue.className = 'telephone-queue';
-      chain.queue.forEach((person, position) => {
-        const entry = document.createElement('li');
-        if (current && position === chain.done) entry.setAttribute('aria-current', 'step');
-        if (position < chain.done) entry.classList.add('is-done');
-        entry.insertAdjacentHTML('afterbegin', host.avatar(person));
-        const label = document.createElement('span');
-        label.textContent = person.name;
-        entry.append(label);
-        queue.append(entry);
-      });
-      panel.append(title, action, progress, queue);
-      return panel;
-    }));
-  }
-  function renderExample(round, locale) {
-    const panel = host.$('telephoneExample');
-    const index = round.number + round.chains.reduce((sum, chain) => sum + chain.done, 0);
-    const example = examples[index % examples.length];
-    const card = contribution({ kind: 'draw', content: example.paths }, locale, t(locale, 'guessExample'));
-    const caption = contribution({ kind: 'text', content: t(locale, example.caption) }, locale, t(locale, 'exampleAnswer'));
-    panel.replaceChildren(card, caption);
-    const start = performance.now() + exampleDelay - round.idleMs;
-    panel.hidden = round.idleMs < exampleDelay;
-    caption.hidden = round.idleMs < exampleDelay + exampleCaptionDelay;
-    host.example = { panel, caption, start };
-  }
-  function renderHost(state) {
-    if (!host || !state.telephone) return;
-    const { $, locale, finalActions } = host, round = state.telephone;
-    const intro = round.phase === 'intro';
-    const play = round.phase === 'play';
-    const finished = round.phase === 'result';
-    const key = `${round.id}:${round.version}`;
-    const frame = round.frame;
-    host.reactions.hidden = frame?.kind !== 'step';
-    if (!host.reactions.hidden) {
-      const count = String(frame.reactionCount);
-      const counter = host.reactions.lastChild;
-      if (counter.textContent !== count) {
-        if (host.key === key && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          counter.getAnimations().forEach(animation => animation.cancel());
-          counter.animate([{ transform: 'scale(1.24)' }, { transform: 'scale(1)' }], 240);
-        }
-        counter.textContent = count;
-      }
-      host.reactions.classList.toggle('has-applause', frame.reactionCount > 0);
-    }
-    const replayHint = $('telephoneReplayHint');
-    replayHint.hidden = !finished || !round.replay.reason;
-    if (!replayHint.hidden) replayHint.textContent = round.replay.reason === 'playersNeed'
-      ? t(locale, 'replayNeedsPlayers', round.replay) : host.capacityHint(round.replay);
-    if (host.key === key) return;
-    host.key = key;
-    $('telephoneTitle').textContent = t(locale, finished || frame?.kind === 'compare' ? 'compare'
-      : frame?.kind === 'between' ? 'between' : 'hostPlay');
-    const rule = $('telephoneRule');
-    rule.hidden = !intro;
-    rule.textContent = t(locale, 'hostRule');
-    const status = $('telephoneStatus');
-    const cards = $('telephoneCards');
-    const clock = $('telephoneFrameClock');
-    const progress = $('telephoneFrameProgress');
-    status.hidden = !intro && !play;
-    cards.hidden = intro || play;
-    cards.classList.toggle('is-result', finished);
-    clock.hidden = !intro && !frame;
-    $('telephoneFrameMeta').hidden = !frame;
-    host.clocks = [];
-    if (!clock.hidden) hostClock(clock, frame?.remainingMs ?? round.remainingMs);
-    host.example = null;
-    $('telephoneExample').hidden = true;
-    if (intro || play) {
-      renderQueue(status, round, locale);
-      if (play) renderExample(round, locale);
-    } else if (finished) {
-      cards.replaceChildren(...round.chains.map(chain => {
-        const section = document.createElement('section');
-        const heading = document.createElement('h2');
-        heading.textContent = t(locale, 'chain', { number: chain.index + 1 });
-        section.append(heading, comparison(chain, locale));
-        return section;
-      }));
-    } else {
-      const chain = round.chains[frame.chain];
-      const label = t(locale, 'chain', { number: chain.index + 1 });
-      const turn = t(locale, 'turn', { done: frame.opened, total: chain.total });
-      progress.textContent = frame.kind === 'step' ? `${label} · ${turn}` : label;
-      const content = frame.kind === 'prompt' ? promptCard(chain, locale)
-        : frame.kind === 'step' ? pairedSteps(chain, frame.opened - 1, locale)
-        : comparison(chain, locale);
-      cards.replaceChildren(content);
-    }
-    $('telephoneAdvance').hidden = !frame; $('telephoneAdvance').textContent = t(locale, 'nextCard');
-    $('telephoneNext').hidden = !finished; $('telephoneNext').textContent = finalActions.again;
-    $('telephoneLobby').hidden = !intro && !play && !finished;
-    $('telephoneLobby').textContent = finished ? finalActions.lobby : t(locale, 'back');
-  }
-  function initPhone(options) {
-    phone = { ...options, state: null, connected: false, request: null, paths: [], activePath: null, key: '', waitClocks: [] };
-    const { $ } = phone, canvas = $('telephoneCanvas');
-    canvas.onpointerdown = event => {
-      if (!phone.state?.telephoneMine?.turn || phone.request || phone.paths.length >= 24 || phone.paths.reduce((count, path) => count + path.length, 0) > 798) return;
-      canvas.setPointerCapture(event.pointerId);
-      phone.activePath = [];
-      phone.paths.push(phone.activePath);
-      point(event);
-    };
-    canvas.onpointermove = event => { if (phone.activePath) point(event); };
-    canvas.onpointerup = () => { if (phone.activePath?.length === 1) phone.activePath.push([...phone.activePath[0]]); phone.activePath = null; paint(canvas, phone.paths); };
-    canvas.onpointercancel = canvas.onpointerup;
-    $('telephoneClear').onclick = () => { phone.paths = []; paint(canvas, phone.paths); };
-    $('telephoneForm').onsubmit = event => { event.preventDefault(); send(false); };
-    $('telephoneSkip').onclick = () => send(true);
-    $('telephoneAudiencePrompt').textContent = t(phone.locale, 'joinExample');
-    $('telephoneReaction').onclick = sendReaction;
-    const waiting = document.createElement('ul');
-    waiting.className = 'telephone-waiting';
-    waiting.hidden = true;
-    $('telephoneDetail').parentElement.after(waiting);
-    phone.waiting = waiting;
-    const viewport = window.visualViewport;
-    const main = $('telephone').closest('main');
-    const updateViewport = () => {
-      main.style.setProperty('--telephone-viewport', `${viewport?.height ?? window.innerHeight}px`);
-    };
-    updateViewport();
-    viewport?.addEventListener('resize', updateViewport);
-    requestAnimationFrame(tickPhone);
-  }
-  function renderReaction() {
-    const { $, locale, state, connected } = phone;
-    const step = phone.reactionStep;
-    const reacted = Boolean(state.telephoneMine?.reacted);
-    const button = $('telephoneReaction');
-    button.hidden = !step;
-    button.setAttribute('aria-disabled', String(!connected || state.selfActive === false || step?.pending || reacted));
-    button.setAttribute('aria-pressed', String(reacted));
-    const label = t(locale, reacted ? 'reacted' : step?.pending ? 'sending' : 'react');
-    if (button.textContent !== label) button.textContent = label;
-  }
-  async function sendReaction() {
-    const { $, room, pid, locale, reactionStep: step } = phone;
-    if (!step || $('telephoneReaction').getAttribute('aria-disabled') === 'true') return;
-    step.pending = true;
-    step.error = '';
-    renderPhone(phone.state, phone.connected);
-    try {
-      const response = await fetch('./api/telephoneReact', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ room, pid, round: step.round, v: step.version }),
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!response.ok) step.error = t(locale, response.status === 409 ? 'expired' : 'error');
-    } catch {
-      step.error = t(locale, 'error');
-    }
-    step.pending = false;
-    if (phone.reactionStep === step) renderPhone(phone.state, phone.connected);
-  }
-  function tickPhone() {
-    const clock = phone.$('telephoneClock');
-    const now = performance.now();
-    if (!clock.hidden) updateClock(clock, phone.locale, phone.deadline, now);
-    if (!phone.waiting.hidden) {
-      for (const { clock, deadline } of phone.waitClocks) updateClock(clock, phone.locale, deadline, now);
-    }
-    const prompt = phone.$('telephoneAudiencePrompt');
-    const hidden = now < phone.exampleStart || !phone.canJoinExample;
-    if (prompt.hidden !== hidden) prompt.hidden = hidden;
-    requestAnimationFrame(tickPhone);
-  }
-  function renderWaiting(round, show) {
-    const { waiting, locale, state, snapshotAt } = phone;
-    waiting.hidden = !show;
-    if (!show || phone.waitSnapshot === state) return;
-    phone.waitSnapshot = state;
-    phone.waitClocks = [];
-    const onlinePlayers = new Set(state.players.filter(player => player.online).map(player => player.id));
-    waiting.replaceChildren(...round.chains.map(chain => {
-      const row = document.createElement('li');
-      const label = document.createElement('strong');
-      label.textContent = t(locale, 'chain', { number: chain.index + 1 });
-      const progress = document.createElement('span');
-      const current = chain.queue[chain.done];
-      progress.textContent = t(locale, current ? 'turnsDone' : 'chainDone', chain);
-      row.append(label, progress);
-      if (current) {
-        const name = document.createElement('span');
-        name.textContent = t(locale, onlinePlayers.has(current.id) ? 'waitingFor' : 'waitingOffline', current);
-        const clock = document.createElement('span');
-        clock.setAttribute('role', 'timer');
-        const deadline = snapshotAt + chain.remainingMs;
-        updateClock(clock, locale, deadline, performance.now());
-        phone.waitClocks.push({ clock, deadline });
-        row.append(name, clock);
-      }
-      return row;
-    }));
-  }
-  function point(event) {
-    const canvas = phone.$('telephoneCanvas'), rect = canvas.getBoundingClientRect();
-    if (phone.activePath.length >= 90 || phone.paths.reduce((n, path) => n + path.length, 0) >= 800) return;
-    phone.activePath.push([Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)), Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height))]);
-    paint(canvas, phone.paths);
-  }
-  async function send(skip) {
-    const { $, state, room, pid, locale } = phone;
-    const mine = state?.telephoneMine, round = state?.telephone;
-    if (!mine?.turn || !phone.connected || phone.request || state.selfActive === false) return;
-    const drawing = mine.kind === 'draw';
-    const paths = phone.paths.filter(path => path.length >= 2);
-    const text = drawing ? '' : $('telephoneText').value.trim();
-    if (!skip && (drawing ? !paths.length : !text)) {
-      phone.error = t(locale, drawing ? 'drawRequired' : 'captionRequired');
-      renderPhone(state, phone.connected);
-      return;
-    }
-    const body = { room, pid, round: round.id, chain: mine.chain, v: mine.v, actionId: crypto.randomUUID(), skip,
-      ...(drawing ? { paths } : { text }) };
-    const request = { sent: false, skip };
-    phone.request = request;
-    phone.error = '';
-    renderPhone(state, phone.connected);
-    try {
-      const response = await fetch('./api/telephoneSubmit', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body), signal: AbortSignal.timeout(8000),
-      });
-      if (phone.request !== request) return;
-      if (response.ok) request.sent = true;
-      else phone.error = t(locale, response.status === 409 ? 'expired' : 'error');
-    } catch {
-      if (phone.request !== request) return;
-      phone.error = t(locale, 'error');
-    }
-    if (!request.sent) phone.request = null;
-    renderPhone(phone.state, phone.connected);
-  }
-  function renderPhone(state, connected) {
-    if (!phone || !state.telephone) return;
-    const { $, locale } = phone, round = state.telephone, mine = state.telephoneMine ?? { audience: true };
-    const chain = round.chains.find(item => item.id === mine.chain);
-    const play = round.phase === 'play';
-    const ownTurn = play && mine.turn && chain && chain.done < chain.total ? chain : null;
-    if (state !== phone.state) {
-      const now = performance.now();
-      phone.snapshotAt = now;
-      phone.deadline = now + (ownTurn?.remainingMs ?? 0);
-      phone.exampleStart = now + exampleDelay - round.idleMs;
-    }
-    phone.canJoinExample = play && !mine.turn && connected;
-    phone.state = state;
-    phone.connected = connected;
-    if (round.frame?.kind !== 'step') phone.reactionStep = null;
-    else if (phone.reactionStep?.round !== round.id || phone.reactionStep.version !== round.version) {
-      phone.reactionStep = { round: round.id, version: round.version };
-    }
-
-    const key = mine.turn ? `${round.id}:${mine.chain}:${mine.v}` : '';
-    const newTurn = phone.key !== key;
-    if (newTurn) {
-      phone.key = key;
-      phone.request = null;
-      phone.paths = [];
-      phone.activePath = null;
-      phone.error = '';
-      $('telephoneText').value = '';
-      paint($('telephoneCanvas'), []);
-    }
-    const hasPrevious = mine.turn && Boolean(mine.previous?.content);
-    const previousLabel = mine.step === 0 ? 'prompt' : mine.kind === 'draw' ? 'givenPhrase' : 'givenDrawing';
-    const instruction = hasPrevious ? mine.kind : mine.kind === 'draw' ? 'inventDrawing' : 'inventPhrase';
-    const outcome = mine.outcome || (phone.request?.sent && (phone.request.skip ? 'skipped' : 'accepted'));
-    const lead = round.phase === 'result' ? t(locale, 'historyTitle')
-      : round.phase === 'reveal' ? t(locale, 'watchReveal')
-      : mine.audience ? t(locale, 'audience')
-      : outcome ? t(locale, outcome)
-      : mine.turn ? t(locale, instruction)
-      : mine.predecessor ? t(locale, 'waitAfter', { name: mine.predecessor }) : t(locale, 'first');
-    const detail = play && outcome && round.chains.every(item => item.done === item.total) ? t(locale, 'waitingReveal') : '';
-    $('telephonePhase').hidden = round.phase === 'reveal';
-    $('telephonePhase').textContent = t(locale, round.phase);
-    if ($('telephoneLead').textContent !== lead) $('telephoneLead').textContent = lead;
-    if ($('telephoneDetail').textContent !== detail) $('telephoneDetail').textContent = detail;
-    $('telephonePrevious').hidden = !hasPrevious || Boolean(outcome);
-    if (hasPrevious && newTurn) $('telephonePrevious').replaceChildren(contribution(mine.previous, locale, t(locale, previousLabel)));
-    $('telephoneForm').hidden = !mine.turn || Boolean(outcome);
-    $('telephone').classList.toggle('is-captioning', mine.kind === 'text' && !outcome);
-    $('telephoneCanvas').hidden = mine.kind !== 'draw';
-    $('telephoneClear').hidden = mine.kind !== 'draw';
-    $('telephoneTextRow').hidden = mine.kind !== 'text';
-    $('telephoneTextLabel').textContent = t(locale, 'textEntry');
-    $('telephoneClear').textContent = t(locale, 'clear');
-    $('telephoneSubmit').textContent = t(locale, mine.kind === 'draw' ? 'submitDraw' : 'submitText');
-    $('telephoneSkip').textContent = t(locale, 'skip');
-    $('telephoneSubmit').disabled = !connected || Boolean(phone.request) || state.selfActive === false;
-    $('telephoneSkip').disabled = $('telephoneSubmit').disabled;
-    $('telephoneClock').hidden = !ownTurn || Boolean(outcome);
-    renderWaiting(round, play && (!mine.turn || Boolean(outcome)));
-    const feedback = !connected ? t(locale, 'offline')
-      : (!mine.reacted && phone.reactionStep?.error) || phone.error || (phone.request && !phone.request.sent ? t(locale, 'sending') : '');
-    if ($('telephoneFeedback').textContent !== feedback) $('telephoneFeedback').textContent = feedback;
-    renderReaction();
-    $('telephoneReveal').hidden = round.phase !== 'result';
-    if (round.phase === 'result' && phone.historyRound !== round.id) {
-      phone.historyRound = round.id;
-      $('telephoneReveal').replaceChildren(...round.chains.map(chain => {
-        const details = document.createElement('details');
-        const summary = document.createElement('summary');
-        summary.textContent = t(locale, 'chain', { number: chain.index + 1 });
-        details.append(summary, promptCard(chain, locale), ...chain.reveal.steps.map(step => stepCard(step, locale)));
-        return details;
-      }));
-    }
-
-  }
   function primary() {
     const { phase } = host.state().telephone;
     if (phase === 'reveal') host.$('telephoneAdvance').click();
     if (phase === 'result') host.$('telephoneNext').click();
   }
-
   function renderPending(pending) {
     host.$('telephoneNext').disabled = Boolean(pending || host.state().telephone.replay?.reason);
   }
 
+  // ---------- рисование ----------
+  // убирает точки, которые лежат почти на прямой между соседями
+  function simplify(path, tolerance) {
+    const keep = new Set([0, path.length / 2 - 1]);
+    const spans = [[0, path.length / 2 - 1]];
+    while (spans.length) {
+      const [from, to] = spans.pop();
+      const x = path[from * 2], y = path[from * 2 + 1];
+      const dx = path[to * 2] - x, dy = path[to * 2 + 1] - y, length = dx * dx + dy * dy;
+      let far = tolerance, index = -1;
+      for (let point = from + 1; point < to; point++) {
+        const px = path[point * 2] - x, py = path[point * 2 + 1] - y;
+        const along = length ? Math.min(1, Math.max(0, (px * dx + py * dy) / length)) : 0;
+        const distance = Math.hypot(px - along * dx, py - along * dy);
+        if (distance > far) { far = distance; index = point; }
+      }
+      if (index < 0) continue;
+      keep.add(index);
+      spans.push([from, index], [index, to]);
+    }
+    return path.filter((_, index) => keep.has(index >> 1));
+  }
+  // длинный рисунок грубеет, но не обрывается: сервер принимает ограниченное число точек
+  function fitPaths(paths) {
+    let tolerance = 1.2;
+    let result = paths.map(path => simplify(path, tolerance));
+    while (result.reduce((sum, path) => sum + path.length / 2, 0) > POINTS_MAX) {
+      tolerance *= 1.4;
+      result = paths.map(path => simplify(path, tolerance));
+    }
+    return result;
+  }
+
+  // ---------- телефон ----------
+  function initPhone(options) {
+    phone = { ...options, state: null, connected: false, task: null, paths: [], active: null, bodyKey: '', notice: '', deadline: 0, seq: 0, sentAt: 0 };
+    const { $ } = phone, canvas = $('telephoneCanvas');
+    canvas.width = WIDTH * 2;
+    canvas.height = HEIGHT * 2;
+    canvas.onpointerdown = event => {
+      if (!editable() || phone.active) return;
+      if (phone.paths.length >= STROKES_MAX) return say('full');
+      event.preventDefault();
+      canvas.setPointerCapture(event.pointerId);
+      phone.active = { id: event.pointerId, path: [] };
+      phone.paths.push(phone.active.path);
+      addPoints(event);
+    };
+    canvas.onpointermove = event => { if (phone.active?.id === event.pointerId) addPoints(event); };
+    canvas.onpointerup = canvas.onpointercancel = event => { if (phone.active?.id === event.pointerId) endStroke(); };
+    $('telephoneUndo').onclick = () => {
+      endStroke();
+      phone.paths.pop();
+      touched();
+      paintSheet();
+    };
+    $('telephoneText').oninput = () => { touched(); renderCount(); };
+    $('telephoneForm').onsubmit = event => { event.preventDefault(); submit(); };
+    $('telephoneFlag').onclick = () => {
+      const task = phone.state.telephoneMine?.task;
+      if (task) command('telephoneFlag', { given: task.given.id });
+    };
+    $('telephoneBody').onclick = event => {
+      const button = event.target.closest('button[data-action]');
+      if (!button || button.getAttribute('aria-disabled') === 'true') return;
+      command(button.dataset.action, JSON.parse(button.dataset.body));
+    };
+    const viewport = window.visualViewport;
+    const main = $('telephone').closest('main');
+    const updateViewport = () => main.style.setProperty('--telephone-viewport', `${viewport?.height ?? window.innerHeight}px`);
+    updateViewport();
+    viewport?.addEventListener('resize', updateViewport);
+    requestAnimationFrame(tickPhone);
+  }
+  const editable = () => Boolean(phone.task && !phone.task.request && phone.state.selfActive !== false && phone.state.telephoneMine?.task && !phone.state.telephoneMine.task.ready);
+  function addPoints(event) {
+    const box = phone.$('telephoneCanvas').getBoundingClientRect();
+    const { path } = phone.active;
+    const events = event.getCoalescedEvents?.() ?? [];
+    for (const { clientX, clientY } of events.length ? events : [event]) {
+      const x = Math.round(Math.min(1, Math.max(0, (clientX - box.left) / box.width)) * WIDTH);
+      const y = Math.round(Math.min(1, Math.max(0, (clientY - box.top) / box.height)) * HEIGHT);
+      if (path.at(-2) !== x || path.at(-1) !== y) path.push(x, y);
+    }
+    touched();
+    paintSheet();
+  }
+  function endStroke() {
+    if (!phone.active) return;
+    const { path } = phone.active;
+    if (path.length === 2) path.push(...path);
+    phone.active = null;
+    paintSheet();
+  }
+  function paintSheet() {
+    paint(phone.$('telephoneCanvas'), phone.paths.map(trace));
+    phone.$('telephoneUndo').disabled = !phone.paths.length;
+  }
+  function renderCount() {
+    setText(phone.$('telephoneCount'), `${phone.$('telephoneText').value.length}/${TEXT_MAX}`);
+  }
+  function touched() {
+    if (phone.task) phone.task.dirty = true;
+    if (phone.notice) say('');
+  }
+  function say(key) {
+    phone.notice = key;
+    renderFeedback();
+  }
+  function renderFeedback() {
+    const { $, state, connected, locale, notice } = phone;
+    const key = !connected ? 'offline' : state?.selfActive === false ? 'otherDevice' : notice;
+    setText($('telephoneFeedback'), key ? t(locale, key) : '');
+  }
+  function draft() {
+    if (phone.task.kind === 'caption') return { text: phone.$('telephoneText').value };
+    const paths = phone.paths.filter(path => path.length).map(path => path.length === 2 ? [...path, ...path] : path);
+    return { paths: fitPaths(paths) };
+  }
+  async function send(action, body, timeout = 4000) {
+    const { room, pid } = phone;
+    const response = await fetch('./api/' + action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room, pid, ...body }), signal: AbortSignal.timeout(timeout),
+    });
+    return response.status;
+  }
+  // черновик уходит сам, по таймеру сервер возьмёт последний
+  async function saveDraft() {
+    const { task } = phone;
+    if (!task?.dirty || task.saving || !editable()) return;
+    task.dirty = false;
+    task.saving = true;
+    task.savedAt = performance.now();
+    try {
+      await send('telephoneDraft', { round: task.round, v: task.v, given: task.given, seq: ++task.seq, ...draft() });
+    } catch {
+      task.dirty = true;
+    }
+    task.saving = false;
+  }
+  async function submit() {
+    const { $, task } = phone;
+    if (!editable()) return;
+    endStroke();
+    const content = draft();
+    if (task.kind === 'draw' ? !content.paths.length : !content.text.trim()) return say(task.kind === 'draw' ? 'drawRequired' : 'captionRequired');
+    const body = { round: task.round, v: task.v, given: task.given, seq: ++task.seq, actionId: uuid(), ...content };
+    task.request = body;
+    $('telephoneText').blur();
+    say('sending');
+    render();
+    let status = 0;
+    while (phone.task === task && !status) {
+      try {
+        status = await send('telephoneSubmit', body);
+      } catch {
+        if (phone.task !== task) return;
+        say('resend');
+        await new Promise(resolve => window.setTimeout(resolve, 1500));
+      }
+    }
+    if (phone.task !== task) return;
+    task.request = null;
+    if (status !== 200) task.dirty = true;
+    say({ 200: '', 422: 'rude', 400: task.kind === 'draw' ? 'drawRequired' : 'captionRequired' }[status] ?? 'late');
+    render();
+  }
+  async function command(action, body) {
+    const { telephone: round } = phone.state;
+    if (phone.busy || !phone.connected || phone.state.selfActive === false) return;
+    phone.busy = true;
+    try {
+      await send(action, { round: round.id, v: round.version, ...body });
+      if (phone.notice === 'retry') say('');
+    } catch {
+      say('retry');
+    } finally {
+      phone.busy = false;
+    }
+  }
+  function tickPhone() {
+    const now = performance.now();
+    const clock = phone.$('telephoneClock');
+    const left = phone.deadline - now;
+    if (!clock.hidden) setText(clock, t(phone.locale, 'seconds', { count: Math.ceil(Math.max(0, left) / 1000) }));
+    const { task } = phone;
+    if (task?.dirty && (now - (task.savedAt ?? 0) > 1200 || left < 400)) saveDraft();
+    requestAnimationFrame(tickPhone);
+  }
+  const render = () => phone.state && renderPhone(phone.state, phone.connected);
+
+  function openTask(round, task) {
+    const { $, locale } = phone;
+    const key = `${round.id}:${round.version}:${task.given.id}`;
+    if (phone.task?.key === key) return;
+    const swapped = phone.task?.round === round.id && phone.task.v === round.version;
+    phone.task = { key, kind: task.kind, round: round.id, v: round.version, given: task.given.id, seq: task.seq, dirty: false };
+    phone.active = null;
+    phone.notice = swapped ? 'flagged' : '';
+    phone.paths = task.kind === 'draw' ? task.draft ?? [] : [];
+    $('telephoneText').value = task.kind === 'caption' ? task.draft ?? '' : '';
+    renderCount();
+    paintSheet();
+    const drawing = task.given.kind === 'draw';
+    $('telephoneGiven').replaceChildren(drawing ? drawn(task.given.content, locale, 2) : el('p', 'telephone-source', pick(task.given.content, locale)));
+    $('telephoneForm').dataset.kind = task.kind;
+    $('telephoneForm').dataset.given = task.given.kind;
+    $('telephoneFlag').hidden = !task.given.id;
+    $('telephoneFlag').textContent = t(locale, 'flag');
+    $('telephoneCanvas').hidden = task.kind !== 'draw';
+    $('telephoneCanvas').setAttribute('aria-label', t(locale, 'canvas'));
+    $('telephoneTextRow').hidden = task.kind !== 'caption';
+    $('telephoneTextLabel').textContent = t(locale, 'yourCaption');
+    $('telephoneUndo').hidden = task.kind !== 'draw';
+    $('telephoneUndo').textContent = t(locale, 'undo');
+    $('telephoneSubmit').textContent = t(locale, 'ready');
+  }
+  function actionButton(action, body, label, { pressed, quiet, disabled } = {}) {
+    const button = el('button', quiet ? 'is-quiet' : '', label);
+    button.type = 'button';
+    button.dataset.action = action;
+    button.dataset.body = JSON.stringify(body);
+    if (pressed !== undefined) button.setAttribute('aria-pressed', String(pressed));
+    if (disabled) button.setAttribute('aria-disabled', 'true');
+    return button;
+  }
+  function exampleBody(round, mine, locale) {
+    const { example } = round;
+    if (!example) return [];
+    const box = el('div', 'telephone-guess');
+    box.append(exampleArt(example.index, locale, 2));
+    const list = el('div', 'telephone-choices');
+    const best = example.counts ? Math.max(...example.counts) : 0;
+    exampleCaptions(example.index, locale).forEach((caption, choice) => {
+      const button = actionButton('telephoneExample', { example: example.index, choice }, caption, { pressed: mine.choice === choice, disabled: Boolean(example.counts) });
+      if (best) button.append(el('strong', '', String(example.counts[choice])));
+      if (best && example.counts[choice] === best) button.classList.add('is-best');
+      list.append(button);
+    });
+    box.append(list);
+    return [box];
+  }
+  // экран телефона по фазе: заголовок, пояснение, содержание
+  function screenOf(round, mine) {
+    const { locale } = phone;
+    const text = key => t(locale, key);
+    if (round.phase === 'intro') return mine.audience ? [text('watchLead'), text('watchDetail'), []] : [text('introLead'), text('introDetail'), []];
+    if (mine.task && !mine.task.ready) return [text(mine.task.kind === 'draw' ? 'draw' : mine.task.given.kind === 'draw' ? 'caption' : 'retell'), '', []];
+    if (['draw', 'caption'].includes(round.phase)) {
+      const body = exampleBody(round, mine, locale);
+      if (mine.audience) return [text('watchLead'), text('watchDetail'), body];
+      return [text('readyLead'), text('readyDetail'), [...body, actionButton('telephoneReopen', {}, text('edit'), { quiet: true })]];
+    }
+    if (round.phase === 'check') {
+      const open = mine.checks?.filter(check => !check.done) ?? [];
+      if (!open.length) return [text(mine.checks?.length ? 'checked' : 'checkWait'), text('checkDetail'), []];
+      return [text('check'), '', open.map(check => {
+        const card = el('div', 'telephone-check');
+        card.append(el('p', 'telephone-source', check.text),
+          actionButton('telephoneCheck', { chain: check.chain, fine: false }, text('flag'), { quiet: true }),
+          actionButton('telephoneCheck', { chain: check.chain, fine: true }, text('fine')));
+        return card;
+      })];
+    }
+    if (round.phase === 'reveal') {
+      const step = ['draw', 'caption'].includes(round.frame.kind);
+      return [text(mine.own ? 'own' : 'reveal'), text(mine.own ? 'ownDetail' : step ? 'like' : round.frame.kind === 'source' ? 'begin' : 'compared'),
+        step ? [actionButton('telephoneReact', {}, text(mine.reacted ? 'reacted' : 'react'), { pressed: Boolean(mine.reacted), disabled: mine.reacted })] : []];
+    }
+    if (round.phase === 'vote') {
+      return [text('vote'), text('voteDetail'), round.chains.map(chain => {
+        const card = chainBrief(chain, locale, 1);
+        const chosen = mine.vote === chain.id;
+        card.classList.toggle('is-chosen', chosen);
+        card.append(actionButton('telephoneVote', { chain: chain.id }, text(chosen ? 'chosen' : 'choose'), { pressed: chosen }));
+        return card;
+      })];
+    }
+    if (round.phase === 'winner') {
+      return mine.story ? [text('story'), '', [chainStory(mine.story, locale, 1, mine.steps[mine.story.id])]] : [text('reveal'), '', []];
+    }
+    if (!round.chains.length) return [text(round.empty ? 'nobody' : 'result'), round.empty ? text('nobodyNote') : '', []];
+    return [text('historyLead'), mine.audience ? '' : text('historyDetail'), round.chains.map((chain, index) => {
+      const details = el('details');
+      details.open = index === 0;
+      details.append(el('summary', '', `${chain.number}. ${pick(chain.source, locale)}`), chainStory(chain, locale, 1, mine.steps?.[chain.id]));
+      return details;
+    })];
+  }
+  function renderPhone(state, connected) {
+    if (!phone || !state.telephone) return;
+    const { $, locale } = phone, round = state.telephone, mine = state.telephoneMine ?? { audience: true };
+    if (state !== phone.state) phone.deadline = performance.now() + round.remainingMs;
+    phone.state = state;
+    phone.connected = connected;
+    if (mine.task) openTask(round, mine.task);
+    else if (phone.task) {
+      phone.task = null;
+      phone.active = null;
+      phone.notice = '';
+    }
+    const working = Boolean(mine.task && !mine.task.ready);
+    $('telephoneForm').hidden = !working;
+    $('telephoneSubmit').disabled = Boolean(phone.task?.request) || state.selfActive === false;
+    $('telephone').dataset.phase = round.phase;
+    $('telephoneClock').hidden = !['draw', 'caption', 'vote'].includes(round.phase);
+    setText($('telephonePhase'), ['draw', 'caption'].includes(round.phase) ? t(locale, 'step', round)
+      : round.phase === 'reveal' ? t(locale, 'chainOf', { number: round.frame.chain, total: round.frame.chains }) : '');
+    renderFeedback();
+    // список не пересобираем без перемен: иначе он закроется и потеряет фокус
+    const { example, frame } = round;
+    const bodyKey = JSON.stringify([round.id, round.version, mine.task?.ready, example && [example.index, example.counts], mine.choice, mine.checks,
+      mine.own, mine.reacted, mine.vote, frame?.kind, round.chains?.map(chain => chain.id), mine.story?.id]);
+    if (phone.bodyKey === bodyKey) return;
+    phone.bodyKey = bodyKey;
+    const [lead, detail, body] = screenOf(round, mine);
+    setText($('telephoneLead'), lead);
+    setText($('telephoneDetail'), detail);
+    const focused = document.activeElement?.closest('#telephoneBody') ? [document.activeElement.dataset.action, document.activeElement.dataset.body] : null;
+    $('telephoneBody').replaceChildren(...body);
+    if (focused) [...$('telephoneBody').querySelectorAll('button')].find(button => button.dataset.action === focused[0] && button.dataset.body === focused[1])?.focus();
+  }
+
   return {
-    tile, hostScreen, phoneScreen,
-    t, versioned: true, requirement: (locale, start) => t(locale, 'capacity', start),
+    tile, hostScreen, phoneScreen, t, versioned: true, requirement: (locale, start) => t(locale, 'capacity', start),
     initHost, renderHost, renderPending, setHostConnection, primary, initPhone, renderPhone,
+    simplify, fitPaths, examples,
   };
 })();
