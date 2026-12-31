@@ -172,7 +172,8 @@ async function playMode(mode, port) {
         lastSpace = Date.now();
       }
       for (const phone of phones) {
-        const acted = await monkey(phone).catch(() => false);
+        const play = mode === 'telephone' ? playTelephone : monkey;
+        const acted = await play(phone, args.screens && !covered(seenPhase)).catch(() => false);
         phoneTicks++;
         if (!acted) idleTicks++;
       }
@@ -332,6 +333,40 @@ async function monkey(phone) {
   const choice = clicks[Math.floor(random() * Math.min(3, clicks.length))];
   phone.clicks.set(choice.sel, (phone.clicks.get(choice.sel) || 0) + 1);
   await page.locator(choice.sel).first().click({ timeout: 1500 });
+  return true;
+}
+
+// «Телефон без слов»: рисует или подписывает, «Готово» жмёт, когда экран фазы уже снят
+async function playTelephone(phone, hold) {
+  const { page } = phone;
+  const form = await page.evaluate(() => {
+    const shown = id => document.getElementById(id)?.checkVisibility();
+    return shown('telephoneForm') && { draw: shown('telephoneCanvas'), flag: shown('telephoneFlag'), text: document.getElementById('telephoneText').value };
+  });
+  if (!form) {
+    // жалобы и возврат к шагу оставляем людям, иначе показывать будет нечего
+    const choices = page.locator('#telephoneBody button:visible:not([aria-disabled=true], [aria-pressed=true], .is-quiet)');
+    const count = await choices.count();
+    if (count) await choices.nth(Math.floor(random() * count)).click({ timeout: 1500 });
+    return count > 0;
+  }
+  if (form.flag && random() < 0.03) {
+    await page.locator('#telephoneFlag').click({ timeout: 1500 });
+    return true;
+  }
+  if (form.draw) {
+    const box = await page.locator('#telephoneCanvas').boundingBox();
+    const x = box.x + box.width * (0.1 + random() * 0.3);
+    const y = box.y + box.height * (0.3 + random() * 0.4);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let s = 1; s <= 8; s++) await page.mouse.move(x + s * box.width * 0.06, y + Math.sin(s) * box.height * 0.2);
+    await page.mouse.up();
+  } else if (!form.text) {
+    const word = () => WORDS[Math.floor(random() * WORDS.length)];
+    await page.locator('#telephoneText').fill(args.long ? 'Как моя бабушка однажды перепутала космонавта с холодильником'.slice(0, 60) : `${word()} и ${word()}`);
+  }
+  if (!hold && random() < 0.6) await page.locator('#telephoneSubmit').click({ timeout: 1500 });
   return true;
 }
 
