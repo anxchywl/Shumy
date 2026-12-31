@@ -168,6 +168,10 @@
   :is(.duel-screen:not(.flagship), .crowd-screen) .bar { display:flex; flex:none; flex-wrap:wrap; align-items:center; gap:.75rem; margin-top:1rem; }
   :is(.duel-screen:not(.flagship) .duel-main, .crowd-main, .dictation-main) { align-content:safe center; min-height:0; overflow:auto; }
   .duel-screen:not(.flagship) .duel-card :is(p, small, button) { font-size:inherit; }
+  #impostorTables .duel-card > div { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  #impostorTables .duel-card > div button { flex:none; }
+  #fakeCards .duel-card:has(> button) { grid-template-columns:minmax(0, 1fr) auto; }
+  #fakeCards .duel-card > button { grid-column:2; grid-row:1 / span 2; align-self:center; }
   .duel-cards:has(> :only-child) { grid-template-columns:minmax(0, 1fr); }
   #showActor, #showWord, #towerOutcome, #dictationStatus, #dictationTime, #dictationAnswer { font-size:clamp(1.5rem, 5.5vh, 4.5rem); font-weight:800; line-height:1.15; }
   .dictation-main { display:grid; gap:2vh; }
