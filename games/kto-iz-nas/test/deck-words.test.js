@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { PAIRS } = require('../impostor-pairs.js');
 const { PROMPTS } = require('../telephone-prompts.js');
+const { WARMUPS, WORDS } = require('../show-words.js');
 
 const LOCALES = ['ru', 'en', 'kk'];
 const normalize = value => value.normalize('NFKC').toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -47,4 +48,31 @@ test('impostor pairs keep five different topics in every language', () => {
     for (const locale of LOCALES) assertUnique(topics.map(topic => normalize(topic[locale])), locale);
   }
   for (const locale of LOCALES) assertUnique(PAIRS.flatMap(({ a, b }) => [a, b]).map(topic => normalize(topic[locale])), locale);
+});
+
+test('show words accept their own text and never share an answer', () => {
+  assertDeck(WORDS, 240, { words: 2, chars: 24 });
+  const easy = WORDS.filter(word => word.level === 1).length;
+  const hard = WORDS.filter(word => word.level === 2).length;
+  assert.equal(easy + hard, 240);
+  assert.ok(Math.abs(easy - hard) <= 12, `уровни: ${easy} и ${hard}`);
+
+  const owners = new Map();
+  for (const { id, text, answers } of WORDS) {
+    assert.deepEqual(Object.keys(answers), LOCALES);
+    for (const locale of LOCALES) {
+      const accepted = answers[locale].map(normalize);
+      assert.ok(accepted.every(Boolean), `${id}: пустой ответ`);
+      assert.ok(accepted.includes(normalize(text[locale])), `${id}: нет «${text[locale]}» в ответах`);
+      assertUnique(accepted, `${id} ${locale}`);
+      for (const answer of accepted) {
+        assert.equal(owners.get(answer) ?? id, id, `«${answer}» принят для двух слов`);
+        owners.set(answer, id);
+      }
+    }
+  }
+});
+
+test('warmups are unique and short in every language', () => {
+  assertDeck(WARMUPS, 40, { words: 6, chars: 40 });
 });
