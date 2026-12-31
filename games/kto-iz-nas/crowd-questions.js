@@ -12,7 +12,7 @@ const QUESTIONS = [
   },
   {
     id: 'time-museum',
-    text: { ru: 'Что покажет музей нашего времени?', en: 'What will a museum of our time put on display?', kk: 'Біздің заман музейіне не қойылады?' },
+    text: { ru: 'Что покажет музей нашего времени?', en: 'What will a museum of our time put on display?', kk: 'Біздің заманның музейіне не қойылады?' },
     options: [
       { ru: 'Зарядку', en: 'A charger', kk: 'Зарядтағыш' },
       { ru: 'Тапочки', en: 'Slippers', kk: 'Тәпішке' },
@@ -35,7 +35,7 @@ const QUESTIONS = [
     text: { ru: 'Пингвин пришёл в гости. С чего начать?', en: 'A penguin comes to visit. What do you start with?', kk: 'Пингвин қонаққа келді. Неден бастайсың?' },
     options: [
       { ru: 'С мультика', en: 'A cartoon', kk: 'Мультфильмнен' },
-      { ru: 'С танцев', en: 'A dance', kk: 'Биден' },
+      { ru: 'С чая', en: 'Some tea', kk: 'Шайдан' },
       { ru: 'С ванны', en: 'A bath', kk: 'Ваннадан' },
       { ru: 'С пазла', en: 'A puzzle', kk: 'Пазлдан' },
     ],
@@ -112,7 +112,7 @@ const QUESTIONS = [
   },
   {
     id: 'hero-cape',
-    text: { ru: 'Что супергерою надеть вместо плаща?', en: 'What should a superhero wear instead of a cape?', kk: 'Суперқаһарман плащ орнына не жамылсын?' },
+    text: { ru: 'Что супергерою надеть вместо плаща?', en: 'What should a superhero wear instead of a cape?', kk: 'Суперқаһарман плащтың орнына не жамылсын?' },
     options: [
       { ru: 'Плед', en: 'A blanket', kk: 'Көрпе' },
       { ru: 'Штору', en: 'A curtain', kk: 'Перде' },
@@ -291,13 +291,13 @@ const QUESTIONS = [
     ],
   },
   {
-    id: 'two-pancakes',
-    text: { ru: 'Что положишь между двумя блинами?', en: 'What would you put between two pancakes?', kk: 'Екі құймақтың арасына не саласың?' },
+    id: 'whale-question',
+    text: { ru: 'О чём спросишь кита?', en: 'What would you ask a whale?', kk: 'Киттен не сұрайсың?' },
     options: [
-      { ru: 'Мёд', en: 'Honey', kk: 'Бал' },
-      { ru: 'Сыр', en: 'Cheese', kk: 'Ірімшік' },
-      { ru: 'Джем', en: 'Jam', kk: 'Тосап' },
-      { ru: 'Грибы', en: 'Mushrooms', kk: 'Саңырауқұлақ' },
+      { ru: '«Там глубоко?»', en: '“Is it deep there?”', kk: '«Су терең бе?»' },
+      { ru: '«Не скучно?»', en: '“Are you bored?”', kk: '«Іш пыспай ма?»' },
+      { ru: '«Споёшь нам?»', en: '“Will you sing?”', kk: '«Ән саласың ба?»' },
+      { ru: '«Куда плывёшь?»', en: '“Where are you going?”', kk: '«Қайда барасың?»' },
     ],
   },
   {
@@ -311,23 +311,23 @@ const QUESTIONS = [
     ],
   },
   {
-    id: 'movie-snack',
-    text: { ru: 'Что жевать в кино вместо попкорна?', en: 'What would you snack on instead of popcorn at a movie?', kk: 'Кинода попкорн орнына не жейсің?' },
+    id: 'fridge-night',
+    text: { ru: 'Что делает холодильник по ночам?', en: 'What does a fridge do at night?', kk: 'Тоңазытқыш түнде не істейді?' },
     options: [
-      { ru: 'Сухарики', en: 'Croutons', kk: 'Кепкен нан' },
-      { ru: 'Виноград', en: 'Grapes', kk: 'Жүзім' },
-      { ru: 'Орешки', en: 'Nuts', kk: 'Жаңғақ' },
-      { ru: 'Печенье', en: 'Cookies', kk: 'Печенье' },
+      { ru: 'Поёт', en: 'Sings songs', kk: 'Ән салады' },
+      { ru: 'Мечтает', en: 'Daydreams', kk: 'Армандайды' },
+      { ru: 'Считает сыр', en: 'Counts cheese', kk: 'Ірімшік санайды' },
+      { ru: 'Танцует', en: 'Dances', kk: 'Билейді' },
     ],
   },
   {
-    id: 'window-view',
-    text: { ru: 'Что должно быть видно из окна?', en: 'What should you see from your window?', kk: 'Терезеден не көрініп тұрсын?' },
+    id: 'snowman-summer',
+    text: { ru: 'Где снеговику провести лето?', en: 'Where should a snowman spend the summer?', kk: 'Аққала жазды қайда өткізсін?' },
     options: [
-      { ru: 'Море', en: 'The sea', kk: 'Теңіз' },
-      { ru: 'Горы', en: 'Mountains', kk: 'Тау' },
-      { ru: 'Лес', en: 'A forest', kk: 'Орман' },
-      { ru: 'Город', en: 'A city', kk: 'Қала' },
+      { ru: 'В горах', en: 'In the mountains', kk: 'Тауда' },
+      { ru: 'В морозилке', en: 'In a freezer', kk: 'Мұздатқышта' },
+      { ru: 'На льдине', en: 'On an ice floe', kk: 'Мұз үстінде' },
+      { ru: 'В пещере', en: 'In a cave', kk: 'Үңгірде' },
     ],
   },
   {
@@ -472,7 +472,7 @@ const QUESTIONS = [
   },
   {
     id: 'cinema-seats',
-    text: { ru: 'Что поставить в кинозал вместо кресел?', en: 'What should movie theaters have instead of seats?', kk: 'Кинозалға кресло орнына не қоямыз?' },
+    text: { ru: 'Что поставить в кинозал вместо кресел?', en: 'What should movie theaters have instead of seats?', kk: 'Кинозалға креслоның орнына не қоямыз?' },
     options: [
       { ru: 'Гамаки', en: 'Hammocks', kk: 'Гамак' },
       { ru: 'Качели', en: 'Swings', kk: 'Әткеншек' },
