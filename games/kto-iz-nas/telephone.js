@@ -220,6 +220,6 @@ function createTelephone({ players, changed }) {
       step: chain.step, v: chain.version, kind: current ? chain.step % 2 ? 'text' : 'draw' : null,
       previous: current ? previous ? { kind: previous.kind, content: previous.content } : { kind: 'text', content: chain.prompt } : null };
   }
-  return { availability, start, stop, playerActions, hostActions, publicState, privateState };
+  return { availability, versioned: true, start, stop, playerActions, hostActions, publicState, privateState };
 }
 module.exports = { createTelephone, clean, validDrawing };

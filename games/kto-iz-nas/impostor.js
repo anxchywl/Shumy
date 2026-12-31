@@ -164,6 +164,6 @@ function createImpostor({ players, changed, clueMs = 12000, voteMs = 25000, gues
     if (round?.phase !== 'review') return null;
     return round.tables.map(table => ({ id: table.id, clues: table.clues.map((clue, index) => ({ index, by: clue.by, text: clue.text, hidden: table.hidden.has(index), fallback: clue.fallback })) }));
   }
-  return { start, stop, playerActions, hostActions, publicState, privateState, hostState };
+  return { limits: { min: 4, max: 12 }, start, stop, playerActions, hostActions, publicState, privateState, hostState };
 }
 module.exports = { createImpostor, clean };

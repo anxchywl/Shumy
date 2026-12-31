@@ -139,7 +139,27 @@ function shuffle(list) {
   return list;
 }
 
-function createDub({ players, scenes, config, changed }) {
+const seconds = (name, fallback) => (Number(process.env[name]) || fallback) * 1000;
+// starting playtest values, not a tuned balance
+const CONFIG = {
+  introMs: seconds('DUB_INTRO_SECONDS', 8),
+  slotMs: seconds('DUB_SLOT_SECONDS', 30),
+  voteMs: seconds('DUB_VOTE_SECONDS', 20),
+  handoffMs: seconds('DUB_HANDOFF_SECONDS', 4),
+  extendMs: 10000,
+  reopenMs: 15000,
+  retakeMinMs: 5000,
+  playLeadMs: 1500,
+  roomBytes: 2 * 1024 * 1024,
+};
+const SCENES = loadScenes(require('./dub-scenes'), path.join(__dirname, 'public'));
+for (const scene of SCENES) {
+  if (scene.problems.length) console.error(`\n  Сцена «${scene.id}» не пройдёт в игру:\n   - ${scene.problems.join('\n   - ')}`);
+}
+const SCENE_FILES = SCENES.filter(scene => !scene.problems.length).map(scene => scene.asset);
+
+function createDub({ players, changed, toLobby, scenes = SCENES, config = CONFIG }) {
+  let chosenScene = null;
   let round = null;
   let roundNumber = 0;
   let played = [];
@@ -453,7 +473,7 @@ function createDub({ players, scenes, config, changed }) {
     dubCancel(body) {
       const early = check(body, false);
       if (early) return early;
-      stop();
+      toLobby();
       return { ok: true };
     },
     // count names the playback the host saw, a second click on the same button does not restart the scene twice
@@ -595,11 +615,37 @@ function createDub({ players, scenes, config, changed }) {
     return null;
   }
 
+  function presenceChanged(leftId) {
+    if (leftId) playerLeft(leftId);
+    else maybeAllVoted();
+  }
+
+  // выбор сцены живёт дольше раунда и доступен при любом выбранном режиме
+  function configure({ dubScene }) {
+    if (dubScene === undefined) return null;
+    if (dubScene !== null && !scenes.some(scene => scene.id === dubScene)) return { error: 'Нет такой сцены' };
+    chosenScene = dubScene;
+    return null;
+  }
+
+  const unavailable = () => scenes.some(scene => !scene.problems.length && (!chosenScene || scene.id === chosenScene)) ? null : 'scenesUnavailable';
+
+  function rootState({ inLobby }) {
+    return {
+      dubScene: chosenScene,
+      dubScenes: inLobby ? scenes.map(scene => ({
+        id: scene.id, title: scene.title, tone: scene.tone, durationMs: scene.asset?.durationMs ?? 0,
+        slots: scene.slots?.length ?? 0, problem: scene.problems[0] ?? null,
+      })) : undefined,
+    };
+  }
+
   return {
-    start, stop, submitTake, playerActions, hostActions, playerLeft, presenceChanged: maybeAllVoted,
+    limits: { min: 2 }, unavailable, configure, rootState,
+    start: () => start(chosenScene), stop, submitTake, playerActions, hostActions, presenceChanged,
     publicState, privateState, hostState, takeFor, usage,
     active: () => Boolean(round),
   };
 }
 
-module.exports = { loadScenes, validateScene, parseWav, cleanText, createDub, TAKE_MAX_BYTES };
+module.exports = { loadScenes, validateScene, parseWav, cleanText, createDub, SCENE_FILES, TAKE_MAX_BYTES };

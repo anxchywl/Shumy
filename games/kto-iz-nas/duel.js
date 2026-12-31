@@ -198,7 +198,7 @@ function createDuel({ players, changed, volunteerMs = 20000, composeMs = 30000, 
   function hostState() {
     return round?.phase === 'review' ? { entries: entries(false), original: [...round.answers], hidden: [...round.hidden] } : null;
   }
-  return { start, stop, playerActions, hostActions, publicState, privateState, hostState };
+  return { limits: { min: 3 }, versioned: true, start, stop, playerActions, hostActions, publicState, privateState, hostState };
 }
 
 module.exports = { createDuel, validatePrompts, cleanAnswer };

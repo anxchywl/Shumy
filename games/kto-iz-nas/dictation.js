@@ -11,6 +11,8 @@ const CARDS = [
   ['дракон', 'dragon', 'айдаһар'], ['космонавт', 'astronaut', 'ғарышкер'],
 ].map(([ru, en, kk, ...aliases]) => ({ word: { ru, en, kk }, answers: [ru, en, kk, ...aliases].map(normalize) }));
 
+const ROUND_COUNTS = [1, 3, 5];
+
 function shuffle(items) {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
@@ -79,7 +81,7 @@ function createDictation({ players, changed }) {
     changed();
   }
   function start(rounds = 3) {
-    if (![1, 3, 5].includes(rounds)) return error('Неверное число раундов', 400);
+    if (!ROUND_COUNTS.includes(rounds)) return error('Неверное число раундов', 400);
     if ([...players.values()].filter(player => player.online).length < 3) return error('Нужно хотя бы три игрока на связи');
     stop();
     for (const player of players.values()) player.score = 0;
@@ -229,7 +231,10 @@ function createDictation({ players, changed }) {
       segments: sketch && ['draw', 'guess'].includes(game.phase) ? sketch.segments : null,
       guess: game.guesses?.has(id) ?? false };
   }
-  return { start, stop, presenceChanged, playerActions, hostActions, publicState, privateState };
+  return {
+    limits: { min: 3 }, rounds: { allowed: ROUND_COUNTS, initial: 3 },
+    start: ({ totalRounds }) => start(totalRounds), stop, presenceChanged, playerActions, hostActions, publicState, privateState,
+  };
 }
 
 module.exports = { createDictation };

@@ -195,7 +195,7 @@ function createFakeDefinition({ players, changed, writeMs = 35000, voteMs = 2500
     if (round?.phase !== 'review') return null;
     return { submissions: [...round.submissions].map(([id, text]) => ({ id, text, name: players.get(id)?.name ?? '', hidden: round.hidden.has(id) })) };
   }
-  return { start, stop, playerActions, hostActions, publicState, privateState, hostState };
+  return { limits: { min: 3, max: 8 }, versioned: true, start, stop, playerActions, hostActions, publicState, privateState, hostState };
 }
 
 module.exports = { createFakeDefinition, validateWords, clean };
