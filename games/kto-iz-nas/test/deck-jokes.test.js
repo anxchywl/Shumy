@@ -165,6 +165,20 @@ test('no meaning is used twice in the fake deck', () => {
   }
 });
 
+test('the lies do not share an opening the truth lacks', () => {
+  const first = value => normalize(value).replace(/^(?:a|an|the) /, '').split(' ')[0];
+  // a Kazakh phrase ends with the thing itself, so its last word tells as much as the first
+  const last = value => normalize(value).split(' ').at(-1);
+  for (const locale of LOCALES) {
+    for (const item of WORDS[locale]) {
+      for (const pick of locale === 'kk' ? [first, last] : [first]) {
+        const heads = new Set(item.lies.map(pick));
+        assert.ok(heads.size > 1 || heads.has(pick(item.truth)), `${item.id}: ${[...heads]}`);
+      }
+    }
+  }
+});
+
 test('the keys accept a retelling and refuse a neighbour of the thing', () => {
   const words = new Map(LOCALES.flatMap(locale => WORDS[locale].map(item => [item.id, item])));
   for (const [id, text] of RETOLD.yes) assert.ok(matchedKeys(text, words.get(id).keys) >= 2, `${id}: ${text}`);
