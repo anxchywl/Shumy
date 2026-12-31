@@ -108,7 +108,10 @@ test('the truth and the lies are phrases of one kind', () => {
       assertEnding(option, `${item.id}: ${option}`);
       assert.doesNotMatch(option, /^\p{Lu}|["«»()]/u, `${item.id}: ${option}`);
       assert.ok(!tokens(option).includes(normalize(item.word)), `${item.id}: слово в значении`);
-      if (locale === 'en') assert.match(option, /^(a|an|the|one) /, `${item.id}: ${option}`);
+    }
+    if (locale === 'en') {
+      const articles = options.filter(option => /^(a|an|the|one) /.test(option)).length;
+      assert.ok(articles === 0 || articles === 4, `${item.id}: артикль выдаёт правду`);
     }
   }
 });

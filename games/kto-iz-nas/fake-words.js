@@ -1150,9 +1150,9 @@ const WORDS = {
       truth: 'thick milk that has gone sour',
       keys: [['milk*', 'cream*'], ['sour*', 'thick*', 'curdl*', 'bad']],
       lies: [
-        'a wooden rattle for scaring birds',
-        'a thick rope across a doorway',
-        'a loose stone path up a hill',
+        'coarse sand used for scrubbing floors',
+        'soft wool stuffed into saddles',
+        'thin strips of bark used for tying',
       ],
       source: WORDSET('c'),
     },
