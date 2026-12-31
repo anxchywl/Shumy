@@ -82,7 +82,7 @@ const PROMPTS = [
       { ru: 'шумно, зато собаки поют мне лично', en: 'noisy, but the dogs sing just for me', kk: 'шу көп, есесіне иттер маған ән салады' },
       { ru: 'кручусь рядом давно, внутрь не зовут', en: 'been circling for ages, still not invited in', kk: 'қашаннан айналып жүрмін, үйге шақырмайды' },
       { ru: 'приливы делаю я, а хвалят море', en: 'I do the tides and the sea gets the credit', kk: 'суды көтеретін мен, мақтау теңізге кетеді' },
-      { ru: 'одного гостя запомнила, он прыгал', en: 'a few visitors came once and mostly jumped', kk: 'бір рет қонақ келді, секіре берді' },
+      { ru: 'одного гостя запомнила, он прыгал', en: 'one visitor came by once and mostly jumped', kk: 'бір рет қонақ келді, секіре берді' },
     ],
   },
   {
@@ -1555,7 +1555,7 @@ const WARMUPS = [
     ready: [
       { ru: '«это не я» голосом хозяина', en: '"it wasn\'t me" in its owner\'s voice', kk: 'иесінің даусымен «мен емес»' },
       { ru: 'звук микроволновки в самый тихий момент', en: 'a perfect microwave beep in a silent room', kk: 'тып-тыныш бөлмеде микротолқынды пештің дыбысын' },
-      { ru: 'рецепт пирога, без одного ингредиента', en: 'a pie recipe with one step missing', kk: 'бәліштің рецептін, бір қоспасын жасырып қалды' },
+      { ru: 'рецепт пирога, без одного ингредиента', en: 'a pie recipe with one ingredient missing', kk: 'бәліштің рецептін, бір қоспасын жасырып қалды' },
       { ru: '«перезвоню» и действительно перезвонил', en: '"I\'ll call you back", and then it did', kk: '«қайта хабарласамын» деді де, шынымен хабарласты' },
     ],
   },
@@ -1636,7 +1636,7 @@ const WARMUPS = [
       { ru: '«да», а вопрос тебе известен', en: '"yes", and you know the question', kk: '«иә», ал сұрағын өзің білесің' },
       { ru: 'пора спать, и это не просьба', en: 'go to bed, and it isn\'t asking', kk: 'ұйықтайтын уақыт болды, бұл өтініш емес' },
       { ru: 'она подмигивала торшеру, не тебе', en: 'it was winking at the floor lamp, not you', kk: 'ол саған емес, еденшамға көз қысты' },
-      { ru: 'кто-то внутри меняет смену', en: 'the night shift just came on', kk: 'ішінде ауысым ауысып жатыр' },
+      { ru: 'внутри заступила ночная смена', en: 'the night shift has just started inside', kk: 'ішінде түнгі ауысым жұмысқа кірісті' },
     ],
   },
   {
