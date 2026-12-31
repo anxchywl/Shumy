@@ -1,4 +1,47 @@
 GameModes.dub = (() => {
+  const phoneScreen = `
+<section id="dub" hidden>
+  <div class="sketch-top"><span class="eyebrow" id="dubEyebrow"></span><span id="dubClock"></span></div>
+  <h1 id="dubHeading" tabindex="-1"></h1>
+  <p class="muted" id="dubLead" role="status"></p>
+  <div id="dubStage" hidden></div>
+  <div class="dub-sound" id="dubSound" hidden>
+    <label class="dub-check"><input type="checkbox" id="dubPhoneSound"> <span data-dub="phoneSound">Звук на этом телефоне</span></label>
+    <label class="dub-check" id="dubMuteMineRow" hidden><input type="checkbox" id="dubMuteMine"> <span data-dub="muteMine">Без моей реплики</span></label>
+  </div>
+  <div class="dub-cue" id="dubCue" hidden>
+    <strong id="dubRole"></strong><p class="dub-cue-text" id="dubCueText"></p><p class="muted" id="dubSuggested"></p><p id="dubLimit"></p>
+  </div>
+  <div class="dub-panel" id="dubIdle" hidden>
+    <p class="dub-small" data-dub="micNote"></p>
+    <button type="button" id="dubRecord" data-dub="record">Записать</button>
+    <div class="dub-row"><button type="button" class="dub-to-text dub-quiet" data-dub="useText">Написать текстом</button><button type="button" class="dub-do-skip dub-quiet" data-dub="skip">Пропустить</button></div>
+  </div>
+  <div class="dub-panel" id="dubRecording" hidden>
+    <p class="dub-live"><span class="dub-live-mark" aria-hidden="true"></span><strong data-dub="recording">Идёт запись</strong></p>
+    <p id="dubRecordingLeft" role="timer"></p><div class="dub-meter" aria-hidden="true"><span id="dubMeter"></span></div>
+    <button type="button" id="dubStop" data-dub="stop">Остановить</button>
+  </div>
+  <div class="dub-panel" id="dubPreview" hidden>
+    <strong data-dub="previewTitle">Послушай дубль</strong><p class="muted" data-dub="previewNote">Его пока слышишь только ты.</p>
+    <audio controls id="dubAudio"></audio><button type="button" id="dubSubmit" data-dub="submit">Отправить</button>
+    <button type="button" class="dub-quiet" id="dubAgain" data-dub="again">Записать заново</button>
+  </div>
+  <form class="dub-panel" id="dubTextForm" hidden>
+    <label for="dubTextInput" data-dub="textLabel">Твоя реплика текстом</label><p class="muted" data-dub="textNote">До 80 знаков.</p>
+    <input id="dubTextInput" maxlength="80" autocomplete="off" required><button type="submit" data-dub="sendText">Отправить текст</button>
+    <button type="button" class="dub-quiet" id="dubBackToVoice" data-dub="backToVoice">Назад к записи</button>
+    <button type="button" class="dub-do-skip dub-quiet" data-dub="skip">Пропустить</button>
+  </form>
+  <div class="dub-panel" id="dubProblem" hidden><p id="dubProblemText" role="alert"></p>
+    <button type="button" id="dubRetryMic" data-dub="tryAgain">Попробовать ещё раз</button>
+    <button type="button" class="dub-to-text dub-quiet" data-dub="useText">Написать текстом</button><button type="button" class="dub-do-skip dub-quiet" data-dub="skip">Пропустить</button>
+  </div>
+  <p id="dubLocalError" role="alert"></p><p class="dub-busy" id="dubBusy" role="status" hidden></p>
+  <div class="card" id="dubDone" role="status" hidden><strong id="dubDoneTitle"></strong><p id="dubDoneLead"></p><button type="button" id="dubRetake" data-dub="retake">Перезаписать</button></div>
+  <div class="choices" id="dubVotes" hidden></div><ul class="dub-results" id="dubResult" hidden></ul>
+</section>`;
+
   let $, room, pid, locale, t, stage, sound;
   const clock = Dub.playClock();
   let state = null;
@@ -492,5 +535,5 @@ GameModes.dub = (() => {
     requestAnimationFrame(tick);
   }
 
-  return { t: (language, key) => Dub.strings(language)(key), initPhone: init, renderPhone: render, leavePhone: () => { release(local); local = fresh(''); sound?.stop(); } };
+  return { phoneScreen, t: (language, key) => Dub.strings(language)(key), initPhone: init, renderPhone: render, leavePhone: () => { release(local); local = fresh(''); sound?.stop(); } };
 })();

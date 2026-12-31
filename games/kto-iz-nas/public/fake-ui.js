@@ -1,4 +1,23 @@
 GameModes.fake = (() => {
+  const tile = `
+<button class="game-tile" type="button" data-mode="fake" aria-pressed="false">
+  <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="18" y="14" width="84" height="62" rx="6" fill="#fffaf1" stroke="#30342f" stroke-width="3"/><path d="M30 30h55M30 43h43M30 56h49" stroke="#30342f" stroke-width="3"/></svg>
+  <span class="game-tile-name" data-fake="game">Фальшивое определение</span>
+</button>`;
+  const hostScreen = `
+<section class="screen duel-screen flagship" id="s-fake">
+  <div class="top"><span id="fakeRound"></span><span class="sketch-clock" id="fakeClock"></span></div>
+  <div class="duel-main"><p class="lead" id="fakePhase"></p><h1 id="fakeWord"></h1><p id="fakeStatus" role="status"></p><div class="duel-cards" id="fakeCards"></div><a id="fakeSource" hidden target="_blank" rel="noopener noreferrer"></a></div>
+  <div class="bar"><button class="btn" id="fakeAdvance" data-transition></button><button class="btn" id="fakeNext" data-transition></button><button class="btn quiet" id="fakeLobby" data-transition></button></div>
+</section>`;
+  const phoneScreen = `
+<section id="fake" hidden>
+  <p class="eyebrow" id="fakePhase"></p><h1 id="fakeWord" tabindex="-1"></h1><p class="muted" id="fakeLead" role="status"></p>
+  <form id="fakeForm" hidden><label id="fakeTextLabel" for="fakeText"></label><input id="fakeText" maxlength="110" autocomplete="off" required><button id="fakeSubmit" type="submit"></button></form>
+  <div class="choices" id="fakeChoices" hidden></div><p id="fakeClock" role="timer"></p><p id="fakeFeedback" role="alert"></p>
+  <details class="card" id="fakeResult" hidden><summary id="fakeResultLabel"></summary><div id="fakeResultCards"></div></details>
+</section>`;
+
   const copy = {
     ru: { game: 'Фальшивое определение', description: 'Придумай значение слова и найди настоящее.', lobby: '3–8 игроков. Напиши ложное определение, затем найди настоящее.', write: 'Придумываем определения', review: 'Проверка ведущего', vote: 'Ищем настоящее', result: 'Настоящее определение', writeLead: 'Напиши ложное определение, которому поверят. До 110 знаков.', sent: 'Определение принято. Жди остальных.', reviewLead: 'Ведущий проверяет определения.', voteLead: 'Выбери настоящее определение. Авторы пока скрыты.', voted: 'Выбор принят. До конца времени его можно изменить.', audience: 'Ты присоединился после начала раунда. Смотри за игрой.', text: 'Твоё определение', submit: 'Отправить', advanceWrite: 'Проверить определения', advanceReview: 'Показать определения', advanceVote: 'Открыть ответ', back: 'В лобби', hide: 'Скрыть', restore: 'Вернуть', correct: 'Верно', fake: 'Выдумано', source: 'Источник определения', count: 'Ответов: {count} из {total}', seconds: 'Осталось {count} с', error: 'Не удалось отправить. Проверь связь и попробуй снова.',
       round: 'Раунд {number}', leaders: 'Лидеры по очкам — {names} · {score}', leader: 'Лидер по очкам — {names} · {score}', bestScore: 'Лучший результат — {score}', noVotes: 'Никто не проголосовал', noPoints: 'Никто не набрал очков',
@@ -174,5 +193,5 @@ GameModes.fake = (() => {
     const { $ } = host;
     ($('fakeAdvance').hidden ? $('fakeNext') : $('fakeAdvance')).click();
   }
-  return { t, versioned: true, initHost, renderHost, primary, initPhone, renderPhone };
+  return { tile, hostScreen, phoneScreen, t, versioned: true, initHost, renderHost, primary, initPhone, renderPhone };
 })();

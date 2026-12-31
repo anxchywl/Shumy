@@ -1,4 +1,21 @@
 GameModes.tower = (() => {
+  const tile = `
+<button class="game-tile" type="button" data-mode="tower" aria-pressed="false">
+  <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="25" y="69" width="70" height="15" fill="#ee9878" stroke="#30342f" stroke-width="3"/><rect x="31" y="53" width="58" height="16" fill="#f3be63" stroke="#30342f" stroke-width="3"/><rect x="37" y="37" width="46" height="16" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><path d="M50 37V17h20v20" fill="#fffaf1" stroke="#30342f" stroke-width="3"/></svg>
+  <span class="game-tile-name" data-tower="game">Спаси башню</span>
+</button>`;
+  const hostScreen = `
+<section class="screen duel-screen" id="s-tower">
+  <div class="top"><span id="towerPhase"></span><span class="sketch-clock" id="towerClock"></span></div>
+  <div class="duel-main"><h1 id="towerQuestion"></h1><p id="towerProgress" role="status"></p><div id="towerFloors" aria-hidden="true"></div><ol id="towerOptions"></ol><div id="towerTeams"></div><h2 id="towerOutcome"></h2></div>
+  <div class="bar"><button class="btn" id="towerAdvance"></button><button class="btn" id="towerNext"></button><button class="btn quiet" id="towerLobby"></button></div>
+</section>`;
+  const phoneScreen = `
+<section id="tower" hidden>
+  <p class="eyebrow" id="towerPhase"></p><h1 id="towerQuestion" tabindex="-1"></h1><p id="towerProgress" role="status"></p><p class="muted" id="towerLead"></p>
+  <div class="choices" id="towerChoices" hidden></div><div class="card" id="towerAnswer" hidden></div><p id="towerClock" role="timer"></p><p id="towerFeedback" role="alert"></p>
+</section>`;
+
   const copy = {
     ru:{game:'Спаси башню',description:'Команды отвечают, чтобы достроить общую башню.',lobby:'4–12 игроков. Один назначенный игрок отвечает за команду. Верный ответ добавляет этаж, неверный или пропуск — трещину. Цель: 6 этажей до 3 трещин.',answer:'Строим башню',reveal:'Ответ открыт',result:'Итог башни',team:'Команда {number}',submitter:'Отвечает {name}',waiting:'Ответ команды уже принят. Жди раскрытия.',other:'Сейчас отвечает {name}.',canAnswer:'Ты отвечаешь за команду. Выбери один вариант.',audience:'Ты присоединился после начала. Смотри игру.',correct:'Верно: +1 этаж',wrong:'Неверно или пропуск: +1 трещина',saved:'Башня спасена!',fallen:'Башня рухнула',floors:'Этажи: {count} из {goal}',cracks:'Трещины: {count} из {limit}',advanceAnswer:'Открыть ответ',advanceReveal:'Следующий вопрос',advanceEnd:'Показать итог',next:'Новая башня',back:'В лобби',seconds:'Осталось {count} с',error:'Не удалось отправить. Проверь связь и попробуй снова.'},
     en:{game:'Save the Tower',description:'Teams answer to build a shared tower.',lobby:'4–12 players. One designated player answers for each team. Correct adds a floor; wrong or missing adds a crack. Reach 6 floors before 3 cracks.',answer:'Building the tower',reveal:'Answer revealed',result:'Tower result',team:'Team {number}',submitter:'{name} answers',waiting:'Team answer received. Wait for the reveal.',other:'{name} is answering.',canAnswer:'You answer for your team. Choose one option.',audience:'You joined after the start. Watch this game.',correct:'Correct: +1 floor',wrong:'Wrong or missing: +1 crack',saved:'Tower saved!',fallen:'Tower fell',floors:'Floors: {count} of {goal}',cracks:'Cracks: {count} of {limit}',advanceAnswer:'Reveal answer',advanceReveal:'Next question',advanceEnd:'Show result',next:'New tower',back:'Back to lobby',seconds:'{count} s left',error:'Could not send. Check your connection and try again.'},
@@ -47,5 +64,5 @@ GameModes.tower = (() => {
     $('towerClock').hidden=game.phase!=='answer';
   }
   function tickPhone(){if(phone)phone.$('towerClock').textContent=t(phone.locale,'seconds',{count:Math.ceil(Math.max(0,phone.deadline-performance.now())/1000)});requestAnimationFrame(tickPhone);}
-  return{t,initHost,renderHost,initPhone,renderPhone};
+  return { tile, hostScreen, phoneScreen, t,initHost,renderHost,initPhone,renderPhone};
 })();

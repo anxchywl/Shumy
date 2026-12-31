@@ -1,4 +1,28 @@
 GameModes.duel = (() => {
+  const tile = `
+<button class="game-tile" type="button" data-mode="duel" aria-pressed="false">
+  <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="8" y="22" width="47" height="48" rx="7" fill="#ee9878" stroke="#30342f" stroke-width="3"/><rect x="65" y="22" width="47" height="48" rx="7" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><path d="M25 39h14M25 49h9m47-10h14m-14 10h9" stroke="#30342f" stroke-width="3"/></svg>
+  <span class="game-tile-name">Дуэль нелепых ответов</span>
+</button>`;
+  const hostScreen = `
+<section class="screen duel-screen flagship" id="s-duel">
+  <div class="top"><span id="duelRound"></span><span class="sketch-clock" id="duelClock"></span></div>
+  <div class="duel-main"><p class="lead" id="duelPhase"></p><h1 id="duelPrompt"></h1><p id="duelStatus" role="status"></p><div class="duel-cards" id="duelCards"></div></div>
+  <div class="bar"><button class="btn" id="duelAdvance" data-transition></button><button class="btn" id="duelNext" data-transition></button><button class="btn quiet" id="duelLobby" data-transition></button></div>
+</section>`;
+  const phoneScreen = `
+<section id="duel" hidden>
+  <p class="eyebrow" id="duelPhase"></p>
+  <h1 id="duelPrompt" tabindex="-1"></h1>
+  <p class="muted" id="duelLead" role="status"></p>
+  <button type="button" id="duelVolunteer" hidden></button>
+  <form id="duelForm" hidden><label for="duelText" id="duelTextLabel"></label><input id="duelText" maxlength="90" autocomplete="off" required><button type="submit" id="duelSubmit"></button></form>
+  <div class="choices" id="duelChoices" hidden></div>
+  <p id="duelClock" role="timer"></p>
+  <p id="duelFeedback" role="alert"></p>
+  <div class="card" id="duelResult" hidden></div>
+</section>`;
+
   const copy = {
     ru: {
       game: 'Дуэль нелепых ответов', description: 'Два ответа, один выбор зала.', lobbyMode: 'Двое добровольцев отвечают на один вопрос. Остальные выбирают любимый ответ.',
@@ -228,5 +252,5 @@ GameModes.duel = (() => {
   function primary() {
     host.$(host.state().duel.phase === 'result' ? 'duelNext' : 'duelAdvance').click();
   }
-  return { t, versioned: true, initHost, renderHost, primary, initPhone, renderPhone };
+  return { tile, hostScreen, phoneScreen, t, versioned: true, initHost, renderHost, primary, initPhone, renderPhone };
 })();

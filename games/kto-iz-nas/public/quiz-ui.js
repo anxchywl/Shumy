@@ -1,4 +1,42 @@
 GameModes.quiz = (() => {
+  const tile = `
+<button class="game-tile" type="button" data-mode="quiz" aria-pressed="false">
+  <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
+    <g stroke="#30342f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M48 58c0-8-10-12-10-26a22 22 0 0 1 44 0c0 14-10 18-10 26Z" fill="#f3be63"/>
+      <path d="M50 66h20m-16 8h12" fill="none"/>
+      <path d="M30 16l6 5m54-5-6 5M24 34h8m56 0h8" fill="none"/>
+      <rect x="14" y="78" width="92" height="8" rx="4" fill="#fffaf1"/>
+      <rect x="14" y="78" width="62" height="8" rx="4" fill="#7fb59f"/>
+    </g>
+  </svg>
+  <span class="game-tile-name" data-text="quizGame">Квиз с уверенностью</span>
+</button>`;
+  const hostScreen = `
+<section class="screen quiz-screen" id="s-quiz">
+  <div class="top"><span id="quizRound"></span><span class="sketch-clock" id="quizClock"></span></div>
+  <div class="quiz-main">
+    <h1 id="quizQuestion"></h1><p id="quizRule"></p>
+    <div id="quizReveal" hidden><p id="quizCorrect" role="status"></p><p id="quizFact"></p><p id="quizTopBet"></p></div>
+    <ol id="quizOptions"></ol>
+    <p id="quizStatus" role="status"></p>
+  </div>
+  <div class="bar"><button class="btn" id="quizAdvance"></button><button class="btn" id="quizNext"></button><button class="btn quiet" id="quizLobby"></button></div>
+</section>`;
+  const phoneScreen = `
+<section id="quiz" hidden>
+  <p class="eyebrow" id="quizPhase"></p>
+  <h1 id="quizQuestion" tabindex="-1"></h1>
+  <p class="muted" id="quizLead" role="status"></p>
+  <p class="quiz-rule" id="quizRule"></p>
+  <div class="choices" id="quizOptions"></div>
+  <fieldset class="quiz-confidence" id="quizConfidence"><legend id="quizConfidenceLabel"></legend><div id="quizConfidenceOptions"></div></fieldset>
+  <button type="button" id="quizSubmit"></button>
+  <p id="quizClock" role="timer"></p>
+  <p id="quizFeedback" role="alert"></p>
+  <div class="card" id="quizResult" hidden></div>
+</section>`;
+
   const copy = {
     ru: {
       game: 'Квиз с уверенностью', lobbyMode: 'Выбери ответ и степень уверенности. Верный ответ даёт очки, неверный снимает ставку.',
@@ -233,5 +271,5 @@ GameModes.quiz = (() => {
     const { $ } = host;
     ($('quizNext').hidden ? $('quizAdvance') : $('quizNext')).click();
   }
-  return { t, initHost, renderHost, primary, initPhone, renderPhone };
+  return { tile, hostScreen, phoneScreen, t, initHost, renderHost, primary, initPhone, renderPhone };
 })();

@@ -1,4 +1,24 @@
 GameModes.impostor = (() => {
+  const tile = `
+<button class="game-tile" type="button" data-mode="impostor" aria-pressed="false">
+  <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><circle cx="28" cy="36" r="11" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><circle cx="60" cy="36" r="11" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><circle cx="92" cy="36" r="11" fill="#ee9878" stroke="#30342f" stroke-width="3"/><path d="M11 77q2-25 17-25t17 25M43 77q2-25 17-25t17 25M75 77q2-25 17-25t17 25" fill="none" stroke="#30342f" stroke-width="3"/></svg>
+  <span class="game-tile-name" data-impostor="game">Самозванец</span>
+</button>`;
+  const hostScreen = `
+<section class="screen duel-screen" id="s-impostor">
+  <div class="top"><h1 id="impostorTitle"></h1><span class="sketch-clock" id="impostorClock"></span></div>
+  <div class="duel-main"><div class="duel-cards" id="impostorTables"></div></div>
+  <div class="bar"><button class="btn" id="impostorAdvance"></button><button class="btn" id="impostorNext"></button><button class="btn quiet" id="impostorLobby"></button></div>
+</section>`;
+  const phoneScreen = `
+<section id="impostor" hidden>
+  <p class="eyebrow" id="impostorPhase"></p><h1 id="impostorLead" tabindex="-1"></h1><p class="card" id="impostorPrompt" hidden></p>
+  <form id="impostorClueForm" hidden><label id="impostorClueLabel" for="impostorClueText"></label><input id="impostorClueText" maxlength="70" autocomplete="off" required><button id="impostorClueButton" type="submit"></button><button id="impostorSkip" type="button"></button></form>
+  <div class="choices" id="impostorChoices" hidden></div>
+  <form id="impostorGuessForm" hidden><label id="impostorGuessLabel" for="impostorGuessText"></label><input id="impostorGuessText" maxlength="70" autocomplete="off" required><button id="impostorGuessButton" type="submit"></button></form>
+  <div class="card" id="impostorResult" hidden></div><p id="impostorClock" role="timer"></p><p id="impostorFeedback" role="alert"></p>
+</section>`;
+
   const copy = {
     ru: { game: 'Самозванец', description: 'Дай подсказку, найди игрока с другой темой.', lobby: '4–12 игроков. За столом все получают близкие темы; один получает другую. По очереди дайте подсказку, затем голосуйте.', clue: 'Подсказки по очереди', review: 'Проверка ведущего', vote: 'Ищем самозванца', reveal: 'Самозванец раскрыт', result: 'Итог стола', turn: 'Сейчас говорит {name}', wait: 'Жди своей очереди. Твоя тема остаётся на экране.', clueLead: 'Дай короткую подсказку о своей теме, не называя её.', reviewLead: 'Ведущий проверяет подсказки.', voteLead: 'Кто получил другую тему? Выбери игрока за своим столом.', revealLead: 'Самозванец может угадать общую тему.', audience: 'Ты присоединился после начала. Смотри этот раунд.', topic: 'Твоя тема: {word}', clueLabel: 'Подсказка до 70 знаков', submit: 'Отправить подсказку', skip: 'Пропустить', voteSkip: 'Не голосовать', guessLabel: 'Общая тема', guess: 'Отправить догадку', guessSent: 'Догадка принята', hide: 'Скрыть подсказку', restore: 'Вернуть подсказку', advanceClue: 'Пропустить текущие подсказки', advanceReview: 'Показать подсказки', advanceVote: 'Открыть самозванца', advanceReveal: 'Открыть общую тему', next: 'Следующий раунд', back: 'В лобби', table: 'Стол {number}', progress: 'Подсказок: {done} из {total}', votes: 'Голосов: {count}', impostor: 'Самозванец: {name}', suspects: 'Подозреваемые: {names}', noVotes: 'Никто не голосовал', group: 'Общая тема: {word}', other: 'Другая тема: {word}', correct: 'Догадка верна', wrong: 'Догадка неверна', seconds: 'Осталось {count} с', error: 'Не удалось отправить. Проверь связь и попробуй снова.' },
     en: { game: 'The Impostor', description: 'Give a clue and find the player with a different topic.', lobby: '4–12 players. Each table shares a topic; one player gets a related one. Give clues in turn, then vote.', clue: 'Taking turns with clues', review: 'Host review', vote: 'Find the impostor', reveal: 'Impostor revealed', result: 'Table result', turn: '{name} is up', wait: 'Wait for your turn. Your topic stays visible.', clueLead: 'Give a short clue about your topic without naming it.', reviewLead: 'The host checks clues.', voteLead: 'Who got a different topic? Pick someone at your table.', revealLead: 'The impostor may guess the shared topic.', audience: 'You joined after the start. Watch this round.', topic: 'Your topic: {word}', clueLabel: 'Clue, up to 70 characters', submit: 'Submit clue', skip: 'Skip', voteSkip: 'Do not vote', guessLabel: 'Shared topic', guess: 'Submit guess', guessSent: 'Guess received', hide: 'Hide clue', restore: 'Restore clue', advanceClue: 'Skip current clues', advanceReview: 'Show clues', advanceVote: 'Reveal impostor', advanceReveal: 'Reveal shared topic', next: 'Next round', back: 'Back to lobby', table: 'Table {number}', progress: 'Clues: {done} of {total}', votes: 'Votes: {count}', impostor: 'Impostor: {name}', suspects: 'Suspects: {names}', noVotes: 'Nobody voted', group: 'Shared topic: {word}', other: 'Other topic: {word}', correct: 'Correct guess', wrong: 'Wrong guess', seconds: '{count} s left', error: 'Could not send. Check your connection and try again.' },
@@ -90,5 +110,5 @@ GameModes.impostor = (() => {
     if (round.phase === 'clue' && table) phone.deadline = performance.now() + table.clueRemainingMs;
   }
   function tickPhone() { if (phone) phone.$('impostorClock').textContent = t(phone.locale, 'seconds', { count: Math.ceil(Math.max(0, phone.deadline - performance.now()) / 1000) }); requestAnimationFrame(tickPhone); }
-  return { t, initHost, renderHost, initPhone, renderPhone };
+  return { tile, hostScreen, phoneScreen, t, initHost, renderHost, initPhone, renderPhone };
 })();

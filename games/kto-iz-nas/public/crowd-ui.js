@@ -1,4 +1,26 @@
 GameModes.crowd = (() => {
+  const tile = `
+<button class="game-tile" type="button" data-mode="crowd" aria-pressed="false">
+  <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M14 76V53h18v23Zm28 0V31h18v45Zm28 0V44h18v32Zm28 0V17h12v59Z" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><path d="M8 77h106" stroke="#30342f" stroke-width="3"/></svg>
+  <span class="game-tile-name">Угадай зал</span>
+</button>`;
+  const hostScreen = `
+<section class="screen crowd-screen" id="s-crowd">
+  <div class="top"><span id="crowdRound"></span><span class="sketch-clock" id="crowdClock"></span></div>
+  <div class="crowd-main"><p class="lead" id="crowdPhase"></p><h1 id="crowdQuestion"></h1><ol id="crowdOptions"></ol><p id="crowdStatus" role="status"></p></div>
+  <div class="bar"><button class="btn" id="crowdAdvance"></button><button class="btn" id="crowdNext"></button><button class="btn quiet" id="crowdLobby"></button></div>
+</section>`;
+  const phoneScreen = `
+<section id="crowd" hidden>
+  <p class="eyebrow" id="crowdPhase"></p>
+  <h1 id="crowdQuestion" tabindex="-1"></h1>
+  <p class="muted" id="crowdLead" role="status"></p>
+  <div class="choices" id="crowdOptions"></div>
+  <p id="crowdClock" role="timer"></p>
+  <p id="crowdFeedback" role="alert"></p>
+  <div class="card" id="crowdResult" hidden></div>
+</section>`;
+
   const copy = {
     ru: {
       game: 'Угадай зал', description: 'Ответь и угадай, что выберет зал.', lobbyMode: 'Угадай зал. Сначала ответь, потом предскажи самый популярный вариант.',
@@ -178,5 +200,5 @@ GameModes.crowd = (() => {
     requestAnimationFrame(tickPhone);
   }
 
-  return { t, initHost, renderHost, initPhone, renderPhone };
+  return { tile, hostScreen, phoneScreen, t, initHost, renderHost, initPhone, renderPhone };
 })();

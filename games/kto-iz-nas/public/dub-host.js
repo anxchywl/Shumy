@@ -1,4 +1,36 @@
 GameModes.dub = (() => {
+  const tile = `
+<button class="game-tile" type="button" data-mode="dub" aria-pressed="false">
+  <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="12" y="15" width="96" height="60" rx="8" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M25 59h35m-35 8h48" stroke="#30342f" stroke-width="3"/><circle cx="83" cy="43" r="13" fill="#ee9878" stroke="#30342f" stroke-width="3"/></svg>
+  <span class="game-tile-name">Не тот дубляж</span>
+</button>`;
+  const hostScreen = `
+<section class="screen dub-screen" id="s-dub">
+  <div class="top"><div><span id="dubKicker"></span><h1 id="dubTitle"></h1></div><span class="sketch-clock" id="dubClock"></span></div>
+  <div class="dub-layout">
+    <div class="dub-main"><div id="dubStage"></div></div>
+    <aside class="dub-side"><div class="dub-status" id="dubStatus" role="status"></div><p class="dub-sub" id="dubSub"></p><ol class="dub-slots" id="dubSlots"></ol></aside>
+  </div>
+  <div class="dub-bar">
+    <button class="btn" id="dubStartNow" data-dub="startNow">Начать запись</button>
+    <button class="btn quiet" id="dubSoundCheck" data-dub="soundCheck">Проверить звук</button>
+    <button class="btn quiet" id="dubExtend"><span id="dubExtendLabel"></span></button>
+    <button class="btn quiet" id="dubReopen" data-dub="reopen">Вернуть реплику</button>
+    <button class="btn quiet" id="dubFinish" data-dub="finish">Завершить с пропусками</button>
+    <button class="btn" id="dubWatch" data-dub="watch">Смотреть дубляж</button>
+    <button class="btn quiet" id="dubTexts" data-dub="showTexts">Показать реплики игроков</button>
+    <button class="btn quiet" id="dubUnmute" data-dub="enableSound">Включить звук</button>
+    <button class="btn quiet" id="dubReplay" data-dub="replay">С начала</button>
+    <button class="btn" id="dubContinue" data-dub="continue">Дальше</button>
+    <button class="btn" id="dubCloseVote" data-dub="closeVote">Закрыть голосование</button>
+    <button class="btn" id="dubNextScene" data-dub="nextScene">Следующая сцена</button>
+    <button class="btn quiet" id="dubSkipScene" data-dub="skipScene">Пропустить сцену</button>
+    <button class="btn quiet" id="dubToLobby" data-dub="toLobby">В лобби</button>
+    <button class="btn quiet" id="dubCancel" data-dub="cancel">Отменить раунд</button>
+    <p class="dub-hint" id="dubHint"></p>
+  </div>
+</section>`;
+
   let $, api, locale, t, stage, sound, section;
   const clock = Dub.playClock();
   const retried = new Set();
@@ -216,5 +248,5 @@ GameModes.dub = (() => {
     [...section.querySelectorAll('.dub-bar .btn:not(.quiet)')].find(button => !button.hidden && !button.disabled)?.click();
   }
 
-  return { t: (language, key) => Dub.strings(language)(key), initHost: init, renderHost: render, primary };
+  return { tile, hostScreen, t: (language, key) => Dub.strings(language)(key), initHost: init, renderHost: render, primary };
 })();
