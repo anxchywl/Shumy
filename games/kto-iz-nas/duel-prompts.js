@@ -2,6 +2,8 @@
 
 // `text` is the start of a phrase, everything else continues it in the same language
 // `starters` open an answer for a stuck guest, `words` are the hints, `ready` are finished answers
+// a final has up to six writers: the first four who are silent get a ready answer, the rest are skipped
+// an answer from another prompt does not fit, each one is written for its own phrase
 const PROMPTS = [
   {
     id: 'fridge-night',
@@ -339,7 +341,7 @@ const PROMPTS = [
     ready: [
       { ru: '«помешай», суп любит порядок', en: '"stir me", because it likes things neat', kk: '«араластыр», сорпа тәртіпті ұнатады' },
       { ru: '«опять», и ложка всё поняла', en: '"again?", and the spoon understood', kk: '«тағы ма», қасық бәрін түсінді' },
-      { ru: '«хлеб», у супа хороший вкус', en: '"bread", so the soup has good taste', kk: '«нан», сорпаның талғамы жақсы екен' },
+      { ru: '«ау», и на дне кто-то откликнулся', en: '"hello", and something at the bottom said hi', kk: '«ау», түбінен біреу жауап берді' },
       { ru: '«спасибк», одной буквы не хватило', en: '"thnk you", since someone ate the A', kk: '«рақме», бір әрпін біреу жеп қойыпты' },
     ],
   },
@@ -419,7 +421,7 @@ const PROMPTS = [
     ready: [
       { ru: 'вечер, ушедший на выбор фильма', en: 'the evening you spent choosing a movie', kk: 'кино таңдауға кеткен кешті' },
       { ru: 'час, проведённый в очереди в этот же магазин', en: 'the hour you spent in line at this very shop', kk: 'осы дүкеннің кезегінде тұрған сағатты' },
-      { ru: 'пять минут, которые просил ещё поспать', en: 'those five more minutes you asked for', kk: '«тағы бес минут» деген таңды' },
+      { ru: 'пять минут, выпрошенные у будильника', en: 'those five more minutes you asked for', kk: '«тағы бес минут» деген таңды' },
       { ru: 'всё лето, но только с чеком', en: 'a whole summer, but only with a receipt', kk: 'бүкіл жазды, бірақ чегі болса' },
     ],
   },
@@ -437,7 +439,7 @@ const PROMPTS = [
       kk: ['құм', 'мұз', 'түйе', 'желпуіш', 'кактус', 'көйлек'],
     },
     ready: [
-      { ru: 'продаёт воспоминания о снеге', en: 'sells memories of snow', kk: 'қар туралы естелік айтып отырады' },
+      { ru: 'лепит снеговиков из песка, морковку носит с собой', en: 'builds sandmen and brings its own carrots', kk: 'құмнан аққала жасап, сәбізін өзімен алып жүреді' },
       { ru: 'учит верблюда скользить на животе', en: 'is teaching a camel to belly slide', kk: 'түйеге ішпен сырғанауды үйретіп жүр' },
       { ru: 'единственный, кто одет на вечер', en: 'is always the only one dressed for dinner', kk: 'кешкі асқа сәнді киінген жалғыз өзі' },
       { ru: 'обнимает кондиционер и зовёт его мамой', en: 'hugs the air conditioner and calls it Mom', kk: 'салқындатқышты құшақтап, «апа» дейді' },
@@ -478,9 +480,9 @@ const PROMPTS = [
     },
     ready: [
       { ru: 'послушать, как ты с ними разговариваешь', en: 'hear you talk to them nicely', kk: 'сенің өздерімен сөйлескеніңді тыңдағысы келеді' },
-      { ru: 'найтись там, где ты уже смотрел', en: 'turn up in the place you already checked', kk: 'сен қарап қойған жерден табылғанды ұнатады' },
+      { ru: 'найтись там, где уже искали', en: 'turn up in the place you already checked', kk: 'сен қарап қойған жерден табылғанды ұнатады' },
       { ru: 'проверить, умеешь ли ты лазить в окно', en: 'see whether you can climb through a window', kk: 'терезеден кіре аласың ба, соны тексереді' },
-      { ru: 'подольше побыть дома', en: 'get one more hour at home', kk: 'үйде тағы бір сағат жатқысы келеді' },
+      { ru: 'узнать, кого ты обвинишь первым', en: 'find out who you blame first', kk: 'алдымен кімді кінәлайтыныңды білгісі келеді' },
     ],
   },
   {
@@ -558,9 +560,9 @@ const PROMPTS = [
     },
     ready: [
       { ru: 'второй диван, поменьше', en: 'a second, smaller sofa', kk: 'кішірек тағы бір диван' },
-      { ru: 'гость с новогоднего вечера', en: 'a guest from the New Year\'s party', kk: 'Жаңа жылдан қалған қонақ' },
+      { ru: 'гость с новогоднего вечера', en: 'a guest from the New Year\'s party', kk: 'былтырғы Жаңа жылдан қалған қонақ' },
       { ru: 'пульт от телевизора, которого больше нет', en: 'the remote to a TV we no longer own', kk: 'баяғыда лақтырылған теледидардың пульті' },
-      { ru: 'конец той самой истории, что ты не дорассказал', en: 'the end of a story you never finished', kk: 'сен аяқтамай кеткен әңгіменің соңы' },
+      { ru: 'конец истории, которую никто не дослушал', en: 'the end of a story you never finished', kk: 'сен аяқтамай кеткен әңгіменің соңы' },
     ],
   },
   {
@@ -700,7 +702,7 @@ const PROMPTS = [
       { ru: 'туристы так хорошо сели для фото', en: 'the tourists had just found a nice spot to sit', kk: 'туристер суретке түсуге жаңа ғана жайғасты' },
       { ru: 'забыл, на чём остановился', en: 'it forgot where it left off', kk: 'қай жерге тоқтағанын ұмытып қалды' },
       { ru: 'считал до десяти и сбился', en: 'it was counting to ten and lost its place', kk: 'онға дейін санап, жаңылып кетті' },
-      { ru: 'копил на что-то особенное', en: 'it\'s saving up for something special', kk: 'ерекше бір күнге сақтап жүр' },
+      { ru: 'никто вежливо не попросил', en: 'nobody asked it nicely', kk: 'ешкім жақсылап сұраған жоқ' },
     ],
   },
   {
@@ -818,7 +820,7 @@ const PROMPTS = [
     },
     ready: [
       { ru: 'микроволновка, но всегда на одной ноте', en: 'the microwave, though it only knows one note', kk: 'микротолқынды пеш, бірақ білетіні бір ғана нота' },
-      { ru: 'чайник, пока его не снимут с плиты', en: 'the kettle, until someone takes it off the heat', kk: 'шәйнек, оттан алғанша тоқтамайды' },
+      { ru: 'лук на тёрке, весь зал в слезах', en: 'an onion on the grater, not a dry eye in the house', kk: 'үккіштегі пияз, бүкіл зал жылап отыр' },
       { ru: 'холодильник, он гудит с самого детства', en: 'the fridge, humming since the day we met', kk: 'тоңазытқыш, туғалы ыңылдап келеді' },
       { ru: 'крышка, упавшая в три часа ночи', en: 'a lid dropped at three in the morning', kk: 'түнгі үште жерге түскен қақпақ' },
     ],
@@ -1117,7 +1119,7 @@ const PROMPTS = [
       kk: ['жақтау', 'жуынатын бөлме', 'щётка', 'бу', 'дүйсенбі', 'көзқарас'],
     },
     ready: [
-      { ru: 'титры', en: 'the end credits', kk: 'фильм соңындағы жазулар' },
+      { ru: 'мой затылок, ему тоже не хотелось смотреть', en: 'the back of my head, it couldn\'t face me either', kk: 'желкемді, оның да маған қарағысы келмепті' },
       { ru: 'вчерашнюю запись, сегодня у него выходной', en: 'a rerun from yesterday, it\'s off today', kk: 'кешегі жазба, айна бүгін демалыста' },
       { ru: 'дорогу обратно в кровать', en: 'directions back to bed', kk: 'төсекке қайту жолы' },
       { ru: 'того, кто уже выпил кофе', en: 'someone who\'d already had coffee', kk: 'кофесін ішіп алған басқа біреу' },
@@ -1297,7 +1299,7 @@ const PROMPTS = [
       kk: ['қолғап', 'қолшатыр', 'қақпақ', 'түйреуіш', 'қалам', 'тақ'],
     },
     ready: [
-      { ru: 'левые перчатки, правые в оппозиции', en: 'the left gloves, and the right ones keep arguing', kk: 'сол қолғаптар, оң қолғаптар үнемі дауласады' },
+      { ru: 'одинокие перчатки, пары остались у хозяев', en: 'the gloves, still waiting for their other halves', kk: 'сыңар қолғаптар, жұптары иесінде қалып қойған' },
       { ru: 'крышки от контейнеров, гордые и одинокие', en: 'container lids, proud and single', kk: 'контейнер қақпақтары, тәкаппар әрі жалғыз' },
       { ru: 'ручки, которые дали «на секунду»', en: 'all the pens someone borrowed "for a second"', kk: '«бір секундқа» деп алған қаламдар' },
       { ru: 'зонты, у них лучшая территория под дождём', en: 'umbrellas, since they own the rainy side', kk: 'қолшатырлар, жаңбырлы жақ солардікі' },
@@ -1339,7 +1341,7 @@ const PROMPTS = [
     ready: [
       { ru: 'зацепилась за чужую, еле разошлись', en: 'it got tangled up with somebody else\'s', kk: 'біреудің көлеңкесіне шырмалып қалдым' },
       { ru: 'в полдень ей почти негде поместиться', en: 'it\'s hard to get going before the sun does', kk: 'күн шықпай, орнымнан тұру қиын' },
-      { ru: 'споткнулась о бордюр, а ты даже не заметил', en: 'it tripped on a curb and you just kept walking', kk: 'жиекке сүріндім, сен байқамадың да' },
+      { ru: 'споткнулась о бордюр, а ты идёшь дальше', en: 'it tripped on a curb and you just kept walking', kk: 'жиекке сүріндім, сен байқамадың да' },
       { ru: 'шла за другим, у вас похожие куртки', en: 'it had followed the wrong person, same jacket', kk: 'басқа біреуге еріп кетіппін, күртелерің бірдей' },
     ],
   },
@@ -1449,7 +1451,7 @@ const WARMUPS = [
   },
   {
     id: 'hedgehog',
-    text: { ru: 'Ёжик на массаже попросил…', en: 'At the massage parlor, the hedgehog asked for…', kk: 'Кірпі массажға келіп, өтінді…' },
+    text: { ru: 'Ёжик на массаже попросил…', en: 'At the spa, the hedgehog asked for…', kk: 'Кірпі массажға келіп, өтінді…' },
     ready: [
       { ru: 'только без резких движений, ради вас же', en: 'no sudden moves, for your own sake', kk: 'қатты қозғалмаңыз, өзіңізге жақсы болады' },
       { ru: 'начать с животика', en: 'the belly side, please', kk: 'қарын жағымнан бастаңызшы' },
@@ -1489,7 +1491,7 @@ const WARMUPS = [
   },
   {
     id: 'genie',
-    text: { ru: 'Джинн из термоса исполняет…', en: 'The genie in the thermos grants…', kk: 'Термостан шыққан жын орындайтыны…' },
+    text: { ru: 'Джинн из термоса исполняет…', en: 'The genie in the thermos grants…', kk: 'Термостан шыққан жынның орындайтыны…' },
     ready: [
       { ru: 'одно желание, зато горячее', en: 'one wish, but it stays warm for hours', kk: 'бір ғана тілек, бірақ ыстық күйінде' },
       { ru: 'всё, что поместится в триста миллилитров', en: 'anything that fits in twelve ounces', kk: 'үш жүз миллилитрге сыйғанның бәрі' },
@@ -1513,7 +1515,7 @@ const WARMUPS = [
     ready: [
       { ru: 'услышала свою песню', en: 'they\'re playing its song', kk: 'сүйікті әні қосылды' },
       { ru: 'хочет посмотреть квартиру', en: 'it wants to see the rest of the house', kk: 'үйдің қалған жағын көргісі келеді' },
-      { ru: 'ты положил кроссовки, а она не бегает', en: 'you gave it sneakers, what did you expect', kk: 'кроссовка салып бердің, енді жүгірмей қайтсін' },
+      { ru: 'ей дали кроссовки, а она не бегает', en: 'you gave it sneakers, what did you expect', kk: 'кроссовка салып бердің, енді жүгірмей қайтсін' },
       { ru: 'сбегает вслед за носком', en: 'it\'s going after that sock', kk: 'қашып кеткен шұлықтың соңынан түсті' },
     ],
   },
@@ -1563,8 +1565,8 @@ const WARMUPS = [
     ready: [
       { ru: 'ходит по комнате на уровне коленей и грустит', en: 'drifts around at knee height, sighing', kk: 'тізе тұсында мұңайып қалқып жүреді' },
       { ru: 'прячется за шкафом до следующего года', en: 'waits in the hallway to scare you at night', kk: 'түнде сені шошыту үшін дәлізде күтіп тұрады' },
-      { ru: 'тихо летит туда, где тебя испугает', en: 'pretends to be a lamp', kk: 'люстра болып тұра қалады' },
-      { ru: 'делает вид, что он люстра', en: 'has started following people from room to room', kk: 'бөлмеден бөлмеге адамдардың соңынан ереді' },
+      { ru: 'тихо летит туда, где тебя испугает', en: 'begs you to move the cactus to another room', kk: 'кактусты басқа бөлмеге апарыңдаршы деп жалынады' },
+      { ru: 'просит убрать кактус в другую комнату', en: 'has started following people from room to room', kk: 'бөлмеден бөлмеге адамдардың соңынан ереді' },
     ],
   },
   {
@@ -1604,7 +1606,7 @@ const WARMUPS = [
       { ru: 'держит на себе весь план на неделю', en: 'it\'s holding the whole week together', kk: 'бүкіл аптаның жоспарын мен ұстап тұрмын' },
       { ru: 'единственный из семьи был на море', en: 'it\'s the only one here who\'s been to the beach', kk: 'осы үйден теңізге барған жалғыз менмін' },
       { ru: 'ни разу не упал, если не хлопать', en: 'it has never fallen, unless you slam the door', kk: 'есікті тарс жаппаса, ешқашан құламаймын' },
-      { ru: 'притягивает хотя бы скрепки', en: 'it attracts at least paper clips', kk: 'тым болмаса қыстырғыштарды тартамын' },
+      { ru: 'однажды удержал кота', en: 'it once held the cat', kk: 'бірде мысықты да ұстап тұрғанмын' },
     ],
   },
   {
@@ -1612,7 +1614,7 @@ const WARMUPS = [
     text: { ru: 'Комар в три часа ночи хочет сказать…', en: 'At three in the morning, the mosquito just wants to say…', kk: 'Түнгі үште маса айтқысы келеді…' },
     ready: [
       { ru: 'я не кусаться, я поговорить', en: 'I\'m not here to bite, I\'m here to talk', kk: 'мен шағуға емес, сөйлесуге келдім' },
-      { ru: 'ты включил свет, а я уже в другом месте', en: 'you turned on the light and I\'ve already moved', kk: 'шамды жақтың, ал мен басқа жердемін' },
+      { ru: 'свет горит, а я уже в другом месте', en: 'you turned on the light and I\'ve already moved', kk: 'шамды жақтың, ал мен басқа жердемін' },
       { ru: 'спой со мной, одному скучно', en: 'sing along, it\'s lonely up here', kk: 'қосылып айтшы, жалғыз зерігіп кеттім' },
       { ru: 'подушка на голове не аргумент', en: 'a pillow over the ear is not an answer', kk: 'басыңа жастық басқаның дәлел емес' },
     ],
@@ -1622,7 +1624,7 @@ const WARMUPS = [
     text: { ru: 'Чемодан не закрывается, потому что…', en: 'The suitcase won\'t close because…', kk: 'Чемодан жабылмай тұр, өйткені…' },
     ready: [
       { ru: 'в нём едет кот, и он не выйдет', en: 'the cat is going too, end of discussion', kk: 'ішінде мысық отыр, шықпайды' },
-      { ru: 'ты взял утюг «на всякий случай»', en: 'you packed an iron "just in case"', kk: '«керек болып қалар» деп үтік салдың' },
+      { ru: 'внутри утюг «на всякий случай»', en: 'you packed an iron "just in case"', kk: '«керек болып қалар» деп үтік салдың' },
       { ru: 'сам ещё не решил, едет ли', en: 'it hasn\'t decided whether it\'s coming', kk: 'баратынын өзі әлі шешкен жоқ' },
       { ru: 'свитер вдохнул и держит воздух', en: 'a sweater took a deep breath and held it', kk: 'жемпір дем алып, жібермей тұр' },
     ],
@@ -1631,7 +1633,7 @@ const WARMUPS = [
     id: 'lamp',
     text: { ru: 'Настольная лампа моргнула дважды. Это значит…', en: 'The desk lamp blinked twice. That means…', kk: 'Үстел шамы екі рет жыпылықтады. Мұның мәні…' },
     ready: [
-      { ru: '«да», а вопрос ты сам знаешь', en: '"yes", and you know the question', kk: '«иә», ал сұрағын өзің білесің' },
+      { ru: '«да», а вопрос тебе известен', en: '"yes", and you know the question', kk: '«иә», ал сұрағын өзің білесің' },
       { ru: 'пора спать, и это не просьба', en: 'go to bed, and it isn\'t asking', kk: 'ұйықтайтын уақыт болды, бұл өтініш емес' },
       { ru: 'она подмигивала торшеру, не тебе', en: 'it was winking at the floor lamp, not you', kk: 'ол саған емес, еденшамға көз қысты' },
       { ru: 'кто-то внутри меняет смену', en: 'the night shift just came on', kk: 'ішінде ауысым ауысып жатыр' },
@@ -1654,12 +1656,12 @@ const WARMUPS = [
       { ru: '«доедай, потом поговорим»', en: '"finish chewing and we\'ll talk"', kk: '«жеп бол, сосын сөйлесеміз»' },
       { ru: '«предыдущее предсказание неверно»', en: '"please ignore the previous cookie"', kk: '«алдыңғы болжам қате»' },
       { ru: '«оглянись, там тоже печенье»', en: '"look behind you, more cookies"', kk: '«артыңа қара, онда да печенье бар»' },
-      { ru: '«сдача», и три крошки', en: '"help, I\'m in a very small room"', kk: '«көмектесіңдер, мұнда өте тар»' },
+      { ru: '«помогите, тут очень тесно»', en: '"help, I\'m in a very small room"', kk: '«көмектесіңдер, мұнда өте тар»' },
     ],
   },
   {
     id: 'astronaut',
-    text: { ru: 'Космонавт забыл дома…', en: 'The astronaut left at home…', kk: 'Ғарышкер үйде ұмытып кеткені…' },
+    text: { ru: 'Космонавт забыл дома…', en: 'The astronaut left at home…', kk: 'Ғарышкердің үйде ұмытып кеткені…' },
     ready: [
       { ru: 'бутерброд, теперь смотрит на него с орбиты', en: 'a sandwich, and can almost see it from orbit', kk: 'бутерброд, енді оған орбитадан қарап отыр' },
       { ru: 'выключить свет, и его видно из космоса', en: 'the lights on, and yes, they\'re visible from space', kk: 'шамды сөндіру, жарығы ғарыштан көрініп тұр' },
@@ -1703,8 +1705,8 @@ const WARMUPS = [
     ready: [
       { ru: 'луна тоже любит покачаться', en: 'the moon likes a turn too', kk: 'айдың да тербелгісі келеді' },
       { ru: 'рассказывают горке, кто сегодня боялся', en: 'it\'s telling the slide who got scared today', kk: 'бүгін кім қорыққанын сырғанаққа айтып жатыр' },
-      { ru: 'репетируют скрипку', en: 'it\'s practicing the violin', kk: 'скрипка үйреніп жүр' },
-      { ru: 'зовут тебя, ты обещал ещё разок', en: 'you did promise it one more go', kk: 'тағы бір тебемін деп уәде бергенсің' },
+      { ru: 'ветер сел и не слезает', en: 'the wind got on and won\'t get off', kk: 'жел мініп алып, түспей отыр' },
+      { ru: 'зовут тебя, был уговор ещё на разок', en: 'you did promise it one more go', kk: 'тағы бір тебемін деп уәде бергенсің' },
     ],
   },
   {
@@ -1749,7 +1751,7 @@ const WARMUPS = [
   },
   {
     id: 'kangaroo',
-    text: { ru: 'Кенгуру потеряла в сумке…', en: 'Somewhere in her pouch, the kangaroo has lost…', kk: 'Кенгуру қалтасынан таппай жүргені…' },
+    text: { ru: 'Кенгуру потеряла в сумке…', en: 'Somewhere in her pouch, the kangaroo has lost…', kk: 'Кенгурудың қалтасынан таппай жүргені…' },
     ready: [
       { ru: 'ключи, бутерброд и младшего', en: 'the keys, a sandwich and the youngest', kk: 'кілті, бутерброды және кенжесі' },
       { ru: 'чек, без которого не принимают обратно', en: 'a receipt from three winters ago', kk: 'былтырғы қыстың чегі' },
