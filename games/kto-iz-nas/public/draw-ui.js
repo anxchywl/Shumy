@@ -21,42 +21,45 @@ GameModes.draw = (() => {
     <span id="sketchRound"></span>
     <span class="sketch-clock" id="sketchClock"></span>
   </div>
-  <div class="sketch-layout">
+  <div class="sketch-layout" id="sketchLayout">
     <div class="sketch-stage">
       <div class="sketch-heading">
-        <small id="sketchAnswerLabel" data-text="sketchAnswer" hidden>Было загадано</small>
+        <small id="sketchLabel" hidden></small>
         <h1 id="sketchTitle" aria-live="polite"></h1>
         <span class="sketch-mask" id="sketchClue"></span>
+        <p id="sketchNote" hidden></p>
       </div>
-      <p id="sketchIntroRule" data-text="sketchRule" hidden></p>
-      <div class="tv-paper" id="sketchPaper">
-        <canvas class="sketch-board" id="sketchCanvas" width="960" height="600" aria-label="Рисунок раунда" data-label="roundDrawing"></canvas>
-        <p id="sketchPaperStatus" hidden></p>
-      </div>
+      <div class="sketch-papers" id="sketchPapers"></div>
+      <div class="sketch-wall" id="sketchWall" hidden></div>
     </div>
-    <aside class="sketch-route">
-      <p id="sketchRule"></p>
-      <ul class="sketch-teasers" id="sketchTeasers"></ul>
-      <div id="sketchFirst"></div>
+    <aside class="sketch-route" id="sketchRoute">
       <p id="sketchCount"></p>
       <div class="sketch-solvers" id="sketchSolvers"></div>
+      <ul class="sketch-reactions" id="sketchReactions"></ul>
       <p id="sketchNext"></p>
     </aside>
   </div>
-  <div class="bar"><button class="btn" id="sketchAdvance" data-transition><span id="sketchAdvanceLabel"></span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button></div>
+  <div class="bar">
+    <button class="btn quiet" id="sketchMisses" data-text="sketchHideMisses"></button>
+    <button class="btn quiet" id="sketchVoid" data-text="sketchVoid"></button>
+    <button class="btn" id="sketchAdvance" data-transition><span id="sketchAdvanceLabel"></span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button>
+  </div>
 </section>`;
   const phoneScreen = `
 <section id="sketch" hidden>
   <div class="sketch-top"><span class="sketch-kicker" id="drawRound"></span><span id="drawTotal"></span><span class="sketch-clock" id="drawClock"></span></div>
   <h1 class="sketch-title" id="drawHeading"></h1>
-  <div id="drawClue"></div>
+  <div class="sketch-mask" id="drawClue"></div>
   <p class="muted" id="drawRule"></p>
-  <canvas class="sketch-board" id="drawCanvas" width="960" height="600" aria-label="Рисунок раунда"></canvas>
+  <p id="drawMisses" hidden></p>
+  <div class="draw-answers" id="drawChoices" hidden></div>
+  <canvas class="sketch-board" id="drawCanvas" width="960" height="600" data-i18n-aria-label="roundDrawing"></canvas>
   <div id="drawTools" hidden>
-    <div class="brush-tools palette" id="palette" aria-label="Цвет кисти"></div>
-    <div class="brush-tools" style="margin-top:.5rem">
-      <button type="button" id="drawWidth">Средняя кисть</button>
-      <button type="button" id="drawClear">Очистить</button>
+    <div class="brush-tools palette" id="palette" role="group" data-i18n-aria-label="drawPalette"></div>
+    <div class="brush-tools" id="drawActions">
+      <button type="button" id="drawWidth"></button>
+      <button type="button" id="drawUndo" data-i18n="drawUndo">Отменить</button>
+      <button type="button" id="drawClear" data-i18n="drawClear">Очистить</button>
     </div>
   </div>
   <form class="draw-form" id="guessForm" hidden>
@@ -65,252 +68,478 @@ GameModes.draw = (() => {
     <button id="guessButton" data-i18n="drawSend">Отправить</button>
   </form>
   <p class="muted" id="guessFeedback" role="status"></p>
+  <div class="draw-answers" id="drawAnswers" hidden></div>
+  <div class="sketch-papers" id="drawPapers" hidden></div>
+  <div class="draw-pages" id="drawPages" hidden></div>
 </section>`;
 
+  const REACTIONS = {
+    ru: ['Узнаю', 'Что это?', 'Смело'],
+    en: ['I see it', 'What is it?', 'Bold'],
+    kk: ['Танып тұрмын', 'Бұл не?', 'Батыл'],
+  };
   const hostText = {
     ru: {
       game: 'Рисуй и угадывай',
       roundDrawing: 'Рисунок раунда',
-      sketchRule: 'Один рисует слово. Остальные отправляют догадки с телефонов.',
-      sketchIntro: 'Первый ход — {name}',
-      sketchSuspense: 'Что на рисунке?',
-      sketchFirst: 'Первый верный ответ — {name}',
-      sketchNobody: 'Никто не угадал',
-      sketchLastGuess: 'Скажи свою догадку вслух!',
-      sketchAnswer: 'Было загадано',
-      sketchTeasers: 'Версии игроков',
-      sketchNext: 'Дальше рисует {name}',
-      sketchFinal: 'Дальше — итоги',
+      sketchRule: 'Рисуй без букв, остальные угадывают',
+      sketchBy: 'Рисует {name}',
+      sketchByPair: 'Рисуют {name}',
       sketchStarting: 'Художник готовится рисовать',
-      sketchOffline: 'Художник потерял связь',
+      sketchOffline: 'Ждём связь',
+      sketchCount: 'Угадали: {count} из {total}',
+      sketchMore: 'и ещё {count}',
+      sketchMissLabel: 'Чья-то версия',
+      sketchSuspense: 'Что здесь?',
+      sketchAnswer: 'Было загадано',
+      sketchFirst: 'Первый верный ответ: {name}',
+      sketchNobody: 'Загадка устояла',
+      sketchNext: 'Дальше рисует {name}',
+      sketchNextPair: 'Дальше рисуют {name}',
+      sketchToGallery: 'Дальше все рисунки',
       sketchFinish: 'Завершить ход',
-      turn: 'Ход {round} из {total}',
-      drawBy: 'Рисует {name}',
-      solved: 'Угадали: {count} из {total}',
-      artistPoints: 'Художнику +{points}',
-      nextTurn: 'Следующий ход',
+      sketchNextTurn: 'Следующий ход',
+      sketchHideMisses: 'Скрыть промахи',
+      sketchVoid: 'Снять ход',
+      sketchTurn: 'Ход {round} из {total}',
+      sketchGallery: 'Рисунки партии',
+      sketchVote: 'Отметь любимый ход на телефоне',
+      sketchVoted: 'Отметили: {count} из {total}',
+      sketchToResults: 'Показать итоги',
+      sketchFavorite: 'Любимый ход',
+      sketchFavorites: 'Любимые ходы',
+      sketchFavoriteNote: 'Любимый ход: {turns}',
+      sketchWait: 'Ждём ещё одного игрока',
+      sketchWaitNote: 'Если никто не вернётся, покажем итоги',
     },
     en: {
       game: 'Draw and guess',
       roundDrawing: 'Round drawing',
-      sketchRule: 'One player draws the word. Everyone else sends guesses from their phones.',
-      sketchIntro: 'First to draw — {name}',
-      sketchSuspense: 'What’s in the drawing?',
-      sketchFirst: 'First to guess — {name}',
-      sketchNobody: 'Nobody guessed it',
-      sketchLastGuess: 'Say your guess out loud!',
-      sketchAnswer: 'The word was',
-      sketchTeasers: 'Players’ guesses',
+      sketchRule: 'Draw without letters while everyone else guesses',
+      sketchBy: '{name} is drawing',
+      sketchByPair: '{name} are drawing',
+      sketchStarting: 'The artist is getting ready',
+      sketchOffline: 'Waiting for connection',
+      sketchCount: 'Guessed: {count} of {total}',
+      sketchMore: 'and {count} more',
+      sketchMissLabel: 'Somebody saw',
+      sketchSuspense: 'What is this?',
+      sketchAnswer: 'It was',
+      sketchFirst: 'First to guess: {name}',
+      sketchNobody: 'The drawing kept its secret',
       sketchNext: 'Next to draw: {name}',
-      sketchFinal: 'Up next: results',
-      sketchStarting: 'The artist is getting ready to draw',
-      sketchOffline: 'The artist lost connection',
+      sketchNextPair: 'Next to draw: {name}',
+      sketchToGallery: 'Next: all the drawings',
       sketchFinish: 'End turn',
-      turn: 'Turn {round} of {total}',
-      drawBy: '{name} is drawing',
-      solved: 'Guessed: {count} of {total}',
-      artistPoints: 'Artist +{points}',
-      nextTurn: 'Next turn',
+      sketchNextTurn: 'Next turn',
+      sketchHideMisses: 'Hide wrong guesses',
+      sketchVoid: 'Cancel this turn',
+      sketchTurn: 'Turn {round} of {total}',
+      sketchGallery: 'Drawings of the game',
+      sketchVote: 'Pick your favorite turn on your phone',
+      sketchVoted: 'Picked: {count} of {total}',
+      sketchToResults: 'Show results',
+      sketchFavorite: 'Favorite turn',
+      sketchFavorites: 'Favorite turns',
+      sketchFavoriteNote: 'Favorite turn: {turns}',
+      sketchWait: 'Waiting for one more player',
+      sketchWaitNote: 'If nobody comes back, we’ll show the results',
     },
     kk: {
       game: 'Сурет сал да тап',
       roundDrawing: 'Раунд суреті',
-      sketchRule: 'Бір ойыншы сөздің суретін салады. Қалғандары болжамын телефоннан жібереді.',
-      sketchIntro: 'Алғашқы кезек — {name}',
-      sketchSuspense: 'Суретте не бар?',
-      sketchFirst: 'Алғашқы дұрыс жауап — {name}',
-      sketchNobody: 'Ешкім таппады',
-      sketchLastGuess: 'Болжамыңды дауыстап айт!',
+      sketchRule: 'Әріпсіз сурет сал, қалғандары табады',
+      sketchBy: '{name} сурет салып жатыр',
+      sketchByPair: '{name} сурет салып жатыр',
+      sketchStarting: 'Суретші дайындалып жатыр',
+      sketchOffline: 'Байланысты күтіп тұрмыз',
+      sketchCount: 'Тапты: {count}/{total}',
+      sketchMore: 'тағы {count}',
+      sketchMissLabel: 'Біреудің болжамы',
+      sketchSuspense: 'Мұнда не бар?',
       sketchAnswer: 'Жасырылған сөз',
-      sketchTeasers: 'Ойыншылардың болжамдары',
-      sketchNext: 'Келесі суретші — {name}',
-      sketchFinal: 'Келесі — қорытынды',
-      sketchStarting: 'Суретші сурет салуға дайындалып жатыр',
-      sketchOffline: 'Суретші байланысын жоғалтты',
+      sketchFirst: 'Алғашқы дұрыс жауап: {name}',
+      sketchNobody: 'Жұмбақ шешілмеді',
+      sketchNext: 'Келесі суретші: {name}',
+      sketchNextPair: 'Келесі суретшілер: {name}',
+      sketchToGallery: 'Енді барлық суреттер',
       sketchFinish: 'Кезекті аяқтау',
-      turn: '{total}-ден {round}-кезек',
-      drawBy: '{name} сурет салып жатыр',
-      solved: 'Тапты: {count}/{total}',
-      artistPoints: 'Суретшіге +{points}',
-      nextTurn: 'Келесі кезек',
+      sketchNextTurn: 'Келесі кезек',
+      sketchHideMisses: 'Қате болжамды жасыру',
+      sketchVoid: 'Кезекті алып тастау',
+      sketchTurn: '{total} кезектің {round}-кезегі',
+      sketchGallery: 'Ойындағы суреттер',
+      sketchVote: 'Телефоннан ең ұнаған кезекті белгіле',
+      sketchVoted: 'Белгіледі: {count}/{total}',
+      sketchToResults: 'Қорытындыны көрсету',
+      sketchFavorite: 'Ең ұнаған кезек',
+      sketchFavorites: 'Ең ұнаған кезектер',
+      sketchFavoriteNote: 'Ең ұнаған кезек: {turns}',
+      sketchWait: 'Тағы бір ойыншыны күтіп тұрмыз',
+      sketchWaitNote: 'Ешкім оралмаса, қорытындыны көрсетеміз',
     },
   };
   const phoneText = {
     ru: {
-      drawRule: 'Нарисуй слово без букв и цифр, чтобы его угадали.',
-      guessRule: 'Смотри на рисунок и отправь догадку.',
-      drawGuessPublic: 'Догадки могут появиться на ТВ.',
-      drawRevealWait: 'Скоро откроем слово на общем экране',
-      drawRevealed: 'Было загадано «{word}»',
-      drawPointsWait: 'Скоро покажем очки.',
-      drawRound: 'Ход {round} из {total}',
-      drawFirst: 'Ты рисуешь первым',
-      drawFirstArtist: '{name} рисует первым',
+      roundDrawing: 'Рисунок раунда',
       drawBy: 'Рисует {name}',
-      drawSecret: 'Нарисуй «{word}»',
-      drawSoon: 'Ход скоро начнётся.',
+      drawByPair: 'Рисуют {name}',
+      drawIntroRule: 'Смотри на рисунок и пиши догадки.',
+      drawPick: 'Что нарисуешь?',
+      drawPartnerPicks: 'Ты рисуешь в паре. Слово выбирает {name}',
+      drawSoonRule: 'Скоро начнём. Рисуй без букв и цифр.',
+      drawSoonPair: 'Скоро начнём. Одно слово на двоих, у каждого свой холст.',
+      drawRule: 'Рисуй без букв и цифр.',
+      drawMisses: 'Думают, что это: {list}',
+      drawWait: 'Ждём ещё одного игрока',
+      drawWaitRule: 'Если никто не вернётся, покажем итоги.',
+      drawRevealWait: 'Сейчас откроем слово на ТВ',
+      drawRevealed: 'Было загадано «{word}»',
+      drawRound: 'Ход {round} из {total}',
       drawOffline: 'Ждём связь, затем можно продолжить рисунок.',
+      drawOtherDevice: 'Рисунок открыт на другом твоём экране.',
       drawGuessOffline: 'Ждём связь. Твой текст останется в поле.',
       drawGuessLabel: 'Твоя догадка',
       drawSend: 'Отправить',
-      drawSending: 'Отправляем догадку…',
+      drawSending: 'Отправляем догадку',
       drawRetry: 'Не удалось отправить. Попробуй ещё раз.',
       drawMiss: 'Мимо. Попробуй ещё.',
-      drawCorrect: 'Ты угадал!',
-      drawSolved: 'Ты угадал! +{gain}. Ждём остальных.',
+      drawClose: 'Уже близко. Назови всё, что видишь.',
+      drawSolved: 'Верно, +{gain}',
+      drawPickMiss: 'Отметь самый смешной промах, его увидят на ТВ.',
+      drawReact: 'Скажи художнику, что думаешь.',
       drawTotal: 'Очки {score}',
-      drawScore: 'За ход +{gain}.',
-      drawAudience: 'Смотри ход. Сыграешь в следующей партии.',
+      drawScore: 'За ход +{gain}',
+      drawGallery: 'Отметь любимый ход',
+      drawGalleryRule: 'Свой ход отметить нельзя.',
+      drawGalleryPair: 'Рисунки партии',
+      drawVoted: 'Выбор принят, его можно поменять.',
+      drawMine: 'Твой ход',
+      drawFavorite: 'Любимый ход',
+      drawFavorites: 'Любимые ходы',
+      drawFull: 'Холст заполнен. Отмени линию или очисти его.',
+      drawUndo: 'Отменить',
+      drawClear: 'Очистить',
+      drawPalette: 'Цвет кисти',
+      drawColors: 'Чёрный,Красный,Жёлтый,Зелёный,Синий,Фиолетовый,Ластик',
+      drawThin: 'Тонкая кисть',
+      drawMedium: 'Средняя кисть',
+      drawThick: 'Толстая кисть',
     },
     en: {
-      drawRule: 'Draw the word so others can guess it. Keep letters and numbers off the canvas.',
-      guessRule: 'Look at the drawing and send a guess.',
-      drawGuessPublic: 'Guesses may appear on the TV.',
-      drawRevealWait: 'The shared screen will reveal the word soon',
-      drawRevealed: 'The word was “{word}”',
-      drawPointsWait: 'Points are coming up.',
-      drawRound: 'Turn {round} of {total}',
-      drawFirst: 'You draw first',
-      drawFirstArtist: '{name} draws first',
+      roundDrawing: 'Round drawing',
       drawBy: '{name} is drawing',
-      drawSecret: 'Draw “{word}”',
-      drawSoon: 'The turn is about to start.',
+      drawByPair: '{name} are drawing',
+      drawIntroRule: 'Watch the drawing and type your guesses.',
+      drawPick: 'What will you draw?',
+      drawPartnerPicks: 'You draw as a pair. {name} picks the word',
+      drawSoonRule: 'Starting soon. No letters or numbers.',
+      drawSoonPair: 'Starting soon. One word for two, a canvas for each.',
+      drawRule: 'No letters or numbers.',
+      drawMisses: 'They think it’s: {list}',
+      drawWait: 'Waiting for one more player',
+      drawWaitRule: 'If nobody comes back, we’ll show the results.',
+      drawRevealWait: 'The TV is about to reveal it',
+      drawRevealed: 'It was “{word}”',
+      drawRound: 'Turn {round} of {total}',
       drawOffline: 'Reconnecting so you can keep drawing.',
+      drawOtherDevice: 'Your canvas is open on another screen.',
       drawGuessOffline: 'Reconnecting. Your guess stays in the field.',
       drawGuessLabel: 'Your guess',
       drawSend: 'Send',
-      drawSending: 'Sending your guess…',
+      drawSending: 'Sending your guess',
       drawRetry: 'Your guess couldn’t be sent. Try again.',
-      drawMiss: 'Try another guess.',
-      drawCorrect: 'You got it!',
-      drawSolved: 'You got it! +{gain}. Wait for the others.',
+      drawMiss: 'Not that. Try another guess.',
+      drawClose: 'So close. Name everything you see.',
+      drawSolved: 'Correct, +{gain}',
+      drawPickMiss: 'Pick the funniest wrong guess for the TV.',
+      drawReact: 'Tell the artist what you think.',
       drawTotal: 'Score {score}',
-      drawScore: 'Turn +{gain}.',
-      drawAudience: 'Watch this turn. You can play in the next game.',
+      drawScore: 'This turn +{gain}',
+      drawGallery: 'Pick your favorite turn',
+      drawGalleryRule: 'You can’t pick your own.',
+      drawGalleryPair: 'Drawings of the game',
+      drawVoted: 'Got it. You can still change your pick.',
+      drawMine: 'Your turn',
+      drawFavorite: 'Favorite turn',
+      drawFavorites: 'Favorite turns',
+      drawFull: 'The canvas is full. Undo a line or clear it.',
+      drawUndo: 'Undo',
+      drawClear: 'Clear',
+      drawPalette: 'Brush color',
+      drawColors: 'Black,Red,Yellow,Green,Blue,Purple,Eraser',
+      drawThin: 'Thin brush',
+      drawMedium: 'Medium brush',
+      drawThick: 'Thick brush',
     },
     kk: {
-      drawRule: 'Басқалар табуы үшін сөздің суретін сал. Әріп пен сан қолданба.',
-      guessRule: 'Суретке қара да, болжамыңды жібер.',
-      drawGuessPublic: 'Болжамдар ортақ экранда көрсетілуі мүмкін.',
-      drawRevealWait: 'Жасырылған сөз қазір ортақ экранда ашылады',
-      drawRevealed: 'Жасырылған сөз — «{word}»',
-      drawPointsWait: 'Ұпайларды қазір көрсетеміз.',
-      drawRound: '{total}-ден {round}-кезек',
-      drawFirst: 'Алдымен сен сурет саласың',
-      drawFirstArtist: '{name} бірінші сурет салады',
+      roundDrawing: 'Раунд суреті',
       drawBy: '{name} сурет салып жатыр',
-      drawSecret: '«{word}» сөзінің суретін сал',
-      drawSoon: 'Кезек қазір басталады.',
+      drawByPair: '{name} сурет салып жатыр',
+      drawIntroRule: 'Суретке қарап, болжамыңды жаз.',
+      drawPick: 'Нені саласың?',
+      drawPartnerPicks: 'Екеуің бірге саласыңдар. Сөзді {name} таңдайды',
+      drawSoonRule: 'Қазір бастаймыз. Әріп пен сан жазба.',
+      drawSoonPair: 'Қазір бастаймыз. Сөз ортақ, әркімнің өз парағы бар.',
+      drawRule: 'Әріп пен сан жазба.',
+      drawMisses: 'Олардың ойынша: {list}',
+      drawWait: 'Тағы бір ойыншыны күтіп тұрмыз',
+      drawWaitRule: 'Ешкім оралмаса, қорытындыны көрсетеміз.',
+      drawRevealWait: 'Жауап қазір теледидарда ашылады',
+      drawRevealed: 'Жасырылған сөз: «{word}»',
+      drawRound: '{total} кезектің {round}-кезегі',
       drawOffline: 'Байланыс қалпына келгенде сурет салуды жалғастыра аласың.',
+      drawOtherDevice: 'Сурет сенің басқа экраныңда ашық тұр.',
       drawGuessOffline: 'Қайта қосылып жатырмыз. Болжамың өрісте қалады.',
       drawGuessLabel: 'Болжамың',
-      drawSend: 'Жібер',
-      drawSending: 'Болжам жіберіліп жатыр…',
+      drawSend: 'Жіберу',
+      drawSending: 'Болжам жіберіліп жатыр',
       drawRetry: 'Жіберілмеді. Қайта көр.',
       drawMiss: 'Дұрыс емес. Қайта болжап көр.',
-      drawCorrect: 'Сен таптың!',
-      drawSolved: 'Сен таптың! +{gain}. Қалғандарын күте тұр.',
+      drawClose: 'Жақындап қалдың. Көргеніңнің бәрін ата.',
+      drawSolved: 'Дұрыс, +{gain}',
+      drawPickMiss: 'Ең күлкілі қате болжамды белгіле, ол теледидарда шығады.',
+      drawReact: 'Суретшіге ойыңды айт.',
       drawTotal: 'Ұпай {score}',
-      drawScore: 'Осы кезекте +{gain}.',
-      drawAudience: 'Осы кезекті көре тұр. Келесі ойында ойнайсың.',
+      drawScore: 'Осы кезекте +{gain}',
+      drawGallery: 'Ең ұнаған кезекті белгіле',
+      drawGalleryRule: 'Өз кезегіңді белгілеуге болмайды.',
+      drawGalleryPair: 'Ойындағы суреттер',
+      drawVoted: 'Таңдауың қабылданды, оны өзгертуге болады.',
+      drawMine: 'Сенің кезегің',
+      drawFavorite: 'Ең ұнаған кезек',
+      drawFavorites: 'Ең ұнаған кезектер',
+      drawFull: 'Парақ толды. Бір сызықты қайтар немесе парақты тазала.',
+      drawUndo: 'Қайтару',
+      drawClear: 'Тазалау',
+      drawPalette: 'Қылқалам түсі',
+      drawColors: 'Қара,Қызыл,Сары,Жасыл,Көк,Күлгін,Өшіргіш',
+      drawThin: 'Жіңішке',
+      drawMedium: 'Орташа',
+      drawThick: 'Жуан',
     },
   };
   const t = (locale, key) => hostText[locale][key];
-  let host, phone;
-  let sketchBoard, sketchClock;
-  let sketchInkId = null;
+  const joinNames = (names, locale) => locale === 'kk' ? names.join(' және ') : new Intl.ListFormat(locale).format(names);
+  const listNames = (boards, locale) => joinNames(boards.map(board => board.name), locale);
 
-  function advanceSketch() {
-    const S = host.state();
-    if (S.phase === 'draw' || S.drawing?.showPoints) host.transition('next');
+  // ---------- drawings, the same on both screens ----------
+  const papers = new WeakMap();
+
+  // canvases are rebuilt only when the set of drawings changes
+  function showPapers(container, boards, events, label) {
+    const shown = papers.get(container) ?? [];
+    if (shown.map(paper => paper.id).join() !== boards.map(board => board.id).join()) {
+      for (const paper of shown) paper.close();
+      container.style.setProperty('--papers', boards.length);
+      const next = boards.map(({ id }) => {
+        const figure = document.createElement('figure');
+        const canvas = document.createElement('canvas');
+        const caption = document.createElement('figcaption');
+        Object.assign(canvas, { className: 'sketch-board', width: 960, height: 600 });
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', label);
+        figure.append(canvas, caption);
+        const board = Sketch.board(canvas, events);
+        board.select(id);
+        return { id, figure, caption, close: board.close };
+      });
+      papers.set(container, next);
+      container.replaceChildren(...next.map(paper => paper.figure));
+    }
+    for (const [index, { caption }] of (papers.get(container) ?? []).entries()) {
+      const text = boards[index].caption ?? '';
+      if (caption.textContent !== text) caption.textContent = text;
+      caption.hidden = !text;
+    }
+    const longest = Math.max(0, ...boards.map(board => board.caption?.length ?? 0));
+    container.dataset.captions = longest > 24 / boards.length ? 'long' : longest ? 'short' : 'none';
   }
 
-  function renderSketchPaperStatus() {
-    const { $, t, byId } = host;
-    const S = host.state();
-    const status = $('sketchPaperStatus');
-    const online = byId(S.drawing.artist)?.online;
-    status.hidden = S.phase !== 'draw' || (online && sketchInkId === S.drawing.id);
-    status.textContent = t(online ? 'sketchStarting' : 'sketchOffline');
+  const loading = new Set();
+  // strokes travel once, a screen that missed some asks for the finished drawing
+  function loadPages(pages, events, room) {
+    const strokes = Sketch.strokes(events);
+    for (const { id, size } of pages.flatMap(page => page.boards)) {
+      if (strokes.get(id).length === size || loading.has(id)) continue;
+      loading.add(id);
+      fetch('./api/drawSketch', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room, board: id }), signal: AbortSignal.timeout(4000),
+      }).then(response => response.json()).then(({ segments }) => { if (segments) strokes.put(id, segments); })
+        .catch(() => {}).finally(() => loading.delete(id));
+    }
+  }
+
+  function showPages(container, pages, build, update) {
+    const known = new Map([...container.children].map(node => [node.dataset.page, node]));
+    for (const page of pages) {
+      let node = known.get(page.id);
+      if (!node) {
+        node = build(page);
+        node.dataset.page = page.id;
+        container.append(node);
+      }
+      known.delete(page.id);
+      update(node, page);
+    }
+    for (const node of known.values()) {
+      for (const paper of papers.get(node.querySelector('.sketch-papers')) ?? []) paper.close();
+      node.remove();
+    }
+  }
+
+  // ---------- tv ----------
+  let host;
+  let sketchClock;
+  let hostActive = false;
+  let sketchInk = '';
+
+  const canAdvance = S => S.phase === 'draw' || S.drawing?.step === 'points' || ['draw-vote', 'draw-favorite'].includes(S.phase);
+
+  function advanceSketch() {
+    if (canAdvance(host.state())) host.transition('next');
+  }
+
+  function wallTile() {
+    const tile = document.createElement('figure');
+    tile.className = 'sketch-tile';
+    const sheet = document.createElement('div');
+    sheet.className = 'sketch-papers';
+    const caption = document.createElement('figcaption');
+    caption.append(document.createElement('strong'), document.createElement('span'));
+    tile.append(sheet, caption);
+    return tile;
   }
 
   function renderHost(S) {
-    const { $, t, esc, byId, avatar } = host;
-    sketchBoard.select(S.drawing.id);
+    const { $, t, esc, byId, avatar, locale, events, room } = host;
+    hostActive = true;
     const turn = S.drawing;
-    const route = S.drawRoute;
-    const intro = S.phase === 'draw-intro';
-    const revealed = S.phase === 'draw-result';
-    const artist = route.find(player => player.id === turn.artist);
-    const nextArtist = route.slice(S.round).find(player => byId(player.id)?.online);
-    const guessers = route.filter(player => player.id !== artist.id && (turn.solved.includes(player.id) || byId(player.id)?.online));
-    const showWord = revealed && Boolean(turn.word);
-    const showPoints = turn.showPoints;
-    const teasers = revealed && !showWord ? S.drawTeasers ?? [] : [];
-    $('s-sketch').classList.toggle('is-intro', intro);
+    const { step } = turn;
+    const is = phase => S.phase === 'draw-' + phase;
+    const drawing = S.phase === 'draw';
+    const names = listNames(turn.boards, locale);
+    const pair = turn.boards.length > 1;
+    const byline = t(pair ? 'sketchByPair' : 'sketchBy', { name: names });
+    const wall = is('vote') ? turn.pages : is('favorite') ? turn.favorites : [];
+    const online = S.players.filter(player => player.online).length;
+    const points = step === 'points';
+
+    $('s-sketch').dataset.look = is('intro') || is('wait') ? 'words' : wall.length ? 'wall' : is('gallery') ? 'gallery' : pair ? 'pair' : 'solo';
     sketchClock(S.remainingMs);
-    $('sketchClock').hidden = revealed;
-    $('sketchRound').textContent = t('turn', { round: S.round, total: S.totalRounds });
-    const title = revealed ? (showWord ? turn.word : t('sketchSuspense')) : t(intro ? 'sketchIntro' : 'drawBy', { name: artist.name });
+    $('sketchClock').hidden = !(is('intro') || is('wait') || is('vote') || drawing);
+    $('sketchRound').textContent = is('vote') || is('favorite') || is('wait') ? '' : t(is('gallery') ? 'sketchGallery' : 'sketchTurn', { round: S.round, total: S.totalRounds });
+
+    const label = step === 'miss' && turn.miss ? 'sketchMissLabel' : step && step !== 'miss' ? 'sketchAnswer' : '';
+    $('sketchLabel').hidden = !label;
+    $('sketchLabel').textContent = label && t(label);
+    const title = is('wait') ? t('sketchWait')
+      : is('vote') ? t('sketchVote')
+      : is('favorite') ? t(wall.length > 1 ? 'sketchFavorites' : 'sketchFavorite')
+      : is('gallery') ? turn.pages.at(-1).word[locale]
+      : step === 'miss' ? (turn.miss ? `«${turn.miss}»` : t('sketchSuspense'))
+      : step ? turn.word[locale]
+      : byline;
     if ($('sketchTitle').textContent !== title) $('sketchTitle').textContent = title;
-    $('sketchTitle').classList.toggle('sketch-answer', showWord);
-    $('sketchClue').textContent = revealed || intro ? '' : `${turn.category} / ${turn.mask}`;
-    $('sketchAnswerLabel').hidden = !showWord;
-    $('sketchIntroRule').hidden = !intro;
-    $('sketchPaper').hidden = intro;
-    renderSketchPaperStatus();
-    $('sketchAdvance').hidden = intro || (revealed && !showPoints);
-    $('sketchRule').hidden = !revealed || showWord;
-    $('sketchRule').textContent = t(teasers.length ? 'sketchTeasers' : 'sketchLastGuess');
-    $('sketchTeasers').hidden = !teasers.length;
-    $('sketchTeasers').innerHTML = teasers.map(({ id, text }) => {
+    $('sketchClue').textContent = drawing ? turn.mask[locale] : '';
+    const away = turn.boards.filter(board => !board.gone && !byId(board.artist)?.online);
+    const note = is('intro') ? 'sketchRule' : is('wait') ? 'sketchWaitNote' : is('vote') ? 'sketchVoted' : '';
+    $('sketchNote').hidden = !note;
+    $('sketchNote').textContent = note && t(note, { count: turn.voted, total: online });
+
+    const shown = drawing || step || is('gallery') ? turn.boards : [];
+    $('sketchPapers').hidden = !shown.length;
+    showPapers($('sketchPapers'), shown.map(board => ({
+      id: board.id,
+      caption: drawing && away.includes(board) ? t('sketchOffline')
+        : drawing && !board.size && !sketchInk.includes(board.id) ? t('sketchStarting')
+        : pair && points && turn.gained[board.artist] ? `${board.name} +${turn.gained[board.artist]}`
+        : pair || is('gallery') ? board.name : '',
+    })), events, t('roundDrawing'));
+    $('sketchWall').hidden = !wall.length;
+    $('sketchWall').dataset.count = String(wall.length);
+    loadPages([...turn.pages, ...turn.favorites], events, room);
+    showPages($('sketchWall'), wall, wallTile, (tile, page) => {
+      showPapers(tile.querySelector('.sketch-papers'), page.boards.map(board => ({ id: board.id })), events, page.word[locale]);
+      tile.querySelector('strong').textContent = page.word[locale];
+      tile.querySelector('figcaption span').textContent = listNames(page.boards, locale);
+    });
+
+    $('sketchRoute').hidden = !drawing && !step;
+    const first = turn.solved?.[0];
+    $('sketchCount').hidden = step === 'miss';
+    $('sketchCount').textContent = drawing ? t('sketchCount', { count: turn.solved.length, total: turn.guessers })
+      : step && !points || points && !first ? (first ? t('sketchFirst', first) : t('sketchNobody'))
+      : '';
+    const artists = pair ? [] : turn.boards.map(board => ({ id: board.artist, name: board.name }));
+    const scored = points ? [...artists, ...turn.solved].filter(({ id }) => turn.gained[id]) : drawing ? turn.solved : [];
+    const visible = pair ? 4 : 6;
+    $('sketchSolvers').innerHTML = scored.slice(0, visible).map(({ id, name }) => {
       const player = byId(id);
-      return player ? `<li><q>${esc(text)}</q><span>${avatar(player)}${esc(player.name)}</span></li>` : '';
-    }).join('');
-    $('sketchCount').hidden = revealed && !showPoints;
-    $('sketchCount').textContent = showPoints
-      ? t('artistPoints', { points: turn.gained[artist.id] ?? 0 })
-      : t('solved', { count: turn.solved.length, total: guessers.length });
-    const first = route.find(player => player.id === turn.solved[0]);
-    $('sketchFirst').hidden = !showWord || showPoints;
-    $('sketchFirst').innerHTML = showWord && first
-      ? `${avatar(byId(first.id) ?? first)}<strong>${esc(t('sketchFirst', first))}</strong>`
-      : showWord ? esc(t('sketchNobody')) : '';
-    $('sketchSolvers').hidden = revealed && !showPoints;
-    $('sketchSolvers').innerHTML = turn.solved.map(id => route.find(player => player.id === id)).filter(Boolean)
-      .map(player => `<span>${avatar(byId(player.id) ?? player)}<strong>${esc(showPoints ? `${player.name} +${turn.gained[player.id]}` : player.name)}</strong></span>`).join('');
-    $('sketchNext').hidden = revealed && !showPoints;
-    $('sketchNext').textContent = nextArtist ? t('sketchNext', nextArtist) : t('sketchFinal');
-    $('sketchAdvanceLabel').textContent = t(!revealed ? 'sketchFinish' : nextArtist ? 'nextTurn' : 'results');
+      return `<span>${player ? avatar(player) : ''}<strong>${esc(points ? `${name} +${turn.gained[id]}` : name)}</strong></span>`;
+    }).join('') + (scored.length > visible ? `<span>${esc(t('sketchMore', { count: scored.length - visible }))}</span>` : '');
+    const reactions = drawing ? turn.reactions.map((count, index) => ({ count, text: REACTIONS[locale][index] })).filter(({ count }) => count) : [];
+    $('sketchReactions').innerHTML = reactions.map(({ count, text }) => `<li>${esc(text)}${count > 1 ? ` ×${count}` : ''}</li>`).join('');
+    $('sketchNext').hidden = !points;
+    $('sketchNext').textContent = !points ? '' : turn.next
+      ? t(turn.next.length > 1 ? 'sketchNextPair' : 'sketchNext', { name: joinNames(turn.next, locale) }) : t('sketchToGallery');
+
+    $('sketchAdvance').hidden = !canAdvance(S);
+    $('sketchAdvanceLabel').textContent = t(drawing ? 'sketchFinish' : points ? (turn.next ? 'sketchNextTurn' : 'next') : 'sketchToResults');
+    $('sketchVoid').hidden = !drawing && !step;
+    $('sketchMisses').hidden = turn.missesOff || !(is('intro') || drawing || step === 'miss');
+  }
+
+  function leaveHost() {
+    if (!hostActive) return;
+    hostActive = false;
+    sketchInk = '';
+    showPapers(host.$('sketchPapers'), [], host.events, '');
+    showPages(host.$('sketchWall'), [], wallTile, () => {});
+    Sketch.strokes(host.events).clear();
+  }
+
+  function finalNote(S) {
+    const favorites = S.drawing?.favorites ?? [];
+    if (!favorites.length) return '';
+    return host.t('sketchFavoriteNote', { turns: favorites.map(({ word, boards }) => `«${word[host.locale]}», ${listNames(boards, host.locale)}`).join(' · ') });
   }
 
   function initHost(options) {
     host = options;
-    const { $, events } = host;
-    sketchBoard = Sketch.board($('sketchCanvas'), events);
+    const { $, events, api } = host;
+    Sketch.strokes(events);
     sketchClock = Sketch.clock($('sketchClock'));
     events.addEventListener('ink', event => {
-      const { id, reset, segments } = JSON.parse(event.data);
-      if (id !== host.state()?.drawing?.id) return;
-      if (reset || segments.length) sketchInkId = segments.length ? id : null;
-      renderSketchPaperStatus();
+      const { id, segments } = JSON.parse(event.data);
+      if (!segments.length || sketchInk.includes(id) || host.state()?.phase !== 'draw') return;
+      sketchInk += id;
+      renderHost(host.state());
     });
     $('sketchAdvance').onclick = advanceSketch;
+    $('sketchMisses').onclick = () => api('drawMisses', { off: true });
+    $('sketchVoid').onclick = () => api('drawVoid', { turnId: host.state().drawing.id });
   }
 
+  // ---------- phone ----------
+  const WIDTHS = { 5: 'drawThin', 11: 'drawMedium', 23: 'drawThick' };
+  let phone;
   let drawCanvas, drawBoard, drawClock;
+  let phoneActive = false;
   let inkSession;
   let drawTurn = null;
+  let drawSheet = null;
   let drawClockSnapshot = null;
   let drawNeedsInk = false;
   let canDraw = false;
+  let drawFull = false;
   let pointer = null;
   let lastPoint = null;
   let color = 0;
   let width = 11;
   let inkQueue = [];
   let inkRequest = null;
-  let clearQueued = false;
+  let inkCommand = null;
   let guessPending = null;
   let guessFeedback = '';
 
@@ -318,27 +547,69 @@ GameModes.draw = (() => {
     inkRequest?.abort();
     inkRequest = null;
     inkQueue = [];
-    clearQueued = false;
+    inkCommand = null;
+    drawFull = false;
     pointer = null;
   }
 
   function fitGuessKeyboard() {
-    const state = phone.state();
     const viewport = window.visualViewport;
-    const guessing = state?.phase === 'draw' && state.drawing.artist !== state.selfId;
+    const guessing = phoneActive && !phone.$('guessForm').hidden;
     const compact = (viewport?.height ?? innerHeight) < 440 ||
       document.documentElement.clientHeight - (viewport?.height ?? innerHeight) > 100;
     document.documentElement.toggleAttribute('data-draw-keyboard', guessing && compact);
   }
 
+  async function send(action, payload) {
+    try {
+      await phone.post(action, payload, AbortSignal.timeout(4000));
+    } catch {
+      phone.$('guessFeedback').textContent = phone.t('drawRetry');
+    }
+  }
+
+  // answers keep their buttons between snapshots, so a tap never lands on a moved one
+  function showAnswers(container, answers) {
+    const { $ } = phone;
+    $(container).hidden = !answers.length;
+    const known = new Map([...$(container).children].map(node => [node.dataset.key, node]));
+    for (const { key, text, pressed, action, payload } of answers) {
+      let button = known.get(key);
+      if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.key = key;
+        button.textContent = text;
+        button.onclick = () => send(action, payload);
+        $(container).append(button);
+      }
+      known.delete(key);
+      if (pressed !== undefined) button.setAttribute('aria-pressed', String(pressed));
+    }
+    for (const node of known.values()) node.remove();
+  }
+
+  function pageButton(page) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const sheet = document.createElement('div');
+    sheet.className = 'sketch-papers';
+    button.append(sheet, document.createElement('strong'), document.createElement('span'));
+    button.onclick = () => send('drawVote', { target: page.id });
+    return button;
+  }
+
   function renderPhone(state, connected) {
-    const { $, t } = phone;
+    const { $, t, locale, updates, room } = phone;
+    phoneActive = true;
     const me = state.players.find(player => player.id === state.selfId);
-    if (drawTurn && inkSession !== state.inkSession) resetLocalInk();
-    inkSession = state.inkSession;
     const turn = state.drawing;
-    const intro = state.phase === 'draw-intro';
-    const revealed = state.phase === 'draw-result';
+    const mine = state.drawMine ?? {};
+    const is = phase => state.phase === 'draw-' + phase;
+    const drawing = state.phase === 'draw';
+    const { step } = turn;
+    if (drawSheet && inkSession !== mine.inkSession) resetLocalInk();
+    inkSession = mine.inkSession;
     if (drawTurn !== turn.id) {
       drawTurn = turn.id;
       resetLocalInk();
@@ -346,78 +617,162 @@ GameModes.draw = (() => {
       guessFeedback = '';
       $('guessInput').value = '';
     }
-    drawBoard.select(turn.id);
+    drawSheet = mine.board ?? null;
+    if (drawNeedsInk && connected && turn.boards.find(board => board.id === drawSheet)?.size === 0) drawNeedsInk = false;
+    drawBoard.select(drawSheet);
     if (drawClockSnapshot !== state) {
       drawClockSnapshot = state;
       drawClock(state.remainingMs);
     }
-    const artist = turn.artist === me.id;
-    const solved = turn.solved.includes(me.id);
-    const playing = state.drawRoute.some(player => player.id === me.id);
-    const artistName = state.drawRoute.find(player => player.id === turn.artist).name;
-    canDraw = artist && state.phase === 'draw' && connected && !drawNeedsInk && Boolean(state.inkSession);
-    $('drawRound').textContent = t('drawRound', { round: state.round, total: state.totalRounds });
+
+    const artist = drawing && Boolean(mine.board);
+    const solved = drawing && mine.gain !== undefined;
+    const guessing = drawing && !artist && !solved;
+    const { upcoming } = mine;
+    const picks = upcoming?.choices ?? [];
+    const pages = is('favorite') ? turn.favorites : turn.pages;
+    const voting = is('gallery') || is('vote');
+    const canVote = voting && (is('vote') || state.players.filter(player => player.online).length > 2);
+    const own = turn.boards.some(board => board.artist === me.id);
+    canDraw = artist && connected && !drawNeedsInk && Boolean(mine.inkSession);
+
+    $('drawRound').textContent = pages.length || is('wait') ? '' : t('drawRound', { round: state.round, total: state.totalRounds });
     $('drawTotal').textContent = t('drawTotal', { score: me.score });
-    $('drawClock').hidden = revealed;
-    const title = revealed ? (turn.word ? 'drawRevealed' : 'drawRevealWait')
-      : intro ? (artist ? 'drawFirst' : 'drawFirstArtist') : artist ? 'drawSecret' : 'drawBy';
-    $('drawHeading').textContent = t(title, { name: artistName, word: revealed ? turn.word : state.secretWord });
-    $('drawClue').textContent = !intro && !revealed && !artist ? `${turn.category} / ${turn.mask}` : '';
-    $('drawClue').className = 'sketch-mask';
-    $('drawRule').hidden = revealed || (!artist && (solved || !playing));
-    $('drawRule').textContent = t(artist ? (connected || intro ? 'drawRule' : 'drawOffline') : intro ? 'guessRule' : 'drawGuessPublic');
-    drawCanvas.hidden = intro;
+    $('drawClock').hidden = !(is('intro') || is('wait') || is('vote') || drawing || upcoming);
+
+    const byline = t(turn.boards.length > 1 ? 'drawByPair' : 'drawBy', { name: listNames(turn.boards, locale) });
+    const heading = is('wait') ? t('drawWait')
+      : picks.length ? t('drawPick')
+      : upcoming ? (upcoming.word ? `«${upcoming.word[locale]}»` : t('drawPartnerPicks', { name: upcoming.chooser }))
+      : is('favorite') ? t(pages.length > 1 ? 'drawFavorites' : 'drawFavorite')
+      : voting ? t(canVote ? 'drawGallery' : 'drawGalleryPair')
+      : step === 'miss' ? t('drawRevealWait')
+      : step ? t('drawRevealed', { word: turn.word[locale] })
+      : artist ? `«${mine.word[locale]}»`
+      : solved ? t('drawSolved', { gain: mine.gain })
+      : byline;
+    if ($('drawHeading').textContent !== heading) $('drawHeading').textContent = heading;
+    $('drawClue').hidden = !guessing;
+    $('drawClue').textContent = guessing ? turn.mask[locale] : '';
+    const misses = mine.misses ?? [];
+    const rule = is('wait') ? 'drawWaitRule'
+      : upcoming ? (upcoming.chooser ? 'drawSoonPair' : 'drawSoonRule')
+      : is('intro') ? 'drawIntroRule'
+      : artist ? (!connected ? 'drawOffline' : mine.inkSession ? 'drawRule' : 'drawOtherDevice')
+      : solved ? (misses.length ? 'drawPickMiss' : 'drawReact')
+      : canVote ? (mine.vote ? 'drawVoted' : 'drawGalleryRule') : '';
+    const heard = artist && connected ? recentMisses(misses) : '';
+    $('drawRule').hidden = !rule || Boolean(heard);
+    $('drawRule').textContent = rule && t(rule);
+
+    showAnswers('drawChoices', picks.map(({ id, text }) => ({ key: upcoming.id + id, text: text[locale], action: 'drawChoose', payload: { turnId: upcoming.id, card: id } })));
+    showAnswers('drawAnswers', !solved ? [] : misses.length
+      ? misses.map(({ id, text, marked }) => ({ key: id, text, pressed: marked, action: 'drawMark', payload: { turnId: turn.id, miss: id } }))
+      : REACTIONS[locale].map((text, index) => ({ key: turn.id + index, text, pressed: mine.reaction === index, action: 'drawReact', payload: { turnId: turn.id, reaction: index } })));
+
+    drawCanvas.hidden = !artist;
     drawCanvas.classList.toggle('editable', canDraw);
-    $('drawTools').hidden = !artist || intro || revealed;
-    $('drawClear').disabled = !canDraw || clearQueued;
-    $('guessForm').hidden = artist || intro || revealed || solved || !playing;
-    $('guessButton').disabled = !connected || !!guessPending;
+    $('drawTools').hidden = !artist;
+    renderTools();
+    $('drawMisses').hidden = !heard;
+    $('drawMisses').textContent = heard && t('drawMisses', { list: heard });
+    const watched = guessing || solved || (step && !upcoming) ? turn.boards : [];
+    $('drawPapers').hidden = !watched.length;
+    showPapers($('drawPapers'), watched.map(board => ({ id: board.id })), updates, t('roundDrawing'));
+
+    loadPages(pages, updates, room);
+    $('drawPages').hidden = !pages.length;
+    $('drawPages').classList.toggle('single', is('favorite') && pages.length === 1);
+    showPages($('drawPages'), pages, pageButton, (button, page) => {
+      const ownPage = page.boards.some(board => board.artist === me.id);
+      showPapers(button.querySelector('.sketch-papers'), page.boards.map(board => ({ id: board.id })), updates, page.word[locale]);
+      button.querySelector('strong').textContent = page.word[locale];
+      button.querySelector('span').textContent = ownPage ? t('drawMine') : listNames(page.boards, locale);
+      button.disabled = !canVote || ownPage || !connected;
+      if (canVote) button.setAttribute('aria-pressed', String(mine.vote === page.id));
+    });
+
+    $('guessForm').hidden = !guessing;
+    $('guessButton').disabled = !connected || Boolean(guessPending);
     fitGuessKeyboard();
-    const gain = turn.gained[me.id] ?? 0;
-    const feedback = !connected ? (intro || revealed || solved || !playing ? 'connectionLost' : artist ? '' : 'drawGuessOffline')
-      : revealed ? (turn.showPoints ? 'drawScore' : turn.word ? 'drawPointsWait' : '')
-      : !playing ? 'drawAudience'
-      : intro ? 'drawSoon'
-      : solved ? 'drawSolved'
-      : guessPending ? 'drawSending'
-      : guessFeedback;
-    const status = t(feedback, { gain });
+    const feedback = !connected ? (guessing ? 'drawGuessOffline' : artist ? '' : 'connectionLost')
+      : step === 'points' ? (own || turn.gained[me.id] ? 'drawScore' : '')
+      : artist && drawFull ? 'drawFull'
+      : guessing ? (guessPending ? 'drawSending' : guessFeedback)
+      : '';
+    const status = feedback && t(feedback, { gain: turn.gained?.[me.id] ?? 0 });
+    $('guessFeedback').hidden = !guessing && !status;
     if ($('guessFeedback').textContent !== status) $('guessFeedback').textContent = status;
   }
 
+  // the newest go first, two lines above the canvas is all they get, so it never jumps under a finger
+  function recentMisses(misses) {
+    let line = '';
+    for (const miss of [...misses].reverse()) {
+      const longer = line ? `${line}, «${miss}»` : `«${miss}»`;
+      if (line && longer.length > 45) break;
+      line = longer;
+    }
+    return line;
+  }
+
+  function renderTools() {
+    const { $ } = phone;
+    const blocked = !canDraw || Boolean(inkCommand);
+    $('drawUndo').disabled = blocked;
+    $('drawClear').disabled = blocked;
+  }
+
   function addInk(event) {
+    if (inkQueue.length >= 576) return;
     const bounds = drawCanvas.getBoundingClientRect();
     const x = Math.max(0, Math.min(960, Math.round((event.clientX - bounds.left) / bounds.width * 960)));
     const y = Math.max(0, Math.min(600, Math.round((event.clientY - bounds.top) / bounds.height * 600)));
     if (lastPoint?.[0] === x && lastPoint[1] === y) return;
     const segment = [color, color === 6 ? 23 : width, ...(lastPoint ?? [x, y]), x, y];
     lastPoint = [x, y];
-    if (inkQueue.length >= 576) return;
     inkQueue.push(segment);
     drawBoard.segment(segment);
   }
 
   async function sendInk() {
-    if (!canDraw || inkRequest || (!inkQueue.length && !clearQueued)) return;
-    const clear = clearQueued;
-    const payload = { turnId: drawTurn, inkSession, ...(clear ? { clear } : { segments: inkQueue.splice(0, 96) }) };
+    if (!canDraw || inkRequest || (!inkQueue.length && !inkCommand)) return;
+    const segments = inkQueue.splice(0, 96);
+    const payload = { turnId: drawTurn, inkSession, ...(segments.length ? { segments } : { [inkCommand]: true }) };
     const request = new AbortController();
     const timeout = window.setTimeout(() => request.abort(), 4000);
     inkRequest = request;
     try {
-      await phone.post('ink', payload, request.signal);
+      const { accepted, full } = await phone.post('ink', payload, request.signal);
+      if (inkRequest !== request) return;
+      if (!segments.length) {
+        if (accepted) inkCommand = null;
+      } else if (full) {
+        // the canvas goes back to what everyone else sees
+        inkQueue = [];
+        pointer = null;
+        drawFull = true;
+        drawBoard.repaint();
+        phone.render();
+      } else inkQueue.unshift(...segments.slice(accepted));
     } catch {
       if (inkRequest !== request) return;
       resetLocalInk();
       phone.reconnect();
     } finally {
       window.clearTimeout(timeout);
-      if (inkRequest === request) {
-        inkRequest = null;
-        clearQueued = false;
-        phone.$('drawClear').disabled = !canDraw;
-      }
+      if (inkRequest === request) inkRequest = null;
+      renderTools();
     }
+  }
+
+  function commandInk(command) {
+    if (!canDraw || inkCommand) return;
+    if (command === 'clear') inkQueue = [];
+    pointer = null;
+    inkCommand = command;
+    drawFull = false;
+    phone.render();
   }
 
   async function sendGuess(event) {
@@ -432,7 +787,7 @@ GameModes.draw = (() => {
     try {
       const result = await post('guess', { turnId, text }, AbortSignal.timeout(4000));
       if (drawTurn !== turnId) return;
-      guessFeedback = result.correct ? 'drawCorrect' : 'drawMiss';
+      guessFeedback = result.correct ? '' : result.close ? 'drawClose' : 'drawMiss';
       if (!result.correct && document.activeElement === $('guessInput')) $('guessInput').select();
     } catch {
       if (drawTurn === turnId) guessFeedback = 'drawRetry';
@@ -445,17 +800,23 @@ GameModes.draw = (() => {
   }
 
   function leavePhone() {
-    if (drawTurn) resetLocalInk();
     canDraw = false;
-    drawTurn = null;
     drawClockSnapshot = null;
     drawNeedsInk = false;
+    drawTurn = drawSheet = null;
     drawBoard.select(null);
+    if (!phoneActive) return;
+    phoneActive = false;
+    resetLocalInk();
+    fitGuessKeyboard();
+    showPapers(phone.$('drawPapers'), [], phone.updates, '');
+    showPages(phone.$('drawPages'), [], pageButton, () => {});
+    Sketch.strokes(phone.updates).clear();
   }
 
   function initPhone(options) {
     phone = options;
-    const { $, updates, render } = phone;
+    const { $, t, updates, render } = phone;
     drawCanvas = $('drawCanvas');
     drawBoard = Sketch.board(drawCanvas, updates);
     drawClock = Sketch.clock($('drawClock'));
@@ -465,18 +826,16 @@ GameModes.draw = (() => {
       if (drawTurn) resetLocalInk();
     });
     updates.addEventListener('ink', event => {
-      if (!drawNeedsInk || !drawTurn) return;
+      if (!drawNeedsInk || !drawSheet) return;
       const ink = JSON.parse(event.data);
-      if (ink.id === drawTurn && ink.reset) {
+      if (ink.id === drawSheet && ink.reset) {
         drawNeedsInk = false;
         render();
       }
     });
     window.visualViewport?.addEventListener('resize', fitGuessKeyboard);
     window.addEventListener('resize', fitGuessKeyboard);
-    fitGuessKeyboard();
-    const paletteNames = ['Чёрный', 'Красный', 'Жёлтый', 'Зелёный', 'Синий', 'Фиолетовый', 'Ластик'];
-    for (const [index, name] of paletteNames.entries()) {
+    for (const [index, name] of t('drawColors').split(',').entries()) {
       const button = document.createElement('button');
       button.type = 'button';
       button.setAttribute('aria-label', name);
@@ -493,39 +852,35 @@ GameModes.draw = (() => {
       };
       $('palette').append(button);
     }
+    $('drawWidth').textContent = t(WIDTHS[width]);
     $('drawWidth').onclick = () => {
       width = width === 11 ? 23 : width === 23 ? 5 : 11;
-      $('drawWidth').textContent = { 5: 'Тонкая кисть', 11: 'Средняя кисть', 23: 'Толстая кисть' }[width];
+      $('drawWidth').textContent = t(WIDTHS[width]);
     };
 
     drawCanvas.onpointerdown = event => {
-      if (!canDraw || clearQueued || pointer !== null || event.button !== 0) return;
+      if (!canDraw || drawFull || inkCommand || pointer !== null || event.button !== 0) return;
       pointer = event.pointerId;
       lastPoint = null;
       drawCanvas.setPointerCapture(pointer);
       addInk(event);
     };
     drawCanvas.onpointermove = event => {
-      if (canDraw && !clearQueued && pointer === event.pointerId) addInk(event);
+      if (canDraw && !inkCommand && pointer === event.pointerId) addInk(event);
     };
     drawCanvas.onpointerup = drawCanvas.onpointercancel = drawCanvas.onlostpointercapture = event => {
       if (pointer === event.pointerId) pointer = null;
     };
-    $('drawClear').onclick = () => {
-      if (!canDraw || clearQueued) return;
-      inkQueue = [];
-      pointer = null;
-      clearQueued = true;
-      $('drawClear').disabled = true;
-    };
+    $('drawUndo').onclick = () => commandInk('undo');
+    $('drawClear').onclick = () => commandInk('clear');
     setInterval(sendInk, 50);
     $('guessForm').onsubmit = sendGuess;
   }
 
   return {
     tile, hostScreen, phoneScreen,
-    t, hostText, phoneText, screen: () => 'sketch',
-    initHost, renderHost, leaveHost: () => sketchBoard.select(null), primary: advanceSketch,
+    t, hostText, phoneText, screen: () => 'sketch', finalNote,
+    initHost, renderHost, leaveHost, primary: advanceSketch,
     initPhone, renderPhone, leavePhone,
   };
 })();

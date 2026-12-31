@@ -1,41 +1,71 @@
 window.Sketch = (() => {
   const colors = ['#191f22', '#d84045', '#eaa829', '#30935d', '#3973be', '#8a55a2', '#fffdf4'];
 
-  function board(canvas, events) {
-    const context = canvas.getContext('2d');
-    let id = null;
+  function paint(context, [color, width, x1, y1, x2, y2]) {
+    context.strokeStyle = context.fillStyle = colors[color];
+    context.lineWidth = width;
+    context.lineCap = 'round';
+    context.beginPath();
+    if (x1 === x2 && y1 === y2) {
+      context.arc(x1, y1, width / 2, 0, Math.PI * 2);
+      context.fill();
+    } else {
+      context.moveTo(x1, y1);
+      context.lineTo(x2, y2);
+      context.stroke();
+    }
+  }
 
-    function segment([color, width, x1, y1, x2, y2]) {
-      context.strokeStyle = context.fillStyle = colors[color];
-      context.lineWidth = width;
-      context.lineCap = 'round';
-      context.beginPath();
-      if (x1 === x2 && y1 === y2) {
-        context.arc(x1, y1, width / 2, 0, Math.PI * 2);
-        context.fill();
-      } else {
-        context.moveTo(x1, y1);
-        context.lineTo(x2, y2);
-        context.stroke();
-      }
+  // keeps the strokes of every drawing from one event stream, so any canvas can show it again
+  const streams = new Map();
+  function strokes(events) {
+    if (!streams.has(events)) streams.set(events, keepStrokes(events));
+    return streams.get(events);
+  }
+
+  function keepStrokes(events) {
+    const sketches = new Map();
+    const boards = new Set();
+
+    function put(id, segments) {
+      sketches.set(id, segments);
+      for (const board of boards) if (board.id === id) board.repaint();
     }
 
-    const clear = () => context.clearRect(0, 0, canvas.width, canvas.height);
     events.addEventListener('ink', event => {
-      const ink = JSON.parse(event.data);
-      if (id !== ink.id) return;
-      if (ink.reset) clear();
-      ink.segments.forEach(segment);
+      const { id, segments, reset, length } = JSON.parse(event.data);
+      const known = sketches.get(id) ?? [];
+      if (reset) put(id, segments);
+      else if (length !== undefined) put(id, known.slice(0, length));
+      else {
+        sketches.set(id, known);
+        for (const segment of segments) known.push(segment);
+        for (const board of boards) if (board.id === id) segments.forEach(board.segment);
+      }
     });
 
-    return {
-      select(turnId) {
-        if (turnId === id) return;
-        id = turnId;
-        clear();
+    return { boards, put, get: id => sketches.get(id) ?? [], clear: () => sketches.clear() };
+  }
+
+  function board(canvas, events) {
+    const sketches = strokes(events);
+    const context = canvas.getContext('2d');
+    const self = {
+      id: null,
+      segment: segment => paint(context, segment),
+      repaint() {
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        sketches.get(self.id).forEach(self.segment);
       },
-      segment,
+      select(id) {
+        if (id === self.id) return;
+        self.id = id;
+        self.repaint();
+      },
+      close: () => sketches.boards.delete(self),
     };
+    sketches.boards.add(self);
+    return self;
   }
 
   function clock(element) {
@@ -53,5 +83,5 @@ window.Sketch = (() => {
     };
   }
 
-  return { colors, board, clock };
+  return { colors, strokes, board, clock };
 })();
