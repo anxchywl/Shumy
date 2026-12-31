@@ -1,8 +1,10 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { CARDS } = require('../draw-words.js');
+const { createMatcher } = require('../drawing.js');
 const { QUESTIONS } = require('../quiz-questions.js');
 
+const { matches, check } = createMatcher(CARDS);
 const LOCALES = ['ru', 'en', 'kk'];
 const FOREIGN = { ru: /[a-zәғқңөұүһі]/i, en: /\p{Script=Cyrillic}/u, kk: /[a-z]/i };
 // названия, которые и по-русски, и по-казахски пишут латиницей
@@ -58,16 +60,6 @@ test('quiz questions have a valid answer, a fact and a source', () => {
   assert.equal(places.size, 4, 'верный ответ стоит не на всех местах');
 });
 
-function includesWord(words, pattern) {
-  const stem = normalize(pattern);
-  return words.some(word => pattern.endsWith('*') ? word.startsWith(stem) : word === stem);
-}
-
-function accepts(card, guess, locale) {
-  const words = normalize(guess).split(' ');
-  return card.keys.every(key => key[locale].some(variant => variant.split(' ').every(pattern => includesWord(words, pattern))));
-}
-
 test('draw words accept their own text and never the text of another card', () => {
   assert.equal(CARDS.length, 120);
   assertUniqueTexts(CARDS);
@@ -87,7 +79,7 @@ test('draw words accept their own text and never the text of another card', () =
           assertScript(variant, locale);
         }
       }
-      const accepted = CARDS.filter(other => accepts(other, text, locale)).map(other => other.id);
+      const accepted = matches(text, locale).map(other => other.id);
       assert.deepEqual(accepted, [card.id], `«${text}»`);
     }
   }
@@ -98,7 +90,7 @@ test('draw words accept their own text and never the text of another card', () =
 const GUESSES = [
   // id, язык, принять, отклонить
   ['cat-printer', 'ru', ['На ПРИНТЕРЕ сидит котик', 'кошка и принтер'], ['котлета на принтере', 'кот']],
-  ['car-tree', 'ru', ['машинка на деревьях'], ['машина в деревне', 'машинист на дереве']],
+  ['car-tree', 'ru', ['машинка на деревьях'], ['машина в деревне', 'машинист на дереве', 'малина на дереве']],
   ['turtle-rocket', 'ru', ['черепашка летит на ракете'], ['черепаха с ракеткой']],
   ['robot-flower', 'ru', ['робот с цветочком'], ['робот цветной']],
   ['hippo-wings', 'ru', ['крылатый бегемот'], ['бегемот на крыльце']],
@@ -125,12 +117,68 @@ const GUESSES = [
   ['goat-roof', 'kk', ['шатырдағы ешкі', 'үйдің төбесіне шыққан ешкі'], ['төбеде ешкім жоқ', 'ешкі төбелесіп жатыр']],
   ['potato-crown', 'kk', ['картоптың тәжі бар'], ['картоп тәжірибесі']],
   ['pirate-iron', 'kk', ['қарақшы үтікпен'], ['теңіз қарақшысы']],
+  ['mosquito-straw', 'ru', ['комар с соломкой', 'комар и солома', 'комар пьёт соломой'], ['комар в солонке']],
+  ['snail-rollers', 'en', ['snail on skates', 'skating snail'], ['snail on a skateboard']],
+  ['hippo-wings', 'ru', ['летающий бегемот', 'бегемот летает'], ['бегемот летом']],
+  ['sofa-wings', 'ru', ['летающий диван', 'диван летает'], ['диван летом']],
+  ['goat-roof', 'en', ['goat on house', 'goat on the house'], ['goat in a house']],
+  ['fox-binoculars', 'ru', ['лисица с биноклем'], ['лист с биноклем']],
+  ['donut-pool', 'ru', ['донат в бассейне'], ['донор в бассейне']],
+  ['shark-glass', 'ru', ['акула в бокале'], ['акула сбоку']],
+  ['wolf-hammock', 'ru', ['волчица в гамаке'], ['волчок и гамма']],
+  ['fish-boots', 'ru', ['рыбина в сапогах'], ['рыбак в сапогах']],
+  ['robot-flower', 'ru', ['робот с букетом'], ['робот с буквой']],
+  ['seagull-sandwich', 'ru', ['чайка крадёт бургер'], ['чайка и бугор']],
+  ['seagull-sandwich', 'en', ['seagull steals a burger'], ['seagull burglar']],
+  ['bear-cactus', 'en', ['teddy on a cactus'], ['ted on a cactus']],
+  ['king-mop', 'ru', ['король моет пол'], ['король моет посуду', 'король на полу']],
+  ['spider-broom', 'ru', ['паук подметает'], ['паук подметил']],
+  ['squirrel-drill', 'ru', ['белка сверлит'], ['белка сверкает']],
+  ['duck-surfboard', 'ru', ['утка на сёрфе', 'утка на серфинге'], ['утка на доске', 'доска и утка']],
+  ['beaver-chainsaw', 'kk', ['құндыз мотор ара ұстап тұр', 'бензопиламен құндыз'], ['құндыз ара', 'құндыз бен ара']],
+  ['camel-skates', 'en', ['camel skating'], ['camel skate']],
 ];
 
 test('draw words take obvious guesses and refuse lookalikes', () => {
   for (const [id, locale, right, wrong] of GUESSES) {
     const card = CARDS.find(item => item.id === id);
-    for (const guess of right) assert.ok(accepts(card, guess, locale), `${id}: отклонено «${guess}»`);
-    for (const guess of wrong) assert.ok(!accepts(card, guess, locale), `${id}: принято «${guess}»`);
+    for (const guess of right) assert.ok(matches(guess, locale).includes(card), `${id}: отклонено «${guess}»`);
+    for (const guess of wrong) assert.ok(!matches(guess, locale).includes(card), `${id}: принято «${guess}»`);
+  }
+});
+
+// один пропуск, одна замена, одна перестановка соседних букв
+function slips(word) {
+  const letters = [...word];
+  return letters.flatMap((letter, index) => index === 0 ? [] : [
+    letters.toSpliced(index, 1),
+    letters.toSpliced(index, 1, letter === 'а' ? 'о' : 'а'),
+    letters.toSpliced(index - 1, 2, letter, letters[index - 1]),
+  ]).map(changed => changed.join('')).filter(changed => changed !== word);
+}
+
+test('draw words forgive one slip in a long word', () => {
+  for (const [id, guess] of [
+    ['penguin-suitcase', 'пнигвин с чемоданом'], ['penguin-suitcase', 'пингвин с чимоданом'], ['penguin-suitcase', 'pengiun with a suitcase'],
+    ['cactus-scarf', 'кактс в шарфе'], ['camel-skates', 'верблют на коньках'], ['robot-flower', 'робот с цвитком'], ['beaver-chainsaw', 'бензопла ұстаған құндыз'],
+  ]) assert.equal(check(CARDS.find(card => card.id === id), guess), 'correct', guess);
+  for (const [id, guess] of [
+    ['cat-printer', 'кто на принтере'], ['penguin-suitcase', 'пнигивн с чемоданом'], ['turtle-rocket', 'turtle with a locket'],
+  ]) assert.equal(check(CARDS.find(card => card.id === id), guess), 'close', guess);
+});
+
+test('a slip in any language never lands on another card', () => {
+  const others = new Map();
+  for (const card of CARDS) for (const locale of LOCALES) {
+    const words = normalize(card.text[locale]).split(' ');
+    for (const [index, word] of words.entries()) {
+      if (word.length < 6) continue;
+      for (const slip of slips(word)) others.set(words.with(index, slip).join(' '), card);
+    }
+  }
+  assert.ok(others.size > 5000);
+  for (const [guess, own] of others) {
+    const wrong = LOCALES.flatMap(locale => matches(guess, locale)).filter(card => card !== own);
+    assert.deepEqual(wrong.map(card => card.id), [], guess);
   }
 });

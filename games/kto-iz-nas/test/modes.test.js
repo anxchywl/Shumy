@@ -22,7 +22,7 @@ const { createRoom, newRoom, MODE_IDS } = runInNewContext(readFileSync(serverFil
 // список записан отдельно от модулей, иначе команда, потерявшая защиту, пропала бы и из проверки
 const HOST_ACTIONS = {
   vote: [],
-  draw: [],
+  draw: ['drawMisses', 'drawVoid'],
   dub: ['dubAdvance', 'dubExtend', 'dubFinish', 'dubReopen', 'dubCancel', 'dubPlay', 'dubHide', 'dubNext'],
   crowd: ['crowdAdvance', 'crowdNext'],
   quiz: ['quizAdvance', 'quizNext'],
