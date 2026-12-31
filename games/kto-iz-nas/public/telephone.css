@@ -266,10 +266,10 @@
 }
 .telephone-comparison > .duel-card { align-content:center; }
 .telephone-comparison > .telephone-ending { align-self:stretch; }
-#telephoneCards .telephone-comparison > :first-child p { overflow-wrap:normal; }
+#telephoneCards .telephone-comparison > :first-child p { overflow-wrap:break-word; min-width:0; max-width:100%; }
 #telephoneCards .telephone-comparison > .duel-card { padding:1.2vh 1vw; }
 #telephoneCards:not(.is-result) .telephone-comparison > .duel-card { min-height:55vh; }
-#telephoneCards:not(.is-result) .telephone-comparison > :first-child p { font-size:clamp(1.5rem, 5.8vh, 4.5rem); }
+#telephoneCards:not(.is-result) .telephone-comparison > :first-child p { font-size:clamp(1.2rem, min(5.8vh, 2.9vw), 4.5rem); }
 #telephoneCards:not(.is-result) .telephone-comparison > .telephone-ending p { font-size:clamp(1.65rem, 7.6vh, 5.25rem); }
 #telephoneCards:not(.is-result) .telephone-comparison:has(> :nth-child(3)) > .telephone-ending p { font-size:clamp(1.65rem, 6.9vh, 5.25rem); }
 #telephoneCards .telephone-comparison .telephone-canvas { width:100%; }
@@ -286,4 +286,12 @@
   #telephoneCards > .telephone-pair[data-layout], #telephoneExample {
     grid-template-columns:minmax(0, 1fr);
   }
+}
+/* низкий экран и проектор 4:3: пример ужимается, чтобы цепочки и пример были видны вместе */
+@media (min-width:44.01rem) and (max-aspect-ratio:4/3), (min-width:44.01rem) and (max-height:60rem) {
+  #telephoneStatus .telephone-current, #telephoneStatus .telephone-count { font-size:4.1vh; }
+  #telephoneExample { gap:.75rem; font-size:2.6vh; }
+  #telephoneCards.is-result .telephone-comparison .telephone-canvas { width:min(100%, 33vh); }
+  #telephoneExample .duel-card:first-child { grid-template-columns:minmax(0, 1fr) minmax(0, 14vh); }
+  #telephoneExample .telephone-canvas { width:min(100%, 14vh); }
 }

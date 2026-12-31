@@ -25,7 +25,14 @@ const PHONES = [
   { name: 'iphone-se-375', width: 375, height: 667 },
   { name: 'android-412', width: 412, height: 915 },
 ];
+// ряд экранов для --screens: ноутбук ведущего, проектор 4:3, широкий и 4k тв, телефоны от самых маленьких, альбомная и планшет
+const SCREENS = {
+  tv: [[1024, 768], [1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2560, 1080], [3840, 2160]],
+  phone: [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [844, 390], [768, 1024]],
+};
 const NAMES = ['Аня', 'Бекзат', 'Вика', 'Гоша', 'Дана', 'Ерлан'];
+// предел поля имени 16 знаков, без пробелов переносить негде
+const LONG_NAMES = ['Константинополий', 'Нурмухаммедбеков', 'Александрина-Мар', 'Абдрахманкызылай', 'Екатеринославска', 'WWWWWWWWWWWWWWWW'];
 const WORDS = ['кот', 'пицца', 'ракета', 'бабушка', 'дракон', 'носок', 'тост', 'зонт', 'кактус', 'банан'];
 
 const args = parseArgs(process.argv.slice(2));
@@ -35,6 +42,8 @@ const random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return
 const modes = !args.modes || args.modes === 'all' ? ALL_MODES : args.modes.split(',').map(s => s.trim()).filter(Boolean);
 const players = Math.min(Math.max(Number(args.players) || 4, 2), PHONES.length);
 const seconds = Number(args.seconds) || 50;
+const lang = args.lang ? `?lang=${args.lang}` : '';
+const theme = args.dark ? 'dark' : 'light';
 const sampleEvery = Number(args.sample) || 6;
 const out = path.resolve(args.out || path.join(repo, '.orchestra', 'runs', `playtest-${stamp()}`));
 const checkSite = args.site !== 'no' && !args['no-site'];
@@ -86,16 +95,17 @@ async function playMode(mode, port) {
   try {
     const tvContext = await browser.newContext({ viewport: { width: 1920, height: 1080 }, locale: 'ru-RU' });
     contexts.push(tvContext);
+    await tvContext.addInitScript(value => localStorage.setItem('shumy-theme', value), theme);
     const tv = await tvContext.newPage();
     watch(tv, 'tv', issues);
-    await tv.goto(`${base}/tv`, { waitUntil: 'domcontentloaded' });
+    await tv.goto(`${base}/tv${lang}`, { waitUntil: 'domcontentloaded' });
     const code = new URL(tv.url()).searchParams.get('room');
     if (!code) throw new Error('тв не получил код комнаты');
     await tv.waitForTimeout(600);
 
     const phones = [];
     const joinStats = [];
-    for (let i = 0; i < players; i++) {
+    const enter = async i => {
       const spec = PHONES[i];
       const context = await browser.newContext({
         viewport: { width: spec.width, height: spec.height },
@@ -104,13 +114,17 @@ async function playMode(mode, port) {
         permissions: ['microphone'],
       });
       contexts.push(context);
+      await context.addInitScript(value => localStorage.setItem('shumy-theme', value), theme);
       const page = await context.newPage();
       watch(page, spec.name, issues);
-      const name = NAMES[i];
+      const name = args.long ? LONG_NAMES[i] : NAMES[i];
       const stat = i === 0 ? await joinByCode(page, base, code, name, tv) : await joinByLink(page, base, code, name, tv);
       joinStats.push({ phone: spec.name, ...stat });
       phones.push({ page, spec, name, clicks: new Map() });
-    }
+    };
+    // последний гость приходит посреди партии, если остальных хватает на любую игру
+    const late = args.screens && players > 4 ? players - 1 : null;
+    for (let i = 0; i < (late ?? players); i++) await enter(i);
     result.join = joinStats;
     if (!report.join) report.join = joinStats;
 
@@ -139,7 +153,12 @@ async function playMode(mode, port) {
     let idleTicks = 0;
     let phoneTicks = 0;
     let shot = 0;
+    let seenPhase = '';
+    let phaseSince = Date.now();
+    result.phases = {};
+    const covered = phase => result.phases[phase] >= Math.ceil(phones.length / 2);
     while (Date.now() - tStart < seconds * 1000) {
+      if (late && phones.length === late && Date.now() - tStart > seconds * 200) await enter(late);
       const tvText = await tv.evaluate(() => document.body.innerText.replace(/\d+/g, '#').slice(0, 4000)).catch(() => '');
       if (tvText !== lastTvText) {
         lastTvText = tvText;
@@ -157,7 +176,18 @@ async function playMode(mode, port) {
         phoneTicks++;
         if (!acted) idleTicks++;
       }
-      if (Date.now() - lastSampleAt > sampleEvery * 1000) {
+      const phase = await phaseOf(tv);
+      if (phase !== seenPhase) {
+        seenPhase = phase;
+        phaseSince = Date.now();
+      }
+      // пройденную фазу ведущий закрывает сам, иначе прогон не дойдёт до итогов
+      if (covered(phase) && Date.now() - phaseSince > 4000 && phones.length === players) {
+        const forward = tv.locator('.screen.on .btn:not(.quiet):enabled:visible, .screen.on #dubFinish:enabled:visible').and(tv.locator(':not([id$=Cancel], [id$=Lobby], [id$=Retry])')).first();
+        if (await forward.count()) await forward.click({ timeout: 1500 }).catch(() => {});
+      }
+      const due = Date.now() - lastSampleAt > sampleEvery * 1000;
+      if (args.screens ? !covered(phase) : due) {
         lastSampleAt = Date.now();
         await sample(result, dir, `t${String(++shot).padStart(2, '0')}`, tv, phones, issues);
       }
@@ -165,6 +195,7 @@ async function playMode(mode, port) {
     }
     result.tvStates = seenTv.size;
     result.phoneIdleShare = phoneTicks ? Math.round((idleTicks / phoneTicks) * 100) / 100 : null;
+    if (args.screens) log(`${mode}: фазы на всём ряду ${JSON.stringify(result.phases)}`);
     result.sheet = await contactSheet(dir, result.samples, mode);
   } finally {
     for (const context of contexts) await context.close().catch(() => {});
@@ -175,7 +206,7 @@ async function playMode(mode, port) {
 
 async function joinByLink(page, base, code, name, tv) {
   const t0 = Date.now();
-  await page.goto(`${base}/?room=${code}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${base}/?room=${code}${lang.replace('?', '&')}`, { waitUntil: 'domcontentloaded' });
   const nameInput = page.locator('#name');
   await nameInput.waitFor({ state: 'visible', timeout: 8000 });
   const firstScreen = await firstScreenFacts(page, '#name', '#joinButton');
@@ -188,7 +219,7 @@ async function joinByLink(page, base, code, name, tv) {
 
 async function joinByCode(page, base, code, name, tv) {
   const t0 = Date.now();
-  await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${base}/${lang}`, { waitUntil: 'domcontentloaded' });
   let actions = 0;
   const roomInput = page.locator('#roomInput');
   const hasRoomForm = await roomInput.isVisible({ timeout: 3000 }).catch(() => false);
@@ -319,6 +350,102 @@ async function sample(result, dir, label, tv, phones, issues) {
     entry.phones.push({ phone: phone.spec.name, file, text: await phone.page.evaluate(() => document.body.innerText.slice(0, 300)).catch(() => '') });
   }
   result.samples.push(entry);
+  if (args.screens) {
+    const before = await phaseOf(tv);
+    const seen = result.phases?.[before] || 0;
+    if (!seen) await checkScreens(tv, 'tv', { width: 1920, height: 1080 }, dir, label, issues);
+    // за кадр обходим два телефона, фаза пройдена, когда проверены все: роли у гостей разные
+    const first = seen * 2 % phones.length;
+    for (const phone of [phones[first], phones[(first + 1) % phones.length]]) await checkScreens(phone.page, 'phone', phone.spec, dir, label, issues);
+    if (before && result.phases) result.phases[before] = (result.phases[before] || 0) + (before === await phaseOf(tv) ? 1 : 0);
+  }
+}
+
+// фаза игры с точки зрения страницы, S объявлена в tv.js
+async function phaseOf(tv) {
+  return tv.evaluate(() => S && `${S.phase}/${S[S.mode]?.phase ?? ''}`).catch(() => '');
+}
+
+// меняет размер окна прямо в партии, фазы, сменившиеся посреди обхода, видны в отчёте
+async function checkScreens(page, kind, { width, height }, dir, label, issues) {
+  for (const [w, h] of SCREENS[kind] ?? [...SCREENS.tv, ...SCREENS.phone]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(120);
+    let faults = await screenFaults(page, kind);
+    // экран мог ещё въезжать, поэтому замечание подтверждаем после анимации
+    if (faults.length) {
+      await page.waitForTimeout(500);
+      faults = await screenFaults(page, kind);
+    }
+    for (const fault of faults) issues.add('экран', `${kind} ${w}x${h}`, label, fault);
+    if (faults.length || args.screens === 'all') await page.screenshot({ path: path.join(dir, `screen-${kind}-${w}x${h}-${label}.png`) }).catch(() => {});
+  }
+  await page.setViewportSize({ width, height });
+}
+
+async function screenFaults(page, kind) {
+  return page.evaluate(([kind, longNames]) => {
+    const faults = [];
+    const name = el => (el.id ? '#' + el.id : el.className ? '.' + String(el.className.baseVal ?? el.className).split(' ')[0] : el.tagName.toLowerCase());
+    const shown = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !el.closest('.sr-only, .visually-hidden, [aria-hidden=true]');
+    const root = document.documentElement;
+    if (root.scrollWidth > innerWidth + 1) faults.push(`горизонтальная прокрутка ${root.scrollWidth}px`);
+    if (kind === 'tv' && root.scrollHeight > innerHeight + 4) faults.push(`не помещается по высоте: ${root.scrollHeight}px`);
+    for (const el of document.querySelectorAll('h1, h2, h3, p, li, button, input, select, canvas, span, strong')) {
+      if (!shown(el) || (!el.matches('canvas, input, select') && !el.innerText?.trim())) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      if (r.left < -1 || r.right > innerWidth + 1) faults.push(`${name(el)} уходит за край`);
+      const s = getComputedStyle(el);
+      if (s.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 2 && !el.matches('input, select')) faults.push(`${name(el)} обрезан по ширине`);
+      if (s.overflowY === 'hidden' && el.scrollHeight > el.clientHeight + 4 && el.clientHeight) faults.push(`${name(el)} обрезан по высоте`);
+      if (!el.matches('button, input, select') || el.disabled || r.top < 0 || r.bottom > innerHeight) continue;
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (top && top !== el && !el.contains(top) && !top.contains(el) && !top.closest('label')) faults.push(`${name(el)} перекрыт ${name(top)}`);
+    }
+    if (kind === 'tv') for (const el of document.querySelectorAll('.screen.on *')) {
+      // список игроков может прокручиваться: в полной комнате их больше, чем строк, а число видно в заголовке
+      if (!el.matches('.players') && /auto|scroll/.test(getComputedStyle(el).overflowY) && shown(el) && el.scrollHeight > el.clientHeight + 4) faults.push(`${name(el)} прячет ${Math.round((1 - el.clientHeight / el.scrollHeight) * 100)}% под прокруткой`);
+    }
+    for (const el of document.querySelectorAll('div, section, main, aside, ul, ol, form, fieldset')) {
+      if (!shown(el) || el.clientHeight < 2 || !el.innerText?.trim()) continue;
+      const s = getComputedStyle(el);
+      if (/hidden|clip/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 4) faults.push(`${name(el)} режет содержимое по высоте`);
+      if (/hidden|clip/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 4) faults.push(`${name(el)} режет содержимое по ширине`);
+    }
+    if (kind === 'phone' && [root, document.body].some(el => /hidden|clip/.test(getComputedStyle(el).overflowY)) && Math.max(root.scrollHeight, document.body.scrollHeight) > innerHeight + 4) faults.push('низ страницы недостижим');
+    const lines = [];
+    const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    while (words.nextNode()) {
+      const node = words.currentNode;
+      if (!node.parentElement || !node.data.trim() || node.parentElement.closest('script, style, svg') || !shown(node.parentElement)) continue;
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        // видимая часть строки: прокрученное за край контейнера текстом поверх текста не считается
+        let box = { l: rect.left, t: rect.top + rect.height * 0.15, r: rect.right, b: rect.bottom - rect.height * 0.15 };
+        for (let up = node.parentElement; up && up !== document.body; up = up.parentElement) {
+          if (getComputedStyle(up).overflowY === 'visible') continue;
+          const clip = up.getBoundingClientRect();
+          box = { l: Math.max(box.l, clip.left), t: Math.max(box.t, clip.top), r: Math.min(box.r, clip.right), b: Math.min(box.b, clip.bottom) };
+        }
+        if (box.r - box.l > 2 && box.b - box.t > 2) lines.push({ ...box, node, text: node.data.trim().slice(0, 20) });
+      }
+      for (const { 0: word, index } of node.data.matchAll(/\p{L}{4,}/gu)) {
+        // имя без пробелов длиннее карточки обязано переноситься
+        if (longNames.includes(word)) continue;
+        range.setStart(node, index);
+        range.setEnd(node, index + word.length);
+        if (new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size > 1) faults.push(`слово «${word}» разорвано`);
+      }
+    }
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+      const a = lines[i], b = lines[j];
+      const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      if (a.node !== b.node && w > 3 && h > 3) faults.push(`текст «${a.text}» поверх «${b.text}»`);
+    }
+    return [...new Set(faults)].slice(0, 8);
+  }, [kind, args.long ? LONG_NAMES.join(' ') : '']);
 }
 
 async function axeFacts(page) {
@@ -452,6 +579,7 @@ async function auditSite() {
       await page.waitForTimeout(500);
       const facts = await layoutFacts(page, 'phone');
       collectLayout(issues, `site-${width}`, { ...facts, kind: 'site' }, String(width));
+      if (args.screens && width === 1440) await checkScreens(page, 'page', { width, height: 900 }, dir, 'каталог', issues);
       if (width === 390 || width === 1440) collectAxe(issues, `site-${width}`, String(width), await axeFacts(page).catch(e => { log(`axe: ${e.message.slice(0, 160)}`); return []; }));
       const first = `site-${width}-first.png`;
       const full = `site-${width}-full.png`;
@@ -533,8 +661,10 @@ function renderMarkdown(r) {
     lines.push('');
     for (const m of modeRows) {
       const issues = m.crashed ? [] : (m.issues.toJSON ? m.issues.toJSON() : m.issues);
-      if (!issues.length && !m.serverLog?.length) continue;
+      const phases = Object.entries(m.phases ?? {}).map(([phase, count]) => `${phase} ${count >= Math.ceil(r.players / 2) ? 'весь ряд' : count ? 'не все телефоны' : 'не успел'}`);
+      if (!issues.length && !m.serverLog?.length && !phases.length) continue;
       lines.push(`### ${m.mode}`, '');
+      if (phases.length) lines.push(`Фазы на всех экранах: ${phases.join(', ')}`, '');
       for (const i of issues) lines.push(`- ${i.kind} · ${i.who}${i.detail ? ` · ${i.detail}` : ''}${i.at.length ? ` · ${i.at.join(', ')}` : ''}`);
       for (const line of m.serverLog || []) lines.push(`- сервер: ${line.slice(0, 160)}`);
       lines.push('');
