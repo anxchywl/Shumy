@@ -45,6 +45,27 @@ GameModes.draw = (() => {
   </div>
   <div class="bar"><button class="btn" id="sketchAdvance" data-transition><span id="sketchAdvanceLabel"></span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button></div>
 </section>`;
+  const phoneScreen = `
+<section id="sketch" hidden>
+  <div class="sketch-top"><span class="sketch-kicker" id="drawRound"></span><span id="drawTotal"></span><span class="sketch-clock" id="drawClock"></span></div>
+  <h1 class="sketch-title" id="drawHeading"></h1>
+  <div id="drawClue"></div>
+  <p class="muted" id="drawRule"></p>
+  <canvas class="sketch-board" id="drawCanvas" width="960" height="600" aria-label="Рисунок раунда"></canvas>
+  <div id="drawTools" hidden>
+    <div class="brush-tools palette" id="palette" aria-label="Цвет кисти"></div>
+    <div class="brush-tools" style="margin-top:.5rem">
+      <button type="button" id="drawWidth">Средняя кисть</button>
+      <button type="button" id="drawClear">Очистить</button>
+    </div>
+  </div>
+  <form class="draw-form" id="guessForm" hidden>
+    <label for="guessInput" data-i18n="drawGuessLabel">Твоя догадка</label>
+    <input id="guessInput" maxlength="80" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-describedby="guessFeedback" required>
+    <button id="guessButton" data-i18n="drawSend">Отправить</button>
+  </form>
+  <p class="muted" id="guessFeedback" role="status"></p>
+</section>`;
 
   const hostText = {
     ru: {
@@ -502,7 +523,7 @@ GameModes.draw = (() => {
   }
 
   return {
-    tile, hostScreen,
+    tile, hostScreen, phoneScreen,
     t, hostText, phoneText, screen: () => 'sketch',
     initHost, renderHost, leaveHost: () => sketchBoard.select(null), primary: advanceSketch,
     initPhone, renderPhone, leavePhone,
