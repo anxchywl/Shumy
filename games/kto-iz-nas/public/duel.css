@@ -17,3 +17,7 @@
   .duel-cards { grid-template-columns:minmax(0,1fr); }
   .duel-card { padding:1rem; }
 }
+#duelRound, :where(#s-duel) #duelClock, #duelStatus.result-summary { font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; overflow-wrap:anywhere; }
+@media (max-width:44rem) {
+  #duelRound, :where(#s-duel) #duelClock, #duelStatus.result-summary { font-size:clamp(1.25rem, 5vw, 2rem); }
+}

@@ -11,3 +11,7 @@
 .dictation-controls input{min-width:0;max-width:20rem}
 #dictationWord{font-size:clamp(1.5rem,6vw,2.5rem);font-weight:800}
 @media(max-width:340px){.dictation-controls>*{width:100%}}
+.duel-screen:not(.flagship) .dictation-main { align-content:safe center; min-height:0; overflow:auto; }
+#dictationStatus, #dictationTime, #dictationAnswer { font-size:clamp(1.5rem, 5.5vh, 4.5rem); font-weight:800; line-height:1.15; }
+.dictation-main { display:grid; gap:2vh; }
+.dictation-main .dictation-copy { max-width:none; font-size:clamp(1.25rem, 4.1vh, 3.5rem); line-height:1.3; }

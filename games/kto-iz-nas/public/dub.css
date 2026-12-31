@@ -22,6 +22,7 @@
 .dub-asset-note:empty { display:none; }
 
 /* phone */
+:where(#dub) .sketch-top { display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
 #dub .sketch-top { min-height:1.6rem; }
 #dubHeading:focus { outline:none; }
 #dubStage { margin:1rem 0; }

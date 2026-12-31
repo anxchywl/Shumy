@@ -1,0 +1,25 @@
+#fakeRound, :where(#s-fake) #fakeClock { font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; overflow-wrap:anywhere; }
+#s-fake .duel-main { width:100%; gap:1vh; }
+:where(#s-fake) #fakeWord { overflow-wrap:anywhere; }
+#fakeStatus, #fakeCards .duel-card p { font-size:clamp(1.15rem, 4.1vh, 3.25rem); line-height:1.12; overflow-wrap:anywhere; }
+#fakeCards { gap:1vh 1vw; }
+#fakeCards:empty { display:none; }
+#fakeCards .duel-card { padding:1.4vh 1vw; }
+#fakeCards .duel-card .fake-credit { color:var(--muted); font-size:clamp(1rem, 3vh, 2.25rem); }
+#fakeCards.is-result { grid-template-columns:minmax(0,1fr); }
+#fakeCards.is-result .duel-card { min-height:30vh; align-content:center; padding:3vh 3vw; }
+#fakeCards.is-result .duel-card p:first-child { font-size:clamp(1.6rem, 6vh, 4.75rem); }
+@media (min-width:70rem) {
+  #fakeCards.is-result { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  #fakeCards.is-result .duel-card p:first-child { font-size:clamp(1.2rem, 3vh, 2.25rem); }
+  #fakeCards.is-result .fake-credit { font-size:clamp(1rem, 2.3vh, 1.65rem); }
+}
+#fakeCards .is-correct { border-color:var(--accent); }
+#fakeCards button { font-size:clamp(1rem, 2.5vh, 1.75rem); }
+#fakeCards .duel-card:has(> button) { grid-template-columns:minmax(0, 1fr) auto; }
+#fakeCards .duel-card > button { grid-column:2; grid-row:1 / span 2; align-self:center; }
+@media (max-width:44rem) {
+  #fakeRound, :where(#s-fake) #fakeClock { font-size:clamp(1.25rem, 5vw, 2rem); }
+}
+#fakeChoices button, #fakeResult { overflow-wrap:anywhere; }
+#fakeResult summary { min-height:2.75rem; padding:.5rem 0; cursor:pointer; }

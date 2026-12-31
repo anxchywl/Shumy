@@ -2,3 +2,6 @@
 #towerFloors>div{width:min(20rem,70%);padding:.25rem;text-align:center;background:#f3be63;border:2px solid #30342f;border-radius:4px}
 #towerTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 @media(max-width:600px){#towerTeams{grid-template-columns:1fr}}
+#towerOutcome { font-size:clamp(1.5rem, 5.5vh, 4.5rem); font-weight:800; line-height:1.15; }
+#towerFloors > div { color:#30342f; }
+#towerOptions { display:grid; gap:.4rem; padding-left:1.4em; font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:750; }

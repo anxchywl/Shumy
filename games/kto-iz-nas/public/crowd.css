@@ -12,3 +12,7 @@
   .crowd-screen .crowd-main ol { grid-template-columns:minmax(0, 1fr); }
   .crowd-screen .crowd-main li { min-height:3.5rem; font-size:1.1rem; }
 }
+.crowd-screen { font-size:clamp(1.1rem, 3vh, 2.25rem); }
+.crowd-screen:not(.flagship) > .top span { font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; }
+.crowd-screen:not(.flagship) .bar { display:flex; flex:none; flex-wrap:wrap; align-items:center; gap:.75rem; margin-top:1rem; }
+.crowd-screen:not(.flagship) .crowd-main { align-content:safe center; min-height:0; overflow:auto; }
