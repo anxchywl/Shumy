@@ -5,5 +5,10 @@
 *.log
 node_modules/
 **/node_modules/
-.claude/
+.claude/*
+!.claude/agents/
+!.claude/settings.json
 .codex/
+.orchestra/drafts/
+.orchestra/runs/
+

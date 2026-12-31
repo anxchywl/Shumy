@@ -1,0 +1,7 @@
+#!/bin/bash
+# не даёт закоммитить секрет, включается через .orchestra/setup.sh
+command -v gitleaks >/dev/null 2>&1 || { echo "pre-commit: нет gitleaks, brew install gitleaks" >&2; exit 1; }
+if git diff --cached --name-only | grep -E '(^|/)\.env($|\.)' | grep -qv '\.env\.example$'; then echo "pre-commit: в коммите .env" >&2; exit 1; fi
+gitleaks git --pre-commit --staged --redact --no-banner . >/dev/null 2>&1 && exit 0
+echo "pre-commit: похоже на секрет, убери его из коммита и скажи Максу, если он уже был запушен" >&2
+exit 1
