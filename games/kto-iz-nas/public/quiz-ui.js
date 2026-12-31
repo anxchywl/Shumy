@@ -9,6 +9,8 @@ window.QuizUi = (() => {
       stake: '{points} очков', submit: 'Зафиксировать ответ', update: 'Изменить ответ', sent: 'Ответ принят. Можно изменить до закрытия времени.',
       noAnswer: 'Ты пропустил вопрос: 0 очков.', gained: 'Изменение счёта: {points}', correct: 'Правильный ответ: {answer}',
       answered: 'Ответили: {count} из {total}', start: 'Открыть вопрос', reveal: 'Показать ответ', next: 'Следующий вопрос', lobby: 'В лобби',
+      closing: 'Последние секунды, чтобы изменить ответ или ставку',
+      suspense: 'Какой ответ верный?', topBet: 'Выиграли ставку 200: {names}',
       round: 'Вопрос {number}', time: 'Осталось {seconds} с', sendFailed: 'Не удалось отправить. Проверь связь и нажми ещё раз.',
     },
     en: {
@@ -20,6 +22,8 @@ window.QuizUi = (() => {
       stake: '{points} points', submit: 'Lock answer', update: 'Change answer', sent: 'Answer received. You can change it until time closes.',
       noAnswer: 'You skipped this question: 0 points.', gained: 'Score change: {points}', correct: 'Correct answer: {answer}',
       answered: 'Answered: {count} of {total}', start: 'Open question', reveal: 'Show answer', next: 'Next question', lobby: 'Back to lobby',
+      closing: 'Last seconds to change your answer or stake',
+      suspense: 'Which answer is right?', topBet: 'Won the 200-point bet: {names}',
       round: 'Question {number}', time: '{seconds} s left', sendFailed: 'Could not send. Check your connection and try again.',
     },
     kk: {
@@ -31,6 +35,8 @@ window.QuizUi = (() => {
       stake: '{points} ұпай', submit: 'Жауапты бекіту', update: 'Жауапты өзгерту', sent: 'Жауап қабылданды. Уақыт біткенше өзгертуге болады.',
       noAnswer: 'Сұрақты өткіздің: 0 ұпай.', gained: 'Ұпай өзгерісі: {points}', correct: 'Дұрыс жауап: {answer}',
       answered: 'Жауап берді: {count}/{total}', start: 'Сұрақты ашу', reveal: 'Жауапты көрсету', next: 'Келесі сұрақ', lobby: 'Бөлмеге оралу',
+      closing: 'Жауапты не ставканы өзгертуге санаулы секунд қалды',
+      suspense: 'Қай жауап дұрыс?', topBet: '200 ұпайлық ставка ұтқандар: {names}',
       round: 'Сұрақ {number}', time: '{seconds} с қалды', sendFailed: 'Жіберілмеді. Байланысты тексеріп, қайта бас.',
     },
   };
@@ -40,42 +46,73 @@ window.QuizUi = (() => {
   let phone = null;
 
   function initHost(options) {
-    host = { ...options, deadline: 0 };
+    host = { ...options, deadline: 0, revealId: null, revealed: false };
     const { $, api, state } = host;
-    $('quizAdvance').onclick = () => { const round = state().quiz; api('quizAdvance', { round: round.id, v: round.version }); };
+    $('quizAdvance').onclick = () => {
+      const current = state();
+      const round = current?.quiz;
+      if (!round || $('quizAdvance').hidden) return;
+      if (round.phase === 'result') revealHost(round.id);
+      else api('quizAdvance', { round: round.id, v: round.version });
+    };
     $('quizNext').onclick = () => { const round = state().quiz; api('quizNext', { round: round.id, v: round.version }); };
     $('quizLobby').onclick = () => api('lobby');
     requestAnimationFrame(tickHost);
+  }
+  function revealHost(id) {
+    const current = host.state();
+    if (current?.phase !== 'quiz' || current.quiz?.id !== id || host.revealed) return;
+    host.revealed = true;
+    renderHost(current);
   }
   function renderHost(state) {
     if (!host || !state.quiz) return;
     const { $, locale } = host;
     const round = state.quiz;
+    const intro = round.phase === 'intro';
+    const result = round.phase === 'result';
+    if (result && host.revealId !== round.id) {
+      host.revealId = round.id;
+      host.revealed = false;
+      setTimeout(() => revealHost(round.id), 2000);
+    }
+    const showAnswer = result && host.revealed;
+    $('s-quiz').dataset.quizPhase = showAnswer ? 'reveal' : round.phase;
     host.deadline = performance.now() + round.deadlineInMs;
     $('quizRound').textContent = t(locale, 'round', { number: round.number });
-    $('quizPhase').textContent = t(locale, round.phase);
-    $('quizQuestion').textContent = round.phase === 'intro' ? t(locale, 'game') : pick(round.question, locale);
+    $('quizQuestion').textContent = intro ? t(locale, 'game') : pick(round.question, locale);
+    $('quizRule').hidden = !intro;
     $('quizRule').textContent = t(locale, 'rule');
-    const showOptions = round.phase !== 'intro';
-    $('quizOptions').hidden = !showOptions;
-    if (showOptions) $('quizOptions').replaceChildren(...round.options.map((option, index) => {
+    $('quizOptions').hidden = intro;
+    if (!intro) $('quizOptions').replaceChildren(...round.options.map((option, index) => {
       const item = document.createElement('li');
-      if (round.result?.correct === index) item.className = 'correct';
+      if (showAnswer && round.result.correct === index) item.className = 'correct';
       const label = document.createElement('strong');
       label.textContent = pick(option, locale);
       item.append(label);
-      if (round.result) {
+      if (result) {
         const count = document.createElement('span');
         count.textContent = String(round.result.counts[index]);
         item.append(count);
       }
       return item;
     }));
-    $('quizStatus').textContent = round.phase === 'intro' ? t(locale, 'introLead') : round.phase === 'answer' ? t(locale, 'answered', { count: round.answered, total: round.eligible }) : t(locale, 'correct', { answer: pick(round.options[round.result.correct], locale) });
-    $('quizClock').hidden = round.phase === 'result';
-    $('quizAdvance').hidden = round.phase === 'result';
-    $('quizAdvance').textContent = t(locale, round.phase === 'intro' ? 'start' : 'reveal');
-    $('quizNext').hidden = round.phase !== 'result';
+    $('quizReveal').hidden = !showAnswer;
+    if (showAnswer) {
+      $('quizCorrect').textContent = t(locale, 'correct', { answer: pick(round.options[round.result.correct], locale) });
+      $('quizFact').textContent = pick(round.result.fact, locale);
+      const topBet = round.stakes.at(-1);
+      const names = state.players.filter(player => round.result.gained[player.id] === topBet).map(player => player.name);
+      $('quizTopBet').hidden = !names.length;
+      $('quizTopBet').textContent = t(locale, 'topBet', { names: names.join(', ') });
+    }
+    $('quizStatus').hidden = showAnswer;
+    $('quizStatus').textContent = intro ? t(locale, 'introLead') : result ? t(locale, 'suspense')
+      : round.closing ? t(locale, 'closing') : t(locale, 'answered', { count: round.answered, total: round.eligible });
+    $('quizClock').hidden = result;
+    $('quizAdvance').hidden = showAnswer || round.closing;
+    $('quizAdvance').textContent = t(locale, intro ? 'start' : 'reveal');
+    $('quizNext').hidden = !showAnswer;
     $('quizNext').textContent = t(locale, 'next');
     $('quizLobby').textContent = t(locale, 'lobby');
   }
@@ -149,7 +186,7 @@ window.QuizUi = (() => {
     $('quizPhase').textContent = `${t(locale, 'round', { number: round.number })} · ${t(locale, phase)}`;
     $('quizQuestion').textContent = phase === 'intro' ? t(locale, 'game') : pick(round.question, locale);
     $('quizRule').textContent = t(locale, 'rule');
-    $('quizLead').textContent = mine.audience ? t(locale, 'audience') : phase === 'intro' ? t(locale, 'introLead') : phase === 'answer' ? mine.submission ? t(locale, 'sent') : t(locale, 'answerLead')
+    $('quizLead').textContent = mine.audience ? t(locale, 'audience') : phase === 'intro' ? t(locale, 'introLead') : phase === 'answer' ? round.closing ? t(locale, 'closing') : mine.submission ? t(locale, 'sent') : t(locale, 'answerLead')
       : t(locale, 'correct', { answer: pick(round.options[round.result.correct], locale) });
     const editing = phase === 'answer' && !mine.audience;
     $('quizOptions').hidden = !editing;
