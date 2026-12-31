@@ -1,4 +1,34 @@
 GameModes.telephone = (() => {
+  const tile = `
+<button class="game-tile" type="button" data-mode="telephone" aria-pressed="false">
+  <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="9" y="15" width="40" height="34" rx="5" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><rect x="71" y="41" width="40" height="34" rx="5" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M49 32h23l-7-6m7 6-7 6" fill="none" stroke="#30342f" stroke-width="3"/></svg>
+  <span class="game-tile-name" data-telephone="game">Телефон без слов</span>
+</button>`;
+  const hostScreen = `
+<section class="screen duel-screen flagship" id="s-telephone">
+  <div class="top"><h1 id="telephoneTitle"></h1><span id="telephoneFrameProgress" class="telephone-progress" hidden></span><span id="telephoneFrameClock" class="telephone-timer" role="timer" hidden></span></div>
+  <p id="telephoneHostConnection" role="status" hidden></p>
+  <div class="duel-main"><p id="telephoneRule" hidden></p><div id="telephoneStatus"></div><aside id="telephoneExample" hidden></aside><div id="telephoneCards"></div><p id="telephoneReplayHint" role="status" hidden></p></div>
+  <div class="bar"><button class="btn" id="telephoneAdvance" data-transition></button><button class="btn" id="telephoneNext" data-transition></button><button class="btn quiet" id="telephoneLobby" data-transition></button></div>
+</section>`;
+  const phoneScreen = `
+<section id="telephone" hidden>
+  <p class="eyebrow" id="telephonePhase"></p>
+  <h1 id="telephoneLead" tabindex="-1" aria-live="polite"></h1>
+  <div class="telephone-phase"><p id="telephoneDetail"></p><p id="telephoneClock" role="timer" hidden></p></div>
+  <p id="telephoneAudiencePrompt" hidden></p>
+  <div id="telephonePrevious" hidden></div>
+  <form id="telephoneForm" hidden><canvas id="telephoneCanvas" class="telephone-canvas" width="600" height="400" aria-label="Поле для рисунка"></canvas>
+    <div id="telephoneTextRow"><label id="telephoneTextLabel" for="telephoneText"></label><input id="telephoneText" maxlength="90" autocomplete="off"></div>
+    <div class="telephone-actions">
+      <button id="telephoneClear" type="button"></button><button id="telephoneSkip" type="button"></button>
+      <button id="telephoneSubmit" type="submit"></button>
+    </div>
+  </form>
+  <button id="telephoneReaction" type="button" aria-pressed="false" hidden></button>
+  <p id="telephoneFeedback" role="status"></p><div id="telephoneReveal" hidden></div>
+</section>`;
+
   const copy = {
     ru: { intro: 'Сейчас начнём', first: 'Ты рисуешь первым', compare: 'С чего начали и к чему пришли', empty: 'Цепочка осталась без ответов', between: 'Открываем следующую цепочку', historyTitle: 'Посмотри, как менялась цепочка', guessExample: 'Крикни свою подпись к рисунку', exampleAnswer: 'А вот наша подпись', exampleBike: 'Привидение торопится на велопарад', exampleTea: 'Динозавр заваривает чай в лейке',
       game: 'Телефон без слов', description: 'Рисунок становится фразой, фраза — новым рисунком.', lobby: '3–10 игроков на связи. Нарисуй фразу или опиши рисунок предыдущего игрока.', play: 'Цепочки в работе', reveal: 'Открываем цепочки', result: 'Цепочки завершены', prompt: 'Начальная фраза', draw: 'Нарисуй фразу', text: 'Дай рисунку подпись', audience: 'Раунд уже идёт. Смотри на ТВ, сыграешь в следующем.', missing: 'Шаг пропущен', clear: 'Очистить рисунок', skip: 'Пропустить', nextCard: 'Показать следующий шаг', back: 'В лобби', by: 'Автор: {name}', seconds: 'Осталось {count} с', error: 'Не удалось отправить. Проверь связь и попробуй снова.',
@@ -559,6 +589,7 @@ GameModes.telephone = (() => {
   }
 
   return {
+    tile, hostScreen, phoneScreen,
     t, versioned: true, requirement: (locale, start) => t(locale, 'capacity', start),
     initHost, renderHost, renderPending, setHostConnection, primary, initPhone, renderPhone,
   };

@@ -155,7 +155,12 @@ function createCrowd({ players, changed, answerMs = 25000, predictMs = 20000 }) 
     if (!round || !id) return null;
     return { audience: !round.participants.has(id), answer: round.answers.get(id), prediction: round.predictions.get(id) };
   }
-  return { start, stop, playerActions, hostActions, publicState, privateState };
+  // очки обнуляет только новая партия, следующий вопрос их копит
+  function startGame() {
+    for (const player of players.values()) player.score = 0;
+    return start();
+  }
+  return { limits: { min: 2 }, start: startGame, stop, playerActions, hostActions, publicState, privateState };
 }
 
 module.exports = { createCrowd };

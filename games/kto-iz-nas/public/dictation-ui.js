@@ -1,4 +1,28 @@
 GameModes.dictation = (() => {
+  const tile = `
+<button class="game-tile" type="button" data-mode="dictation" aria-pressed="false">
+  <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M18 20h32v22H18zM70 22l25 39-30 17-25-39z" fill="#fffaf1" stroke="#30342f" stroke-width="3"/><path d="M26 31h16M60 52l14 18M82 25l11-14" stroke="#30342f" stroke-width="3" stroke-linecap="round"/></svg>
+  <span class="game-tile-name" data-dictation="game">Рисуй по словам</span>
+</button>`;
+  const hostScreen = `
+<section class="screen duel-screen" id="s-dictation">
+  <div class="top"><h1 id="dictationTitle"></h1><span id="dictationRound"></span></div>
+  <div class="dictation-main"><p id="dictationStatus" role="status"></p><p id="dictationRule" class="dictation-copy"></p><p id="dictationTime" role="timer"></p>
+    <p id="dictationAnswer"></p><div id="dictationGallery" class="dictation-gallery"></div><div id="dictationScores"></div></div>
+  <div class="bar"><button class="btn" id="dictationCancel"></button><button class="btn" id="dictationNext"></button><button class="btn" id="dictationRetry"></button><button class="btn quiet" id="dictationLobby"></button></div>
+</section>`;
+  const phoneScreen = `
+<section id="dictation" hidden>
+  <p class="eyebrow" id="dictationPhase"></p><h1 id="dictationTitlePhone" tabindex="-1"></h1>
+  <p class="dictation-copy" id="dictationInstruction" role="status"></p>
+  <p id="dictationWord"></p><button id="dictationBegin" type="button" hidden></button>
+  <canvas id="dictationCanvas" class="dictation-board" width="960" height="600" aria-label="Мой рисунок" hidden></canvas>
+  <div class="dictation-controls"><button id="dictationClear" type="button" hidden></button></div>
+  <form id="dictationForm" class="dictation-controls" hidden><label for="dictationInput" id="dictationGuessLabel">Твоя догадка</label><input id="dictationInput" maxlength="60" autocomplete="off" required><button id="dictationSubmit" type="submit"></button></form>
+  <p id="dictationClock" role="timer"></p><p id="dictationFeedback" role="alert"></p>
+  <p id="dictationResult" role="status"></p><div id="dictationPhoneGallery" class="dictation-gallery"></div><div id="dictationPhoneScores"></div>
+</section>`;
+
   const copy = {
     ru: { game:'Рисуй по словам', description:'Один объясняет рисунок голосом, остальные рисуют и угадывают.', lobby:'От 3 игроков. Нужен общий голос: рядом или в отдельном звонке. Режиссёр говорит, остальные рисуют. 60 секунд на рисунок и 20 на догадку.', ready:'Режиссёр готовится', draw:'Рисуем по инструкции', guess:'Угадываем слово', result:'Рисунки и ответы', final:'Итог игры', waiting:'Ждём трёх игроков на связи', cancelled:'Раунд отменён. Готовим новое слово.', director:'Режиссёр: {name}', directorRule:'Назови только видимые формы, расположение и детали. Не произноси, не переводи и не подсказывай слово синонимом. Говори вслух, когда начнёшь.', drawRule:'Слушай режиссёра и рисуй на своём телефоне. Чужие рисунки откроются в конце.', guessRule:'Что получилось на твоём рисунке? Отправь одну догадку.', readyRule:'Жди, пока режиссёр начнёт. Слово видно только ему.', audience:'Ты присоединился после начала. Смотри общий экран и жди следующей игры.', sent:'Догадка принята. Жди раскрытия.', begin:'Начать объяснение', clear:'Очистить рисунок', submit:'Отправить догадку', cancel:'Отменить раунд: слово раскрыто', next:'Следующий раунд', finish:'Показать итог', back:'В лобби', empty:'Рисунок не отправлен', noGuess:'Нет догадки', guessLabel:'Твоя догадка', answer:'Ответ: {word}', points:'Угадали {correct} из {eligible}; режиссёр +{point}', counted:'Очко засчитано', excluded:'Не входит в счёт режиссёра', seconds:'Осталось {count} с', round:'Раунд {number} из {total}', error:'Не удалось отправить. Проверь связь и попробуй ещё раз.', reconnect:'Связь потеряна. Восстанавливаем…', nameGuess:'{name}: {guess}', score:'{name}: {score}' },
     en: { game:'Draw by directions', description:'One player gives spoken directions; everyone else draws and guesses.', lobby:'3+ players. Everyone needs to hear each other, in person or on a separate call. The director speaks; others draw. 60 seconds to draw, 20 to guess.', ready:'Director is preparing', draw:'Draw from directions', guess:'Guess the word', result:'Drawings and guesses', final:'Game results', waiting:'Waiting for three connected players', cancelled:'Round cancelled. Preparing a new word.', director:'Director: {name}', directorRule:'Describe visible shapes, placement and details only. Do not say, spell, translate or give a synonym for the word. Speak aloud after starting.', drawRule:'Listen to the director and draw on your phone. Other drawings appear at the end.', guessRule:'What did your drawing show? Send one guess.', readyRule:'Wait for the director to start. Only they can see the word.', audience:'You joined after the start. Watch the shared screen and wait for the next game.', sent:'Guess received. Wait for the reveal.', begin:'Start directions', clear:'Clear drawing', submit:'Submit guess', cancel:'Cancel round: answer leaked', next:'Next round', finish:'Show results', back:'Back to lobby', empty:'No drawing submitted', noGuess:'No guess', guessLabel:'Your guess', answer:'Answer: {word}', points:'{correct} of {eligible} guessed; director +{point}', counted:'Point counted', excluded:'Excluded from the director threshold', seconds:'{count} s left', round:'Round {number} of {total}', error:'Could not send. Check your connection and try again.', reconnect:'Connection lost. Reconnecting…', nameGuess:'{name}: {guess}', score:'{name}: {score}' },
@@ -127,5 +151,5 @@ GameModes.dictation = (() => {
     gallery($('dictationPhoneGallery'), round.result?.gallery, locale);
     $('dictationPhoneScores').replaceChildren(...(round.scores ?? []).map(item => { const p = document.createElement('p'); p.textContent = t(locale, 'score', item); return p; }));
   }
-  return { t, initHost, renderHost, initPhone, renderPhone };
+  return { tile, hostScreen, phoneScreen, t, initHost, renderHost, initPhone, renderPhone };
 })();

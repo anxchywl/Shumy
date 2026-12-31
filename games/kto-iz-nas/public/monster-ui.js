@@ -1,4 +1,28 @@
 GameModes.monster=(()=>{
+  const tile = `
+<button class="game-tile" type="button" data-mode="monster" aria-pressed="false">
+  <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M24 75V48q0-27 36-27t36 27v27Z" fill="#ee9878" stroke="#30342f" stroke-width="3"/><circle cx="45" cy="48" r="6" fill="#30342f"/><circle cx="75" cy="48" r="6" fill="#30342f"/><path d="M47 64q13 10 26 0M34 28 28 8l22 14m36 6 6-20-22 14" fill="none" stroke="#30342f" stroke-width="3"/></svg>
+  <span class="game-tile-name" data-monster="game">Монстр на подиуме</span>
+</button>`;
+  const hostScreen = `
+<section class="screen duel-screen" id="s-monster">
+  <div class="top"><span id="monsterPhase"></span><span class="sketch-clock" id="monsterClock"></span></div>
+  <div class="duel-main"><h1 id="monsterCategory"></h1><p id="monsterStatus" role="status"></p><div id="monsterCards"></div><div class="bar"><button id="monsterPrevious" type="button"></button><span id="monsterPage"></span><button id="monsterForward" type="button"></button></div></div>
+  <div class="bar"><button class="btn" id="monsterAdvance"></button><button class="btn" id="monsterNext"></button><button class="btn quiet" id="monsterLobby"></button></div>
+</section>`;
+  const phoneScreen = `
+<section id="monster" hidden>
+  <p class="eyebrow" id="monsterPhase"></p><h1 id="monsterCategory" tabindex="-1"></h1><p id="monsterLead" role="status"></p>
+  <form id="monsterForm" hidden><div id="monsterPreview" aria-label="Предпросмотр монстра"></div>
+    <label><span id="monster-body-label"></span><select id="monster-body"></select></label>
+    <label><span id="monster-eyes-label"></span><select id="monster-eyes"></select></label>
+    <label><span id="monster-top-label"></span><select id="monster-top"></select></label>
+    <label><span id="monster-accessory-label"></span><select id="monster-accessory"></select></label>
+    <label><span id="monster-color-label"></span><select id="monster-color"></select></label>
+    <label><span id="monsterCaptionLabel"></span><input id="monsterCaption" maxlength="60" autocomplete="off"></label><button id="monsterSubmit" type="submit"></button></form>
+  <div class="choices" id="monsterVotes" hidden></div><div class="card" id="monsterResult" hidden></div><p id="monsterClock" role="timer"></p><p id="monsterFeedback" role="alert"></p>
+</section>`;
+
   const copy={
     ru:{game:'Монстр на подиуме',description:'Собери монстра и проголосуй за образ.',lobby:'2–20 игроков. Собери монстра из готовых деталей, можно добавить подпись до 60 знаков. Ведущий покажет работы по четыре, затем откроет голосование.',create:'Собираем монстров',review:'Проверка ведущего',gallery:'Подиум',vote:'Голосуем за образ',result:'Итоги подиума',createLead:'Выбери детали и отправь монстра.',sent:'Монстр принят. Жди подиума.',reviewLead:'Ведущий проверяет подписи.',galleryLead:'Смотри работы на общем экране.',voteLead:'Выбери монстра для этой категории. За себя голосовать нельзя.',voted:'Голос принят. До конца времени его можно изменить.',audience:'Ты присоединился после начала. Смотри этот раунд.',category:'Категория: {name}',count:'Работ: {count} из {total}',votes:'Голосов: {count}',body:'Тело',eyes:'Глаза',top:'Верх',accessory:'Аксессуар',color:'Цвет',caption:'Подпись, необязательно',submit:'Отправить монстра',hide:'Скрыть подпись',restore:'Вернуть подпись',advanceCreate:'Проверить работы',advanceReview:'Открыть подиум',advanceGallery:'Начать голосование',advanceVote:'Закрыть голосование',next:'Новый подиум',back:'В лобби',previousPage:'Назад',nextPage:'Дальше',page:'Страница {number} из {total}',winner:'Победители: {names}',noVotes:'Голосов не было',voteSkip:'Не голосовать',seconds:'Осталось {count} с',error:'Не удалось отправить. Проверь связь и попробуй снова.'},
     en:{game:'Monster Runway',description:'Build a monster and vote for a look.',lobby:'2–20 players. Build a monster from ready parts and optionally add a caption up to 60 characters. The host shows four entries at a time, then opens voting.',create:'Building monsters',review:'Host review',gallery:'Runway',vote:'Vote for a look',result:'Runway results',createLead:'Choose parts and submit your monster.',sent:'Monster received. Wait for the runway.',reviewLead:'The host checks captions.',galleryLead:'Watch the entries on the shared screen.',voteLead:'Pick a monster for this category. You cannot vote for yourself.',voted:'Vote received. You can change it before time ends.',audience:'You joined after the start. Watch this round.',category:'Category: {name}',count:'Entries: {count} of {total}',votes:'Votes: {count}',body:'Body',eyes:'Eyes',top:'Top',accessory:'Accessory',color:'Color',caption:'Caption, optional',submit:'Submit monster',hide:'Hide caption',restore:'Restore caption',advanceCreate:'Review entries',advanceReview:'Open runway',advanceGallery:'Start voting',advanceVote:'Close voting',next:'New runway',back:'Back to lobby',previousPage:'Previous',nextPage:'Next',page:'Page {number} of {total}',winner:'Winners: {names}',noVotes:'No votes',voteSkip:'Do not vote',seconds:'{count} s left',error:'Could not send. Check your connection and try again.'},
@@ -67,5 +91,5 @@ GameModes.monster=(()=>{
     $('monsterClock').hidden=['review','gallery','result'].includes(round.phase);
   }
   function tickPhone(){if(phone)phone.$('monsterClock').textContent=t(phone.locale,'seconds',{count:Math.ceil(Math.max(0,phone.deadline-performance.now())/1000)});requestAnimationFrame(tickPhone);}
-  return{t,initHost,renderHost,initPhone,renderPhone};
+  return { tile, hostScreen, phoneScreen, t,initHost,renderHost,initPhone,renderPhone};
 })();

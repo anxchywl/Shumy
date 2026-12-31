@@ -71,6 +71,6 @@ function createMonster({players,changed,createMs=40000,voteMs=25000}) {
   }
   function privateState(id){if(!round||!id)return null;return{audience:!round.people.has(id),submitted:round.entries.has(id),vote:round.votes.get(id)};}
   function hostState(){if(round?.phase!=='review')return null;return[...round.entries.values()].map(entry=>({...entry,hidden:round.hidden.has(entry.id)}));}
-  return{start,stop,playerActions,hostActions,publicState,privateState,hostState};
+  return{limits:{min:2,max:20},start,stop,playerActions,hostActions,publicState,privateState,hostState};
 }
 module.exports={createMonster,PARTS,validParts,cleanCaption};

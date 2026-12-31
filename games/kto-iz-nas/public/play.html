@@ -20,8 +20,11 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
 <link rel="stylesheet" href="./crowd.css">
 <link rel="stylesheet" href="./quiz.css">
 <link rel="stylesheet" href="./duel.css">
+<link rel="stylesheet" href="./fake.css">
 <link rel="stylesheet" href="./telephone.css">
 <link rel="stylesheet" href="./dictation.css">
+<link rel="stylesheet" href="./show.css">
+<link rel="stylesheet" href="./impostor.css">
 <link rel="stylesheet" href="./tower.css">
 <link rel="stylesheet" href="./monster.css">
 <style>
@@ -117,18 +120,6 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   .leave-actions .leave-confirm { background:var(--danger); color:#fff; }
   .score { font-size:2.6rem; font-weight:750; line-height:1; }
   #voted .icon { color:var(--accent); margin-right:.3rem; }
-  .sketch-top { display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
-  .sketch-title { font-size:clamp(1.35rem, 6vw, 2rem); }
-  .sketch-board { margin:.8rem 0; }
-  .sketch-board.editable { touch-action:none; cursor:crosshair; }
-  .brush-tools { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
-  .brush-tools button { width:auto; min-height:2.75rem; min-width:2.75rem; padding:.35rem .65rem; background:var(--surface); color:var(--text); }
-  .brush-tools button[aria-pressed="true"] { border-color:var(--accent); }
-  .palette { display:flex; flex-wrap:wrap; gap:.35rem; }
-  .palette button { display:grid; place-items:center; padding:0; }
-  .palette span { width:1.3rem; height:1.3rem; border-radius:50%; border:1px solid #8b8c7b; background:var(--brush); }
-  #fakeChoices button, #fakeResult { overflow-wrap:anywhere; }
-  #fakeResult summary { min-height:2.75rem; padding:.5rem 0; cursor:pointer; }
   html[data-game-mode="draw"] .join-art-vote { display:none; }
   html[data-game-mode="draw"] .join-art-draw { display:block; }
   html[data-game-mode="draw"] #join { background-image:linear-gradient(155deg,rgba(255,255,255,.35),transparent 42%),repeating-linear-gradient(0deg,transparent 0 31px,rgba(63,123,126,.035) 31px 32px),var(--surface); }
@@ -282,165 +273,6 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
       <p id="roundTotal"></p>
     </div>
   </section>
-
-  <section id="sketch" hidden>
-    <div class="sketch-top"><span class="sketch-kicker" id="drawRound"></span><span id="drawTotal"></span><span class="sketch-clock" id="drawClock"></span></div>
-    <h1 class="sketch-title" id="drawHeading"></h1>
-    <div id="drawClue"></div>
-    <p class="muted" id="drawRule"></p>
-    <canvas class="sketch-board" id="drawCanvas" width="960" height="600" aria-label="Рисунок раунда"></canvas>
-    <div id="drawTools" hidden>
-      <div class="brush-tools palette" id="palette" aria-label="Цвет кисти"></div>
-      <div class="brush-tools" style="margin-top:.5rem">
-        <button type="button" id="drawWidth">Средняя кисть</button>
-        <button type="button" id="drawClear">Очистить</button>
-      </div>
-    </div>
-    <form class="draw-form" id="guessForm" hidden>
-      <label for="guessInput" data-i18n="drawGuessLabel">Твоя догадка</label>
-      <input id="guessInput" maxlength="80" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-describedby="guessFeedback" required>
-      <button id="guessButton" data-i18n="drawSend">Отправить</button>
-    </form>
-    <p class="muted" id="guessFeedback" role="status"></p>
-  </section>
-
-  <section id="dub" hidden>
-    <div class="sketch-top"><span class="eyebrow" id="dubEyebrow"></span><span id="dubClock"></span></div>
-    <h1 id="dubHeading" tabindex="-1"></h1>
-    <p class="muted" id="dubLead" role="status"></p>
-    <div id="dubStage" hidden></div>
-    <div class="dub-sound" id="dubSound" hidden>
-      <label class="dub-check"><input type="checkbox" id="dubPhoneSound"> <span data-dub="phoneSound">Звук на этом телефоне</span></label>
-      <label class="dub-check" id="dubMuteMineRow" hidden><input type="checkbox" id="dubMuteMine"> <span data-dub="muteMine">Без моей реплики</span></label>
-    </div>
-    <div class="dub-cue" id="dubCue" hidden>
-      <strong id="dubRole"></strong><p class="dub-cue-text" id="dubCueText"></p><p class="muted" id="dubSuggested"></p><p id="dubLimit"></p>
-    </div>
-    <div class="dub-panel" id="dubIdle" hidden>
-      <p class="dub-small" data-dub="micNote"></p>
-      <button type="button" id="dubRecord" data-dub="record">Записать</button>
-      <div class="dub-row"><button type="button" class="dub-to-text dub-quiet" data-dub="useText">Написать текстом</button><button type="button" class="dub-do-skip dub-quiet" data-dub="skip">Пропустить</button></div>
-    </div>
-    <div class="dub-panel" id="dubRecording" hidden>
-      <p class="dub-live"><span class="dub-live-mark" aria-hidden="true"></span><strong data-dub="recording">Идёт запись</strong></p>
-      <p id="dubRecordingLeft" role="timer"></p><div class="dub-meter" aria-hidden="true"><span id="dubMeter"></span></div>
-      <button type="button" id="dubStop" data-dub="stop">Остановить</button>
-    </div>
-    <div class="dub-panel" id="dubPreview" hidden>
-      <strong data-dub="previewTitle">Послушай дубль</strong><p class="muted" data-dub="previewNote">Его пока слышишь только ты.</p>
-      <audio controls id="dubAudio"></audio><button type="button" id="dubSubmit" data-dub="submit">Отправить</button>
-      <button type="button" class="dub-quiet" id="dubAgain" data-dub="again">Записать заново</button>
-    </div>
-    <form class="dub-panel" id="dubTextForm" hidden>
-      <label for="dubTextInput" data-dub="textLabel">Твоя реплика текстом</label><p class="muted" data-dub="textNote">До 80 знаков.</p>
-      <input id="dubTextInput" maxlength="80" autocomplete="off" required><button type="submit" data-dub="sendText">Отправить текст</button>
-      <button type="button" class="dub-quiet" id="dubBackToVoice" data-dub="backToVoice">Назад к записи</button>
-      <button type="button" class="dub-do-skip dub-quiet" data-dub="skip">Пропустить</button>
-    </form>
-    <div class="dub-panel" id="dubProblem" hidden><p id="dubProblemText" role="alert"></p>
-      <button type="button" id="dubRetryMic" data-dub="tryAgain">Попробовать ещё раз</button>
-      <button type="button" class="dub-to-text dub-quiet" data-dub="useText">Написать текстом</button><button type="button" class="dub-do-skip dub-quiet" data-dub="skip">Пропустить</button>
-    </div>
-    <p id="dubLocalError" role="alert"></p><p class="dub-busy" id="dubBusy" role="status" hidden></p>
-    <div class="card" id="dubDone" role="status" hidden><strong id="dubDoneTitle"></strong><p id="dubDoneLead"></p><button type="button" id="dubRetake" data-dub="retake">Перезаписать</button></div>
-    <div class="choices" id="dubVotes" hidden></div><ul class="dub-results" id="dubResult" hidden></ul>
-  </section>
-
-  <section id="crowd" hidden>
-    <p class="eyebrow" id="crowdPhase"></p>
-    <h1 id="crowdQuestion" tabindex="-1"></h1>
-    <p class="muted" id="crowdLead" role="status"></p>
-    <div class="choices" id="crowdOptions"></div>
-    <p id="crowdClock" role="timer"></p>
-    <p id="crowdFeedback" role="alert"></p>
-    <div class="card" id="crowdResult" hidden></div>
-  </section>
-
-  <section id="quiz" hidden>
-    <p class="eyebrow" id="quizPhase"></p>
-    <h1 id="quizQuestion" tabindex="-1"></h1>
-    <p class="muted" id="quizLead" role="status"></p>
-    <p class="quiz-rule" id="quizRule"></p>
-    <div class="choices" id="quizOptions"></div>
-    <fieldset class="quiz-confidence" id="quizConfidence"><legend id="quizConfidenceLabel"></legend><div id="quizConfidenceOptions"></div></fieldset>
-    <button type="button" id="quizSubmit"></button>
-    <p id="quizClock" role="timer"></p>
-    <p id="quizFeedback" role="alert"></p>
-    <div class="card" id="quizResult" hidden></div>
-  </section>
-
-  <section id="duel" hidden>
-    <p class="eyebrow" id="duelPhase"></p>
-    <h1 id="duelPrompt" tabindex="-1"></h1>
-    <p class="muted" id="duelLead" role="status"></p>
-    <button type="button" id="duelVolunteer" hidden></button>
-    <form id="duelForm" hidden><label for="duelText" id="duelTextLabel"></label><input id="duelText" maxlength="90" autocomplete="off" required><button type="submit" id="duelSubmit"></button></form>
-    <div class="choices" id="duelChoices" hidden></div>
-    <p id="duelClock" role="timer"></p>
-    <p id="duelFeedback" role="alert"></p>
-    <div class="card" id="duelResult" hidden></div>
-  </section>
-<section id="fake" hidden>
-  <p class="eyebrow" id="fakePhase"></p><h1 id="fakeWord" tabindex="-1"></h1><p class="muted" id="fakeLead" role="status"></p>
-  <form id="fakeForm" hidden><label id="fakeTextLabel" for="fakeText"></label><input id="fakeText" maxlength="110" autocomplete="off" required><button id="fakeSubmit" type="submit"></button></form>
-  <div class="choices" id="fakeChoices" hidden></div><p id="fakeClock" role="timer"></p><p id="fakeFeedback" role="alert"></p>
-  <details class="card" id="fakeResult" hidden><summary id="fakeResultLabel"></summary><div id="fakeResultCards"></div></details>
-</section>
-<section id="telephone" hidden>
-  <p class="eyebrow" id="telephonePhase"></p>
-  <h1 id="telephoneLead" tabindex="-1" aria-live="polite"></h1>
-  <div class="telephone-phase"><p id="telephoneDetail"></p><p id="telephoneClock" role="timer" hidden></p></div>
-  <p id="telephoneAudiencePrompt" hidden></p>
-  <div id="telephonePrevious" hidden></div>
-  <form id="telephoneForm" hidden><canvas id="telephoneCanvas" class="telephone-canvas" width="600" height="400" aria-label="Поле для рисунка"></canvas>
-    <div id="telephoneTextRow"><label id="telephoneTextLabel" for="telephoneText"></label><input id="telephoneText" maxlength="90" autocomplete="off"></div>
-    <div class="telephone-actions">
-      <button id="telephoneClear" type="button"></button><button id="telephoneSkip" type="button"></button>
-      <button id="telephoneSubmit" type="submit"></button>
-    </div>
-  </form>
-  <button id="telephoneReaction" type="button" aria-pressed="false" hidden></button>
-  <p id="telephoneFeedback" role="status"></p><div id="telephoneReveal" hidden></div>
-</section>
-<section id="dictation" hidden>
-  <p class="eyebrow" id="dictationPhase"></p><h1 id="dictationTitlePhone" tabindex="-1"></h1>
-  <p class="dictation-copy" id="dictationInstruction" role="status"></p>
-  <p id="dictationWord"></p><button id="dictationBegin" type="button" hidden></button>
-  <canvas id="dictationCanvas" class="dictation-board" width="960" height="600" aria-label="Мой рисунок" hidden></canvas>
-  <div class="dictation-controls"><button id="dictationClear" type="button" hidden></button></div>
-  <form id="dictationForm" class="dictation-controls" hidden><label for="dictationInput" id="dictationGuessLabel">Твоя догадка</label><input id="dictationInput" maxlength="60" autocomplete="off" required><button id="dictationSubmit" type="submit"></button></form>
-  <p id="dictationClock" role="timer"></p><p id="dictationFeedback" role="alert"></p>
-  <p id="dictationResult" role="status"></p><div id="dictationPhoneGallery" class="dictation-gallery"></div><div id="dictationPhoneScores"></div>
-</section>
-<section id="show" hidden>
-  <p class="eyebrow" id="showPhase"></p><h1 id="showLead" tabindex="-1"></h1>
-  <button id="showVolunteer" type="button" hidden></button><h2 id="showActorWord" hidden></h2>
-  <button id="showIllustration" type="button" hidden></button><div id="showDrawing" hidden></div><button id="showFinish" type="button" hidden></button>
-  <form id="showGuessForm" hidden><label id="showGuessLabel" for="showGuessText"></label><input id="showGuessText" maxlength="60" autocomplete="off" required><button id="showGuessButton" type="submit"></button></form>
-  <p id="showClock" role="timer"></p><p id="showFeedback" role="status"></p>
-</section>
-<section id="impostor" hidden>
-  <p class="eyebrow" id="impostorPhase"></p><h1 id="impostorLead" tabindex="-1"></h1><p class="card" id="impostorPrompt" hidden></p>
-  <form id="impostorClueForm" hidden><label id="impostorClueLabel" for="impostorClueText"></label><input id="impostorClueText" maxlength="70" autocomplete="off" required><button id="impostorClueButton" type="submit"></button><button id="impostorSkip" type="button"></button></form>
-  <div class="choices" id="impostorChoices" hidden></div>
-  <form id="impostorGuessForm" hidden><label id="impostorGuessLabel" for="impostorGuessText"></label><input id="impostorGuessText" maxlength="70" autocomplete="off" required><button id="impostorGuessButton" type="submit"></button></form>
-  <div class="card" id="impostorResult" hidden></div><p id="impostorClock" role="timer"></p><p id="impostorFeedback" role="alert"></p>
-</section>
-<section id="tower" hidden>
-  <p class="eyebrow" id="towerPhase"></p><h1 id="towerQuestion" tabindex="-1"></h1><p id="towerProgress" role="status"></p><p class="muted" id="towerLead"></p>
-  <div class="choices" id="towerChoices" hidden></div><div class="card" id="towerAnswer" hidden></div><p id="towerClock" role="timer"></p><p id="towerFeedback" role="alert"></p>
-</section>
-<section id="monster" hidden>
-  <p class="eyebrow" id="monsterPhase"></p><h1 id="monsterCategory" tabindex="-1"></h1><p id="monsterLead" role="status"></p>
-  <form id="monsterForm" hidden><div id="monsterPreview" aria-label="Предпросмотр монстра"></div>
-    <label><span id="monster-body-label"></span><select id="monster-body"></select></label>
-    <label><span id="monster-eyes-label"></span><select id="monster-eyes"></select></label>
-    <label><span id="monster-top-label"></span><select id="monster-top"></select></label>
-    <label><span id="monster-accessory-label"></span><select id="monster-accessory"></select></label>
-    <label><span id="monster-color-label"></span><select id="monster-color"></select></label>
-    <label><span id="monsterCaptionLabel"></span><input id="monsterCaption" maxlength="60" autocomplete="off"></label><button id="monsterSubmit" type="submit"></button></form>
-  <div class="choices" id="monsterVotes" hidden></div><div class="card" id="monsterResult" hidden></div><p id="monsterClock" role="timer"></p><p id="monsterFeedback" role="alert"></p>
-</section>
 
   <section id="final" hidden>
     <h1 data-i18n="results">Итоги</h1>

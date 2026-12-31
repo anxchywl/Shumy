@@ -12,8 +12,11 @@
 <link rel="stylesheet" href="./crowd.css">
 <link rel="stylesheet" href="./quiz.css">
 <link rel="stylesheet" href="./duel.css">
+<link rel="stylesheet" href="./fake.css">
 <link rel="stylesheet" href="./telephone.css">
 <link rel="stylesheet" href="./dictation.css">
+<link rel="stylesheet" href="./show.css">
+<link rel="stylesheet" href="./impostor.css">
 <link rel="stylesheet" href="./tower.css">
 <link rel="stylesheet" href="./monster.css">
 <link rel="stylesheet" href="./theme.css?v=10">
@@ -140,57 +143,18 @@
   #finalSummary { text-align:center; overflow-wrap:anywhere; }
   #s-final .bar, .flagship .bar { display:flex; flex:none; flex-wrap:wrap; gap:.75rem; margin-top:1rem; }
   .flagship .duel-main { align-content:safe center; min-height:0; overflow:auto; }
-  #qround, #rround, #sketchRound, #sketchClock, #duelRound, #duelClock,
-  #fakeRound, #fakeClock, #finalSummary,
-  #duelStatus.result-summary {
-    font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; overflow-wrap:anywhere;
-  }
-  #s-fake .duel-main { width:100%; gap:1vh; }
-  #fakeWord { overflow-wrap:anywhere; }
-  #fakeStatus, #fakeCards .duel-card p { font-size:clamp(1.15rem, 4.1vh, 3.25rem); line-height:1.12; overflow-wrap:anywhere; }
-  #fakeCards { gap:1vh 1vw; }
-  #fakeCards:empty { display:none; }
-  #fakeCards .duel-card { padding:1.4vh 1vw; }
-  #fakeCards .duel-card .fake-credit { color:var(--muted); font-size:clamp(1rem, 3vh, 2.25rem); }
-  #fakeCards.is-result { grid-template-columns:minmax(0,1fr); }
-  #fakeCards.is-result .duel-card { min-height:30vh; align-content:center; padding:3vh 3vw; }
-  #fakeCards.is-result .duel-card p:first-child { font-size:clamp(1.6rem, 6vh, 4.75rem); }
-  @media (min-width:70rem) {
-    #fakeCards.is-result { grid-template-columns:repeat(3, minmax(0, 1fr)); }
-    #fakeCards.is-result .duel-card p:first-child { font-size:clamp(1.2rem, 3vh, 2.25rem); }
-    #fakeCards.is-result .fake-credit { font-size:clamp(1rem, 2.3vh, 1.65rem); }
-  }
-  #fakeCards .is-correct { border-color:var(--accent); }
-  #fakeCards button { font-size:clamp(1rem, 2.5vh, 1.75rem); }
+  #qround, #rround, #finalSummary { font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; overflow-wrap:anywhere; }
   /* режимы на общей разметке: текст от трёх процентов высоты, иначе с трёх метров не прочитать */
-  .duel-screen:not(.flagship), .crowd-screen { font-size:clamp(1.1rem, 3vh, 2.25rem); }
-  :is(.duel-screen:not(.flagship), .crowd-screen) > .top span { font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; }
-  :is(.duel-screen:not(.flagship), .crowd-screen) .bar { display:flex; flex:none; flex-wrap:wrap; align-items:center; gap:.75rem; margin-top:1rem; }
-  :is(.duel-screen:not(.flagship) .duel-main, .crowd-main, .dictation-main) { align-content:safe center; min-height:0; overflow:auto; }
+  .duel-screen:not(.flagship) { font-size:clamp(1.1rem, 3vh, 2.25rem); }
+  .duel-screen:not(.flagship) > .top span { font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; }
+  .duel-screen:not(.flagship) .bar { display:flex; flex:none; flex-wrap:wrap; align-items:center; gap:.75rem; margin-top:1rem; }
+  .duel-screen:not(.flagship) .duel-main { align-content:safe center; min-height:0; overflow:auto; }
   .duel-screen:not(.flagship) .duel-card :is(p, small, button) { font-size:inherit; }
-  #impostorTables .duel-card > div { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
-  #impostorTables .duel-card > div button { flex:none; }
-  #fakeCards .duel-card:has(> button) { grid-template-columns:minmax(0, 1fr) auto; }
-  #fakeCards .duel-card > button { grid-column:2; grid-row:1 / span 2; align-self:center; }
   .duel-cards:has(> :only-child) { grid-template-columns:minmax(0, 1fr); }
-  #showActor, #showWord, #towerOutcome, #dictationStatus, #dictationTime, #dictationAnswer { font-size:clamp(1.5rem, 5.5vh, 4.5rem); font-weight:800; line-height:1.15; }
-  .dictation-main { display:grid; gap:2vh; }
-  .dictation-main .dictation-copy { max-width:none; font-size:clamp(1.25rem, 4.1vh, 3.5rem); line-height:1.3; }
-  #towerFloors > div { color:#30342f; }
   .screen:not(.sketch-screen) .sketch-clock:not(.urgent) { color:var(--text); }
   .gains { font-size:2.8vh; }
-  #towerOptions { display:grid; gap:.4rem; padding-left:1.4em; font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:750; }
   .duel-screen .duel-main { gap:min(1rem, 1.5vh); }
   .duel-screen:not(.flagship) .duel-card { gap:min(.6rem, 1vh); padding:min(1.3rem, 2vh); }
-  #s-monster #monsterCards { grid-template-columns:repeat(auto-fit, minmax(max(12rem, 23%), 1fr)); max-height:none; }
-  #s-monster .monster-card > * { min-width:0; overflow-wrap:anywhere; }
-  #s-monster .monster-art { width:min(100%, 20vh); }
-  /* на проверке ведущий видит сразу всех, поэтому карточка ложится в строку */
-  .duel-main:has(> #monsterCards > :nth-child(5)) h1 { font-size:5vh; }
-  #s-monster #monsterCards:has(> :nth-child(5)) { grid-template-columns:repeat(3, minmax(0, 1fr)); }
-  #monsterCards:has(> :nth-child(5)) .monster-card { grid-template-columns:9vh minmax(0, 1fr); justify-items:start; text-align:left; }
-  #monsterCards:has(> :nth-child(5)) .monster-card > * { grid-column:2; }
-  #monsterCards:has(> :nth-child(5)) .monster-art { grid-column:1; grid-row:1 / span 3; width:100%; }
   .hint { font-size:2vh; color:var(--muted); }
   .host-tools { display:flex; flex:1 1 24rem; min-width:0; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:1vh 2.5vh; }
   .host-tools .shortcuts { flex:0 1 auto; }
@@ -225,42 +189,6 @@
   @keyframes wait-bob { 0%, 100% { transform:none; } 40%, 55% { transform:translateY(-6%) scale(.97, 1.03); } }
   @keyframes wait-dot { 0%, 60%, 100% { opacity:.3; } 30% { opacity:1; } }
   .mode-note { margin-top:1vh; font-size:2.4vh; }
-  [data-game-mode="draw"] #s-lobby .theme-switcher button { min-width:44px; min-height:44px; }
-  [data-game-mode="draw"] #s-lobby .invite-link { font-size:clamp(1rem, 2.1vh, 1.5rem); }
-  [data-game-mode="draw"] #s-lobby .more-games .game-tile-name,
-  [data-game-mode="draw"] #s-final .rest .pill { font-size:clamp(.95rem, 2.1vh, 1.5rem); }
-  .sketch-screen > .top { min-height:7.2vh; }
-  .sketch-screen #sketchRound { color:var(--muted); }
-  .sketch-screen #sketchClock { font-size:6vh; color:var(--text); }
-  .sketch-screen #sketchClock.urgent { color:var(--danger); }
-  .sketch-layout { display:grid; grid-template-columns:minmax(0, 2.4fr) minmax(0, 1fr); gap:2.5vw; flex:1; min-height:0; }
-  .sketch-stage { display:grid; grid-template-rows:auto minmax(0,1fr); gap:1.4vh; min-width:0; }
-  .sketch-heading { display:grid; align-content:center; min-height:14vh; }
-  #sketchTitle { font-size:clamp(1.55rem, 5.8vh, 4.5rem); line-height:1.08; overflow-wrap:anywhere; }
-  #sketchTitle.sketch-answer { font-size:clamp(2rem, 7.2vh, 5.5rem); }
-  #sketchClue { color:var(--muted); font-size:clamp(1rem, 4.1vh, 3.5rem); }
-  #sketchAnswerLabel { color:var(--muted); font-size:clamp(1rem, 3.1vh, 2.5rem); font-weight:750; }
-  .tv-paper { display:grid; place-items:center start; min-height:0; min-width:0; container-type:size; }
-  .tv-paper > * { grid-area:1 / 1; }
-  .tv-paper .sketch-board { width:min(100%, 160cqh); }
-  #sketchPaperStatus { justify-self:start; width:min(100%, 160cqh); padding:1rem; color:#30342f; text-align:center; font-size:clamp(1rem, 4.1vh, 3rem); font-weight:750; overflow-wrap:anywhere; }
-  .sketch-route { display:grid; align-content:start; align-self:center; gap:2vh; min-width:0; max-height:100%; overflow:auto; overflow-wrap:anywhere; }
-  #sketchCount, #sketchFirst, #sketchRule { font-size:clamp(1.05rem, 4.2vh, 3.5rem); line-height:1.16; font-weight:800; }
-  #sketchFirst { display:flex; align-items:center; gap:.6vw; }
-  #sketchFirst .player-avatar, .sketch-teasers .player-avatar { flex:none; width:clamp(1.5rem, 4.5vh, 3rem); }
-  #sketchNext, .sketch-teasers li > span { color:var(--muted); font-size:clamp(.9rem, 2.8vh, 2.1rem); }
-  .sketch-teasers { display:grid; gap:1.25vh; list-style:none; }
-  .sketch-teasers li { display:grid; gap:.4vh; }
-  .sketch-teasers li > span { display:flex; align-items:center; gap:.6vw; }
-  .sketch-teasers q { font-size:clamp(1rem, 4.1vh, 3.5rem); line-height:1.15; font-weight:750; }
-  .sketch-solvers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55vh .75vw; }
-  .sketch-solvers > span { display:flex; align-items:center; gap:.35em; font-size:clamp(.8rem, 2.5vh, 1.9rem); line-height:1.12; }
-  .sketch-solvers .player-avatar { width:1.05em; flex:none; }
-  .sketch-screen > .bar { display:flex; justify-content:flex-end; align-items:flex-start; min-height:max(3rem, 8vh); padding-top:.8vh; }
-  @media (max-aspect-ratio:4/3) {
-    .sketch-layout { grid-template-columns:1fr; grid-template-rows:minmax(0, 1fr) auto; gap:1.5vh; }
-    .sketch-route { max-height:34vh; }
-  }
   @media (max-width:44rem) {
     html,body { height:auto; min-height:100%; }
     body { overflow:auto; }
@@ -274,13 +202,6 @@
     .lobby { flex:none; }
     .start-panel { grid-template-columns:minmax(0,1fr); }
     #hostError { position:fixed; z-index:5; right:1rem; bottom:.5rem; left:1rem; font-size:.9rem; }
-    .sketch-screen #sketchClock { font-size:1.6rem; }
-    .sketch-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; gap:1rem; margin-top:0; }
-    .sketch-stage { min-height:0; gap:.75rem; }
-    .sketch-heading { min-height:0; }
-    .sketch-route { max-height:none; }
-    .tv-paper { container-type:normal; }
-    .tv-paper .sketch-board, #sketchPaperStatus { width:100%; }
     .qwrap { gap:1rem; padding-block:2rem; }
     #s-question .top { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
     #qcount { grid-column:1 / -1; text-align:left; }
@@ -305,11 +226,7 @@
     .final-top .hint { padding:.45rem .65rem; font-size:.72rem; }
     .podium { flex:none; gap:.45rem; width:100%; margin:.5rem auto 0; padding:0; }
     .final-scores .podium { min-height:0; }
-    #qround, #rround, #sketchRound, #sketchClock, #duelRound, #duelClock,
-    #fakeRound, #fakeClock, #finalSummary,
-    #duelStatus.result-summary {
-      font-size:clamp(1.25rem, 5vw, 2rem);
-    }
+    #qround, #rround, #finalSummary { font-size:clamp(1.25rem, 5vw, 2rem); }
     .podium[data-count="1"] { grid-template-columns:minmax(0, 70%); }
     .step-player { margin-bottom:.6rem; }
     .podium-avatar { width:2.5rem; margin-bottom:.35rem; }
@@ -460,33 +377,6 @@
     <section class="game-panel" id="gameModes" aria-labelledby="gamePanelTitle">
       <h2 class="game-panel-title" id="gamePanelTitle" data-text="chooseGame">Выбери игру</h2>
       <div class="game-grid">
-        <button class="game-tile" type="button" data-mode="telephone" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="9" y="15" width="40" height="34" rx="5" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><rect x="71" y="41" width="40" height="34" rx="5" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M49 32h23l-7-6m7 6-7 6" fill="none" stroke="#30342f" stroke-width="3"/></svg>
-          <span class="game-tile-name" data-telephone="game">Телефон без слов</span>
-        </button>
-        <button class="game-tile" type="button" data-mode="draw" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
-            <g stroke="#30342f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-              <rect x="14" y="10" width="70" height="66" rx="6" fill="#fffaf1" transform="rotate(-6 49 43)"/>
-              <circle cx="66" cy="26" r="7" fill="#f3be63"/>
-              <path d="M28 66V48l13-11 13 11v18Z" fill="#ee9878"/>
-              <path d="M37 66v-9h8v9" fill="none"/>
-              <path d="M20 70c14-3 40-5 58-4" fill="none" stroke="#3f7b7e"/>
-              <path d="M76 82l26-42 9 6-26 42-11 3Z" fill="#f3be63"/>
-              <path d="M76 82l-2 9 11-3" fill="#f2d6b0"/>
-              <path d="M102 40l3-5c2-3 6-2 8 0 2 2 2 5 1 6l-3 5Z" fill="#e78362"/>
-            </g>
-          </svg>
-          <span class="game-tile-name" data-draw="game">Рисуй и угадывай</span>
-        </button>
-        <button class="game-tile" type="button" data-mode="duel" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="8" y="22" width="47" height="48" rx="7" fill="#ee9878" stroke="#30342f" stroke-width="3"/><rect x="65" y="22" width="47" height="48" rx="7" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><path d="M25 39h14M25 49h9m47-10h14m-14 10h9" stroke="#30342f" stroke-width="3"/></svg>
-          <span class="game-tile-name">Дуэль нелепых ответов</span>
-        </button>
-        <button class="game-tile" type="button" data-mode="fake" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="18" y="14" width="84" height="62" rx="6" fill="#fffaf1" stroke="#30342f" stroke-width="3"/><path d="M30 30h55M30 43h43M30 56h49" stroke="#30342f" stroke-width="3"/></svg>
-          <span class="game-tile-name" data-fake="game">Фальшивое определение</span>
-        </button>
         <button class="game-tile" type="button" data-mode="vote" aria-pressed="false">
           <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
             <g stroke="#30342f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
@@ -507,46 +397,6 @@
       <details class="more-games">
         <summary data-text="moreGames">Ещё игры</summary>
         <div class="game-grid">
-          <button class="game-tile" type="button" data-mode="dub" aria-pressed="false">
-            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="12" y="15" width="96" height="60" rx="8" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M25 59h35m-35 8h48" stroke="#30342f" stroke-width="3"/><circle cx="83" cy="43" r="13" fill="#ee9878" stroke="#30342f" stroke-width="3"/></svg>
-            <span class="game-tile-name">Не тот дубляж</span>
-          </button>
-          <button class="game-tile" type="button" data-mode="crowd" aria-pressed="false">
-            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M14 76V53h18v23Zm28 0V31h18v45Zm28 0V44h18v32Zm28 0V17h12v59Z" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><path d="M8 77h106" stroke="#30342f" stroke-width="3"/></svg>
-            <span class="game-tile-name">Угадай зал</span>
-          </button>
-          <button class="game-tile" type="button" data-mode="quiz" aria-pressed="false">
-            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
-              <g stroke="#30342f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-                <path d="M48 58c0-8-10-12-10-26a22 22 0 0 1 44 0c0 14-10 18-10 26Z" fill="#f3be63"/>
-                <path d="M50 66h20m-16 8h12" fill="none"/>
-                <path d="M30 16l6 5m54-5-6 5M24 34h8m56 0h8" fill="none"/>
-                <rect x="14" y="78" width="92" height="8" rx="4" fill="#fffaf1"/>
-                <rect x="14" y="78" width="62" height="8" rx="4" fill="#7fb59f"/>
-              </g>
-            </svg>
-            <span class="game-tile-name" data-text="quizGame">Квиз с уверенностью</span>
-          </button>
-          <button class="game-tile" type="button" data-mode="dictation" aria-pressed="false">
-            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M18 20h32v22H18zM70 22l25 39-30 17-25-39z" fill="#fffaf1" stroke="#30342f" stroke-width="3"/><path d="M26 31h16M60 52l14 18M82 25l11-14" stroke="#30342f" stroke-width="3" stroke-linecap="round"/></svg>
-            <span class="game-tile-name" data-dictation="game">Рисуй по словам</span>
-          </button>
-          <button class="game-tile" type="button" data-mode="show" aria-pressed="false">
-            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><circle cx="45" cy="27" r="12" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M45 39v35m0-24-24 15m24-15 24 15M45 73 29 87m16-14 16 14" fill="none" stroke="#30342f" stroke-width="3"/><path d="M80 20h28v25H80l-8 8v-8h-5V20Z" fill="#fffaf1" stroke="#30342f" stroke-width="3"/></svg>
-            <span class="game-tile-name" data-show="game">Покажи, не говори</span>
-          </button>
-          <button class="game-tile" type="button" data-mode="impostor" aria-pressed="false">
-            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><circle cx="28" cy="36" r="11" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><circle cx="60" cy="36" r="11" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><circle cx="92" cy="36" r="11" fill="#ee9878" stroke="#30342f" stroke-width="3"/><path d="M11 77q2-25 17-25t17 25M43 77q2-25 17-25t17 25M75 77q2-25 17-25t17 25" fill="none" stroke="#30342f" stroke-width="3"/></svg>
-            <span class="game-tile-name" data-impostor="game">Самозванец</span>
-          </button>
-          <button class="game-tile" type="button" data-mode="tower" aria-pressed="false">
-            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="25" y="69" width="70" height="15" fill="#ee9878" stroke="#30342f" stroke-width="3"/><rect x="31" y="53" width="58" height="16" fill="#f3be63" stroke="#30342f" stroke-width="3"/><rect x="37" y="37" width="46" height="16" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><path d="M50 37V17h20v20" fill="#fffaf1" stroke="#30342f" stroke-width="3"/></svg>
-            <span class="game-tile-name" data-tower="game">Спаси башню</span>
-          </button>
-          <button class="game-tile" type="button" data-mode="monster" aria-pressed="false">
-            <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M24 75V48q0-27 36-27t36 27v27Z" fill="#ee9878" stroke="#30342f" stroke-width="3"/><circle cx="45" cy="48" r="6" fill="#30342f"/><circle cx="75" cy="48" r="6" fill="#30342f"/><path d="M47 64q13 10 26 0M34 28 28 8l22 14m36 6 6-20-22 14" fill="none" stroke="#30342f" stroke-width="3"/></svg>
-            <span class="game-tile-name" data-monster="game">Монстр на подиуме</span>
-          </button>
         </div>
       </details>
       <div class="start-panel">
@@ -558,128 +408,6 @@
       </div>
     </section>
   </div>
-</section>
-
-<section class="screen duel-screen" id="s-monster">
-  <div class="top"><span id="monsterPhase"></span><span class="sketch-clock" id="monsterClock"></span></div>
-  <div class="duel-main"><h1 id="monsterCategory"></h1><p id="monsterStatus" role="status"></p><div id="monsterCards"></div><div class="bar"><button id="monsterPrevious" type="button"></button><span id="monsterPage"></span><button id="monsterForward" type="button"></button></div></div>
-  <div class="bar"><button class="btn" id="monsterAdvance"></button><button class="btn" id="monsterNext"></button><button class="btn quiet" id="monsterLobby"></button></div>
-</section>
-
-<section class="screen duel-screen" id="s-tower">
-  <div class="top"><span id="towerPhase"></span><span class="sketch-clock" id="towerClock"></span></div>
-  <div class="duel-main"><h1 id="towerQuestion"></h1><p id="towerProgress" role="status"></p><div id="towerFloors" aria-hidden="true"></div><ol id="towerOptions"></ol><div id="towerTeams"></div><h2 id="towerOutcome"></h2></div>
-  <div class="bar"><button class="btn" id="towerAdvance"></button><button class="btn" id="towerNext"></button><button class="btn quiet" id="towerLobby"></button></div>
-</section>
-
-<section class="screen duel-screen" id="s-impostor">
-  <div class="top"><h1 id="impostorTitle"></h1><span class="sketch-clock" id="impostorClock"></span></div>
-  <div class="duel-main"><div class="duel-cards" id="impostorTables"></div></div>
-  <div class="bar"><button class="btn" id="impostorAdvance"></button><button class="btn" id="impostorNext"></button><button class="btn quiet" id="impostorLobby"></button></div>
-</section>
-
-<section class="screen duel-screen" id="s-show">
-  <div class="top"><h1 id="showTitle"></h1><span class="sketch-clock" id="showClock"></span></div>
-  <div class="duel-main"><h2 id="showActor"></h2><p id="showStatus" role="status"></p><h2 id="showWord" hidden></h2><p id="showSolvers"></p></div>
-  <div class="bar"><button class="btn" id="showAdvance"></button><button class="btn" id="showNext"></button><button class="btn quiet" id="showLobby"></button></div>
-</section>
-
-<section class="screen duel-screen flagship" id="s-telephone">
-  <div class="top"><h1 id="telephoneTitle"></h1><span id="telephoneFrameProgress" class="telephone-progress" hidden></span><span id="telephoneFrameClock" class="telephone-timer" role="timer" hidden></span></div>
-  <p id="telephoneHostConnection" role="status" hidden></p>
-  <div class="duel-main"><p id="telephoneRule" hidden></p><div id="telephoneStatus"></div><aside id="telephoneExample" hidden></aside><div id="telephoneCards"></div><p id="telephoneReplayHint" role="status" hidden></p></div>
-  <div class="bar"><button class="btn" id="telephoneAdvance" data-transition></button><button class="btn" id="telephoneNext" data-transition></button><button class="btn quiet" id="telephoneLobby" data-transition></button></div>
-</section>
-<section class="screen duel-screen" id="s-dictation">
-  <div class="top"><h1 id="dictationTitle"></h1><span id="dictationRound"></span></div>
-  <div class="dictation-main"><p id="dictationStatus" role="status"></p><p id="dictationRule" class="dictation-copy"></p><p id="dictationTime" role="timer"></p>
-    <p id="dictationAnswer"></p><div id="dictationGallery" class="dictation-gallery"></div><div id="dictationScores"></div></div>
-  <div class="bar"><button class="btn" id="dictationCancel"></button><button class="btn" id="dictationNext"></button><button class="btn" id="dictationRetry"></button><button class="btn quiet" id="dictationLobby"></button></div>
-</section>
-
-<section class="screen duel-screen flagship" id="s-fake">
-  <div class="top"><span id="fakeRound"></span><span class="sketch-clock" id="fakeClock"></span></div>
-  <div class="duel-main"><p class="lead" id="fakePhase"></p><h1 id="fakeWord"></h1><p id="fakeStatus" role="status"></p><div class="duel-cards" id="fakeCards"></div><a id="fakeSource" hidden target="_blank" rel="noopener noreferrer"></a></div>
-  <div class="bar"><button class="btn" id="fakeAdvance" data-transition></button><button class="btn" id="fakeNext" data-transition></button><button class="btn quiet" id="fakeLobby" data-transition></button></div>
-</section>
-
-<section class="screen duel-screen flagship" id="s-duel">
-  <div class="top"><span id="duelRound"></span><span class="sketch-clock" id="duelClock"></span></div>
-  <div class="duel-main"><p class="lead" id="duelPhase"></p><h1 id="duelPrompt"></h1><p id="duelStatus" role="status"></p><div class="duel-cards" id="duelCards"></div></div>
-  <div class="bar"><button class="btn" id="duelAdvance" data-transition></button><button class="btn" id="duelNext" data-transition></button><button class="btn quiet" id="duelLobby" data-transition></button></div>
-</section>
-
-<section class="screen quiz-screen" id="s-quiz">
-  <div class="top"><span id="quizRound"></span><span class="sketch-clock" id="quizClock"></span></div>
-  <div class="quiz-main">
-    <h1 id="quizQuestion"></h1><p id="quizRule"></p>
-    <div id="quizReveal" hidden><p id="quizCorrect" role="status"></p><p id="quizFact"></p><p id="quizTopBet"></p></div>
-    <ol id="quizOptions"></ol>
-    <p id="quizStatus" role="status"></p>
-  </div>
-  <div class="bar"><button class="btn" id="quizAdvance"></button><button class="btn" id="quizNext"></button><button class="btn quiet" id="quizLobby"></button></div>
-</section>
-
-<section class="screen crowd-screen" id="s-crowd">
-  <div class="top"><span id="crowdRound"></span><span class="sketch-clock" id="crowdClock"></span></div>
-  <div class="crowd-main"><p class="lead" id="crowdPhase"></p><h1 id="crowdQuestion"></h1><ol id="crowdOptions"></ol><p id="crowdStatus" role="status"></p></div>
-  <div class="bar"><button class="btn" id="crowdAdvance"></button><button class="btn" id="crowdNext"></button><button class="btn quiet" id="crowdLobby"></button></div>
-</section>
-
-<section class="screen dub-screen" id="s-dub">
-  <div class="top"><div><span id="dubKicker"></span><h1 id="dubTitle"></h1></div><span class="sketch-clock" id="dubClock"></span></div>
-  <div class="dub-layout">
-    <div class="dub-main"><div id="dubStage"></div></div>
-    <aside class="dub-side"><div class="dub-status" id="dubStatus" role="status"></div><p class="dub-sub" id="dubSub"></p><ol class="dub-slots" id="dubSlots"></ol></aside>
-  </div>
-  <div class="dub-bar">
-    <button class="btn" id="dubStartNow" data-dub="startNow">Начать запись</button>
-    <button class="btn quiet" id="dubSoundCheck" data-dub="soundCheck">Проверить звук</button>
-    <button class="btn quiet" id="dubExtend"><span id="dubExtendLabel"></span></button>
-    <button class="btn quiet" id="dubReopen" data-dub="reopen">Вернуть реплику</button>
-    <button class="btn quiet" id="dubFinish" data-dub="finish">Завершить с пропусками</button>
-    <button class="btn" id="dubWatch" data-dub="watch">Смотреть дубляж</button>
-    <button class="btn quiet" id="dubTexts" data-dub="showTexts">Показать реплики игроков</button>
-    <button class="btn quiet" id="dubUnmute" data-dub="enableSound">Включить звук</button>
-    <button class="btn quiet" id="dubReplay" data-dub="replay">С начала</button>
-    <button class="btn" id="dubContinue" data-dub="continue">Дальше</button>
-    <button class="btn" id="dubCloseVote" data-dub="closeVote">Закрыть голосование</button>
-    <button class="btn" id="dubNextScene" data-dub="nextScene">Следующая сцена</button>
-    <button class="btn quiet" id="dubSkipScene" data-dub="skipScene">Пропустить сцену</button>
-    <button class="btn quiet" id="dubToLobby" data-dub="toLobby">В лобби</button>
-    <button class="btn quiet" id="dubCancel" data-dub="cancel">Отменить раунд</button>
-    <p class="dub-hint" id="dubHint"></p>
-  </div>
-</section>
-
-<section class="screen sketch-screen" id="s-sketch">
-  <div class="top">
-    <span id="sketchRound"></span>
-    <span class="sketch-clock" id="sketchClock"></span>
-  </div>
-  <div class="sketch-layout">
-    <div class="sketch-stage">
-      <div class="sketch-heading">
-        <small id="sketchAnswerLabel" data-text="sketchAnswer" hidden>Было загадано</small>
-        <h1 id="sketchTitle" aria-live="polite"></h1>
-        <span class="sketch-mask" id="sketchClue"></span>
-      </div>
-      <p id="sketchIntroRule" data-text="sketchRule" hidden></p>
-      <div class="tv-paper" id="sketchPaper">
-        <canvas class="sketch-board" id="sketchCanvas" width="960" height="600" aria-label="Рисунок раунда" data-label="roundDrawing"></canvas>
-        <p id="sketchPaperStatus" hidden></p>
-      </div>
-    </div>
-    <aside class="sketch-route">
-      <p id="sketchRule"></p>
-      <ul class="sketch-teasers" id="sketchTeasers"></ul>
-      <div id="sketchFirst"></div>
-      <p id="sketchCount"></p>
-      <div class="sketch-solvers" id="sketchSolvers"></div>
-      <p id="sketchNext"></p>
-    </aside>
-  </div>
-  <div class="bar"><button class="btn" id="sketchAdvance" data-transition><span id="sketchAdvanceLabel"></span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button></div>
 </section>
 
 <section class="screen" id="s-question">
@@ -743,5 +471,10 @@
 <script src="./avatar-types.js"></script>
 <script src="./avatar-art.js"></script>
 <script src="./tv.js"></script>
+<script>
+// tv.js ставит плитки в «Ещё игры», первый ряд и его порядок выбирает лобби
+document.querySelector('#gameModes > .game-grid').prepend(...['telephone', 'draw', 'duel', 'fake']
+  .map(mode => document.querySelector(`#gameModes [data-mode="${mode}"]`)).filter(Boolean));
+</script>
 </body>
 </html>

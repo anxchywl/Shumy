@@ -132,7 +132,12 @@ function createQuiz({ players, changed, introMs = 12000, answerMs = 30000 }) {
     if (!round || !id) return null;
     return { audience: !round.participants.has(id), submission: round.submissions.get(id) ?? null };
   }
-  return { start, stop, presenceChanged, playerActions: { quizSubmit: submit }, hostActions, publicState, privateState };
+  // очки обнуляет только новая партия, следующий вопрос их копит
+  function startGame() {
+    for (const player of players.values()) player.score = 0;
+    return start();
+  }
+  return { limits: { min: 2 }, start: startGame, stop, presenceChanged, playerActions: { quizSubmit: submit }, hostActions, publicState, privateState };
 }
 
 module.exports = { createQuiz, validateQuestions };

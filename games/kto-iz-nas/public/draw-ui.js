@@ -1,4 +1,72 @@
 GameModes.draw = (() => {
+  const tile = `
+<button class="game-tile" type="button" data-mode="draw" aria-pressed="false">
+  <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
+    <g stroke="#30342f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="14" y="10" width="70" height="66" rx="6" fill="#fffaf1" transform="rotate(-6 49 43)"/>
+      <circle cx="66" cy="26" r="7" fill="#f3be63"/>
+      <path d="M28 66V48l13-11 13 11v18Z" fill="#ee9878"/>
+      <path d="M37 66v-9h8v9" fill="none"/>
+      <path d="M20 70c14-3 40-5 58-4" fill="none" stroke="#3f7b7e"/>
+      <path d="M76 82l26-42 9 6-26 42-11 3Z" fill="#f3be63"/>
+      <path d="M76 82l-2 9 11-3" fill="#f2d6b0"/>
+      <path d="M102 40l3-5c2-3 6-2 8 0 2 2 2 5 1 6l-3 5Z" fill="#e78362"/>
+    </g>
+  </svg>
+  <span class="game-tile-name" data-draw="game">Рисуй и угадывай</span>
+</button>`;
+  const hostScreen = `
+<section class="screen sketch-screen" id="s-sketch">
+  <div class="top">
+    <span id="sketchRound"></span>
+    <span class="sketch-clock" id="sketchClock"></span>
+  </div>
+  <div class="sketch-layout">
+    <div class="sketch-stage">
+      <div class="sketch-heading">
+        <small id="sketchAnswerLabel" data-text="sketchAnswer" hidden>Было загадано</small>
+        <h1 id="sketchTitle" aria-live="polite"></h1>
+        <span class="sketch-mask" id="sketchClue"></span>
+      </div>
+      <p id="sketchIntroRule" data-text="sketchRule" hidden></p>
+      <div class="tv-paper" id="sketchPaper">
+        <canvas class="sketch-board" id="sketchCanvas" width="960" height="600" aria-label="Рисунок раунда" data-label="roundDrawing"></canvas>
+        <p id="sketchPaperStatus" hidden></p>
+      </div>
+    </div>
+    <aside class="sketch-route">
+      <p id="sketchRule"></p>
+      <ul class="sketch-teasers" id="sketchTeasers"></ul>
+      <div id="sketchFirst"></div>
+      <p id="sketchCount"></p>
+      <div class="sketch-solvers" id="sketchSolvers"></div>
+      <p id="sketchNext"></p>
+    </aside>
+  </div>
+  <div class="bar"><button class="btn" id="sketchAdvance" data-transition><span id="sketchAdvanceLabel"></span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button></div>
+</section>`;
+  const phoneScreen = `
+<section id="sketch" hidden>
+  <div class="sketch-top"><span class="sketch-kicker" id="drawRound"></span><span id="drawTotal"></span><span class="sketch-clock" id="drawClock"></span></div>
+  <h1 class="sketch-title" id="drawHeading"></h1>
+  <div id="drawClue"></div>
+  <p class="muted" id="drawRule"></p>
+  <canvas class="sketch-board" id="drawCanvas" width="960" height="600" aria-label="Рисунок раунда"></canvas>
+  <div id="drawTools" hidden>
+    <div class="brush-tools palette" id="palette" aria-label="Цвет кисти"></div>
+    <div class="brush-tools" style="margin-top:.5rem">
+      <button type="button" id="drawWidth">Средняя кисть</button>
+      <button type="button" id="drawClear">Очистить</button>
+    </div>
+  </div>
+  <form class="draw-form" id="guessForm" hidden>
+    <label for="guessInput" data-i18n="drawGuessLabel">Твоя догадка</label>
+    <input id="guessInput" maxlength="80" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-describedby="guessFeedback" required>
+    <button id="guessButton" data-i18n="drawSend">Отправить</button>
+  </form>
+  <p class="muted" id="guessFeedback" role="status"></p>
+</section>`;
+
   const hostText = {
     ru: {
       game: 'Рисуй и угадывай',
@@ -455,6 +523,7 @@ GameModes.draw = (() => {
   }
 
   return {
+    tile, hostScreen, phoneScreen,
     t, hostText, phoneText, screen: () => 'sketch',
     initHost, renderHost, leaveHost: () => sketchBoard.select(null), primary: advanceSketch,
     initPhone, renderPhone, leavePhone,

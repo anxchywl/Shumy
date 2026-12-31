@@ -8,3 +8,12 @@
 #monsterCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;overflow:auto;max-height:60vh}
 #monsterVotes button .monster-art{width:5rem}
 @media(max-width:600px){#monsterCards{grid-template-columns:1fr}}
+#s-monster #monsterCards { grid-template-columns:repeat(auto-fit, minmax(max(12rem, 23%), 1fr)); max-height:none; }
+#s-monster .monster-card > * { min-width:0; overflow-wrap:anywhere; }
+#s-monster .monster-art { width:min(100%, 20vh); }
+/* на проверке ведущий видит сразу всех, поэтому карточка ложится в строку */
+.duel-main:has(> #monsterCards > :nth-child(5)) h1 { font-size:5vh; }
+#s-monster #monsterCards:has(> :nth-child(5)) { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+#monsterCards:has(> :nth-child(5)) .monster-card { grid-template-columns:9vh minmax(0, 1fr); justify-items:start; text-align:left; }
+#monsterCards:has(> :nth-child(5)) .monster-card > * { grid-column:2; }
+#monsterCards:has(> :nth-child(5)) .monster-art { grid-column:1; grid-row:1 / span 3; width:100%; }

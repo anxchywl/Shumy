@@ -114,6 +114,6 @@ function createShow({ players, changed, volunteerMs = 15000, actMs = 45000 }) {
       solved: round.solved.has(id), word: round.actor === id && round.phase === 'act' ? round.word.text : null,
       illustration: round.actor === id && round.phase === 'act' ? round.word.id : null };
   }
-  return { start, stop, playerActions, hostActions, publicState, privateState };
+  return { limits: { min: 3, max: 20 }, stateField: 'showGame', start, stop, playerActions, hostActions, publicState, privateState };
 }
 module.exports = { createShow };

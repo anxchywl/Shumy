@@ -101,6 +101,6 @@ function createTower({ players, changed, answerMs = 22000 }) {
     if (!team) return {audience:true};
     return {audience:false,team:team.id,canAnswer:id===team.submitter || !players.get(team.submitter)?.online,answered:game.answers.has(team.id),myAnswer:game.answers.get(team.id)?.option ?? null};
   }
-  return {start,stop,playerActions,hostActions,publicState,privateState};
+  return {limits:{min:4,max:12},start,stop,playerActions,hostActions,publicState,privateState};
 }
 module.exports={createTower,validateQuestions};

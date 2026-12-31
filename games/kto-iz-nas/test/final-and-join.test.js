@@ -830,7 +830,7 @@ function phone(t, room, locale, { confirmRoom = true } = {}) {
   const inkEvents = [];
   const node = () => ({
     value: '', textContent: '', children: [], style: { setProperty() {} },
-    classList: { add() {}, toggle() {} }, append() {}, replaceChildren() {}, setAttribute() {}, removeAttribute() {}, focus() {},
+    classList: { add() {}, toggle() {} }, append() {}, replaceChildren() {}, setAttribute() {}, removeAttribute() {}, focus() {}, insertAdjacentHTML() {},
   });
   const element = id => {
     if (!elements.has(id)) {
