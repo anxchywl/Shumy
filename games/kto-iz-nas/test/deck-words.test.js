@@ -6,6 +6,7 @@ const { WARMUPS, WORDS } = require('../show-words.js');
 
 const LOCALES = ['ru', 'en', 'kk'];
 const normalize = value => value.normalize('NFKC').toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const FOREIGN = { ru: /[a-zәғқңөұүһі]/i, en: /\p{Script=Cyrillic}/u, kk: /[a-z]/i };
 const wordCount = text => text.trim().split(/\s+/).length;
 
 function assertUnique(values, label) {
@@ -16,12 +17,17 @@ function assertUnique(values, label) {
   }
 }
 
+function assertScript(value, locale) {
+  assert.ok(value === 'dj' || !FOREIGN[locale].test(value), `${locale}: чужие буквы в «${value}»`);
+}
+
 function assertText(text, { words, chars }) {
   assert.deepEqual(Object.keys(text), LOCALES);
   for (const locale of LOCALES) {
     const value = text[locale];
     assert.ok(normalize(value), `${locale}: пустой текст`);
     assert.equal(value, value.replace(/\s+/g, ' ').trim());
+    assertScript(value, locale);
     assert.ok(wordCount(value) <= words, `больше ${words} слов: «${value}»`);
     assert.ok(value.length <= chars, `длиннее ${chars} знаков: «${value}»`);
   }
@@ -61,6 +67,7 @@ test('show words accept their own text and never share an answer', () => {
   for (const { id, text, answers } of WORDS) {
     assert.deepEqual(Object.keys(answers), LOCALES);
     for (const locale of LOCALES) {
+      for (const answer of answers[locale]) assertScript(answer, locale);
       const accepted = answers[locale].map(normalize);
       assert.ok(accepted.every(Boolean), `${id}: пустой ответ`);
       assert.ok(accepted.includes(normalize(text[locale])), `${id}: нет «${text[locale]}» в ответах`);
