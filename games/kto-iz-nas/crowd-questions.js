@@ -5,16 +5,16 @@ const QUESTIONS = [
     text: { ru: 'Кто будет читать прогноз погоды?', en: 'Who should read the weather forecast?', kk: 'Ауа райы болжамын кім оқысын?' },
     options: [
       { ru: 'Медведь', en: 'A bear', kk: 'Аю' },
-      { ru: 'Чайник', en: 'A kettle', kk: 'Шәйнек' },
       { ru: 'Сова', en: 'An owl', kk: 'Жапалақ' },
-      { ru: 'Рояль', en: 'A piano', kk: 'Рояль' },
+      { ru: 'Жираф', en: 'A giraffe', kk: 'Керік' },
+      { ru: 'Пингвин', en: 'A penguin', kk: 'Пингвин' },
     ],
   },
   {
     id: 'time-museum',
     text: { ru: 'Что покажет музей нашего времени?', en: 'What will a museum of our time put on display?', kk: 'Біздің заманның музейіне не қойылады?' },
     options: [
-      { ru: 'Зарядку', en: 'A charger', kk: 'Зарядтағыш' },
+      { ru: 'Зарядник', en: 'A charger', kk: 'Зарядтағыш' },
       { ru: 'Тапочки', en: 'Slippers', kk: 'Тәпішке' },
       { ru: 'Пульт', en: 'A remote', kk: 'Пульт' },
       { ru: 'Пакет', en: 'A plastic bag', kk: 'Пакет' },
@@ -101,13 +101,13 @@ const QUESTIONS = [
     ],
   },
   {
-    id: 'cat-phrase',
-    text: { ru: 'Кот заговорил. Какой была первая фраза?', en: 'The cat starts talking. What does it say first?', kk: 'Мысық сөйлеп кетті. Алғашқы сөзі қандай?' },
+    id: 'cat-diary',
+    text: { ru: 'Кот завёл дневник. О чём первая запись?', en: 'The cat starts a diary. What is the first entry about?', kk: 'Мысық күнделік бастады. Алғашқы жазбасы не туралы?' },
     options: [
-      { ru: '«Где еда?»', en: '“Where is the food?”', kk: '«Тамақ қайда?»' },
-      { ru: '«Подвинься»', en: '“Move over”', kk: '«Әрі жылжы»' },
-      { ru: '«Открой дверь»', en: '“Open the door”', kk: '«Есікті аш»' },
-      { ru: '«Зайди позже»', en: '“Come back later”', kk: '«Кейінірек кел»' },
+      { ru: 'О птицах', en: 'Birds', kk: 'Құстар туралы' },
+      { ru: 'О диване', en: 'The sofa', kk: 'Диван туралы' },
+      { ru: 'О коробке', en: 'A box', kk: 'Қорап туралы' },
+      { ru: 'О луне', en: 'The Moon', kk: 'Ай туралы' },
     ],
   },
   {
@@ -167,7 +167,7 @@ const QUESTIONS = [
       { ru: 'Сверчок', en: 'A cricket', kk: 'Шырылдауық' },
       { ru: 'Хомяк', en: 'A hamster', kk: 'Атжалман' },
       { ru: 'Ёж', en: 'A hedgehog', kk: 'Кірпі' },
-      { ru: 'Краб', en: 'A crab', kk: 'Шаян' },
+      { ru: 'Краб', en: 'A crab', kk: 'Теңіз шаяны' },
     ],
   },
   {
@@ -266,7 +266,7 @@ const QUESTIONS = [
     options: [
       { ru: 'Сундук', en: 'A treasure chest', kk: 'Сандықты' },
       { ru: 'Калитку', en: 'A garden gate', kk: 'Қақпаны' },
-      { ru: 'Шкатулку', en: 'A music box', kk: 'Қобдишаны' },
+      { ru: 'Шкатулку', en: 'A keepsake box', kk: 'Қобдишаны' },
       { ru: 'Башню', en: 'A tower', kk: 'Мұнараны' },
     ],
   },
@@ -331,13 +331,13 @@ const QUESTIONS = [
     ],
   },
   {
-    id: 'singing-place',
-    text: { ru: 'Где лучше всего поётся?', en: 'Where is the best place to sing?', kk: 'Қай жерде ән жақсы шығады?' },
+    id: 'cricket-concert',
+    text: { ru: 'Где сверчкам дать концерт?', en: 'Where should the crickets hold a concert?', kk: 'Шырылдауықтар концертті қайда берсін?' },
     options: [
-      { ru: 'В душе', en: 'In the shower', kk: 'Душта' },
-      { ru: 'В машине', en: 'In the car', kk: 'Көлікте' },
-      { ru: 'На кухне', en: 'In the kitchen', kk: 'Ас үйде' },
-      { ru: 'В лифте', en: 'In the elevator', kk: 'Лифтте' },
+      { ru: 'В саду', en: 'In the garden', kk: 'Бақта' },
+      { ru: 'На крыше', en: 'On the roof', kk: 'Шатырда' },
+      { ru: 'В подвале', en: 'In the basement', kk: 'Жертөледе' },
+      { ru: 'На мосту', en: 'On the bridge', kk: 'Көпірде' },
     ],
   },
   {
@@ -356,7 +356,7 @@ const QUESTIONS = [
     options: [
       { ru: 'Ради пекарни', en: 'A bakery', kk: 'Наубайхана үшін' },
       { ru: 'Ради кота', en: 'A cat', kk: 'Мысық үшін' },
-      { ru: 'Ради книг', en: 'A bookstore', kk: 'Кітап үшін' },
+      { ru: 'Ради книг', en: 'Books', kk: 'Кітап үшін' },
       { ru: 'Ради фонтана', en: 'A fountain', kk: 'Субұрқақ үшін' },
     ],
   },
@@ -401,13 +401,13 @@ const QUESTIONS = [
     ],
   },
   {
-    id: 'camping-must',
-    text: { ru: 'Без чего поход не поход?', en: 'What makes a real camping trip?', kk: 'Жорық несіз жорық емес?' },
+    id: 'camping-flag',
+    text: { ru: 'Что нарисуешь на флаге похода?', en: 'What would you draw on your camping flag?', kk: 'Жорық туына не саласың?' },
     options: [
-      { ru: 'Без костра', en: 'A campfire', kk: 'Алаусыз' },
-      { ru: 'Без песен', en: 'Songs', kk: 'Әнсіз' },
-      { ru: 'Без палатки', en: 'A tent', kk: 'Шатырсыз' },
-      { ru: 'Без звёзд', en: 'Stars', kk: 'Жұлдызсыз' },
+      { ru: 'Ежа', en: 'A hedgehog', kk: 'Кірпі' },
+      { ru: 'Котелок', en: 'A cooking pot', kk: 'Қазан' },
+      { ru: 'Компас', en: 'A compass', kk: 'Компас' },
+      { ru: 'Комету', en: 'A comet', kk: 'Комета' },
     ],
   },
   {
@@ -452,7 +452,7 @@ const QUESTIONS = [
   },
   {
     id: 'animal-band',
-    text: { ru: 'Кто споёт в звериной рок-группе?', en: 'Who should sing in an animal rock band?', kk: 'Аңдардың рок-тобында кім ән салады?' },
+    text: { ru: 'Кто споёт в звериной рок-группе?', en: 'Who should sing in an animal rock band?', kk: 'Жануарлардың рок-тобында кім ән салады?' },
     options: [
       { ru: 'Волк', en: 'The wolf', kk: 'Қасқыр' },
       { ru: 'Тюлень', en: 'The seal', kk: 'Итбалық' },
@@ -501,13 +501,13 @@ const QUESTIONS = [
     ],
   },
   {
-    id: 'ride-home',
-    text: { ru: 'На ком поедешь домой?', en: 'Which animal should give you a ride home?', kk: 'Үйге қай жануармен қайтасың?' },
+    id: 'submarine-crew',
+    text: { ru: 'Кого возьмёшь в экипаж подлодки?', en: 'Who would you pick for your submarine crew?', kk: 'Сүңгуір қайық экипажына кімді аласың?' },
     options: [
-      { ru: 'На верблюде', en: 'A camel', kk: 'Түйемен' },
-      { ru: 'На страусе', en: 'An ostrich', kk: 'Түйеқұспен' },
-      { ru: 'На лосе', en: 'A moose', kk: 'Бұланмен' },
-      { ru: 'На черепахе', en: 'A tortoise', kk: 'Тасбақамен' },
+      { ru: 'Белку', en: 'A squirrel', kk: 'Тиінді' },
+      { ru: 'Попугая', en: 'A parrot', kk: 'Тотыны' },
+      { ru: 'Панду', en: 'A panda', kk: 'Панданы' },
+      { ru: 'Хамелеона', en: 'A chameleon', kk: 'Хамелеонды' },
     ],
   },
   {
