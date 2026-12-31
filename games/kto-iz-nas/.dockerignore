@@ -1,9 +1,7 @@
 *
-!Dockerfile
 !package.json
 !package-lock.json
-!server.js
-!questions.js
-!drawing.js
+!*.js
+avatar-demo.js
 !public/
 !public/**
