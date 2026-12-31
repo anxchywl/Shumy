@@ -1,0 +1,569 @@
+#!/usr/bin/env node
+// автоплейтест шума: поднимает сервер, открывает тв и несколько телефонов в chrome,
+// заходит в комнату как живые игроки, прогоняет режимы и собирает скриншоты и метрики
+import { chromium } from 'playwright-core';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.resolve(here, '..', '..');
+const gameDir = path.join(repo, 'games', 'kto-iz-nas');
+const siteDir = path.join(repo, 'site');
+
+const axeSource = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+
+const ALL_MODES = ['vote', 'draw', 'dub', 'crowd', 'quiz', 'duel', 'fake', 'telephone', 'dictation', 'show', 'impostor', 'tower', 'monster'];
+const PHONES = [
+  { name: 'iphone-390', width: 390, height: 844 },
+  { name: 'android-360', width: 360, height: 780 },
+  { name: 'small-320', width: 320, height: 640 },
+  { name: 'iphone-414', width: 414, height: 896 },
+  { name: 'iphone-se-375', width: 375, height: 667 },
+  { name: 'android-412', width: 412, height: 915 },
+];
+const NAMES = ['Аня', 'Бекзат', 'Вика', 'Гоша', 'Дана', 'Ерлан'];
+const WORDS = ['кот', 'пицца', 'ракета', 'бабушка', 'дракон', 'носок', 'тост', 'зонт', 'кактус', 'банан'];
+
+const args = parseArgs(process.argv.slice(2));
+// боты с сидом: одинаковый сид даёт одинаковые нажатия, поэтому прогоны до и после правки сравнимы
+let seed = Number(args.seed) || 1;
+const random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+const modes = !args.modes || args.modes === 'all' ? ALL_MODES : args.modes.split(',').map(s => s.trim()).filter(Boolean);
+const players = Math.min(Math.max(Number(args.players) || 4, 2), PHONES.length);
+const seconds = Number(args.seconds) || 50;
+const sampleEvery = Number(args.sample) || 6;
+const out = path.resolve(args.out || path.join(repo, '.orchestra', 'runs', `playtest-${stamp()}`));
+const checkSite = args.site !== 'no' && !args['no-site'];
+const checkGames = args.games !== 'no' && !args['no-games'];
+const basePort = Number(args.port) || 5291;
+
+fs.mkdirSync(out, { recursive: true });
+const report = { startedAt: new Date().toISOString(), players, seconds, modes: {}, join: null, site: null, notes: [] };
+
+const browser = await chromium.launch({
+  channel: 'chrome',
+  headless: args.headed ? false : true,
+  args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'],
+});
+
+try {
+  if (checkSite) report.site = await auditSite();
+  if (checkGames) {
+    let port = basePort;
+    for (const mode of modes) {
+      log(`режим ${mode}`);
+      try {
+        report.modes[mode] = await playMode(mode, port++);
+      } catch (error) {
+        report.modes[mode] = { mode, crashed: String(error?.stack || error) };
+        log(`  ошибка: ${error?.message}`);
+      }
+    }
+  }
+} finally {
+  await browser.close();
+}
+
+report.finishedAt = new Date().toISOString();
+fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
+fs.writeFileSync(path.join(out, 'report.md'), renderMarkdown(report));
+log(`готово: ${path.join(out, 'report.md')}`);
+
+// ---------- игровой режим ----------
+
+async function playMode(mode, port) {
+  const dir = path.join(out, mode);
+  fs.mkdirSync(dir, { recursive: true });
+  const server = await startGameServer(port);
+  const base = `http://127.0.0.1:${port}`;
+  const issues = newIssueBag();
+  const result = { mode, samples: [], tvStates: 0, longestStuckSec: 0, phoneIdleShare: null, started: false, startHint: null, issues };
+  const contexts = [];
+  try {
+    const tvContext = await browser.newContext({ viewport: { width: 1920, height: 1080 }, locale: 'ru-RU' });
+    contexts.push(tvContext);
+    const tv = await tvContext.newPage();
+    watch(tv, 'tv', issues);
+    await tv.goto(`${base}/tv`, { waitUntil: 'domcontentloaded' });
+    const code = new URL(tv.url()).searchParams.get('room');
+    if (!code) throw new Error('тв не получил код комнаты');
+    await tv.waitForTimeout(600);
+
+    const phones = [];
+    const joinStats = [];
+    for (let i = 0; i < players; i++) {
+      const spec = PHONES[i];
+      const context = await browser.newContext({
+        viewport: { width: spec.width, height: spec.height },
+        isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'ru-RU',
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+        permissions: ['microphone'],
+      });
+      contexts.push(context);
+      const page = await context.newPage();
+      watch(page, spec.name, issues);
+      const name = NAMES[i];
+      const stat = i === 0 ? await joinByCode(page, base, code, name, tv) : await joinByLink(page, base, code, name, tv);
+      joinStats.push({ phone: spec.name, ...stat });
+      phones.push({ page, spec, name, clicks: new Map() });
+    }
+    result.join = joinStats;
+    if (!report.join) report.join = joinStats;
+
+    const tile = tv.locator(`#gameModes [data-mode="${mode}"]`);
+    if (!(await tile.count())) throw new Error(`на тв нет плитки режима ${mode}`);
+    const collapsed = tv.locator('#gameModes details:not([open])').filter({ has: tv.locator(`[data-mode="${mode}"]`) });
+    if (await collapsed.count()) await collapsed.locator('summary').click();
+    await tile.click();
+    await tv.waitForTimeout(700);
+    await sample(result, dir, 'lobby', tv, phones, issues);
+    collectAxe(issues, 'tv', 'lobby', await axeFacts(tv).catch(e => { log(`axe: ${e.message.slice(0, 160)}`); return []; }));
+    collectAxe(issues, phones[0].spec.name, 'lobby', await axeFacts(phones[0].page).catch(() => []));
+
+    const start = tv.locator('#start');
+    if (await start.isEnabled().catch(() => false)) await start.click();
+    await tv.waitForTimeout(900);
+    result.startHint = (await tv.locator('#startHint').innerText().catch(() => '')).trim() || null;
+    result.started = !(await start.isVisible().catch(() => false));
+
+    const tStart = Date.now();
+    let lastSampleAt = 0;
+    let lastTvText = '';
+    let lastTvChange = Date.now();
+    let lastSpace = Date.now();
+    const seenTv = new Set();
+    let idleTicks = 0;
+    let phoneTicks = 0;
+    let shot = 0;
+    while (Date.now() - tStart < seconds * 1000) {
+      const tvText = await tv.evaluate(() => document.body.innerText.replace(/\d+/g, '#').slice(0, 4000)).catch(() => '');
+      if (tvText !== lastTvText) {
+        lastTvText = tvText;
+        seenTv.add(tvText);
+        lastTvChange = Date.now();
+      }
+      const stuck = (Date.now() - lastTvChange) / 1000;
+      result.longestStuckSec = Math.max(result.longestStuckSec, Math.round(stuck));
+      if (stuck > 9 && Date.now() - lastSpace > 9000) {
+        await tv.keyboard.press('Space').catch(() => {});
+        lastSpace = Date.now();
+      }
+      for (const phone of phones) {
+        const acted = await monkey(phone).catch(() => false);
+        phoneTicks++;
+        if (!acted) idleTicks++;
+      }
+      if (Date.now() - lastSampleAt > sampleEvery * 1000) {
+        lastSampleAt = Date.now();
+        await sample(result, dir, `t${String(++shot).padStart(2, '0')}`, tv, phones, issues);
+      }
+      await tv.waitForTimeout(1100);
+    }
+    result.tvStates = seenTv.size;
+    result.phoneIdleShare = phoneTicks ? Math.round((idleTicks / phoneTicks) * 100) / 100 : null;
+    result.sheet = await contactSheet(dir, result.samples, mode);
+  } finally {
+    for (const context of contexts) await context.close().catch(() => {});
+    result.serverLog = server.stop();
+  }
+  return result;
+}
+
+async function joinByLink(page, base, code, name, tv) {
+  const t0 = Date.now();
+  await page.goto(`${base}/?room=${code}`, { waitUntil: 'domcontentloaded' });
+  const nameInput = page.locator('#name');
+  await nameInput.waitFor({ state: 'visible', timeout: 8000 });
+  const firstScreen = await firstScreenFacts(page, '#name', '#joinButton');
+  const msToForm = Date.now() - t0;
+  await nameInput.fill(name);
+  await page.locator('#joinButton').click();
+  const joined = await waitForName(tv, name);
+  return { path: 'qr-ссылка', actions: 2, msToForm, msToJoined: Date.now() - t0, joined, ...firstScreen };
+}
+
+async function joinByCode(page, base, code, name, tv) {
+  const t0 = Date.now();
+  await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
+  let actions = 0;
+  const roomInput = page.locator('#roomInput');
+  const hasRoomForm = await roomInput.isVisible({ timeout: 3000 }).catch(() => false);
+  const firstScreen = await firstScreenFacts(page, hasRoomForm ? '#roomInput' : '#name', hasRoomForm ? '#roomButton' : '#joinButton');
+  if (hasRoomForm) {
+    await roomInput.fill(code.toLowerCase());
+    await page.locator('#roomButton').click();
+    actions += 2;
+  }
+  await page.locator('#name').waitFor({ state: 'visible', timeout: 8000 });
+  await page.locator('#name').fill(name);
+  await page.locator('#joinButton').click();
+  actions += 2;
+  const joined = await waitForName(tv, name);
+  return { path: 'ручной код', actions, msToJoined: Date.now() - t0, joined, ...firstScreen };
+}
+
+async function firstScreenFacts(page, inputSelector, buttonSelector) {
+  await page.waitForTimeout(300);
+  return page.evaluate(([inputSelector, buttonSelector]) => {
+    const input = document.querySelector(inputSelector);
+    const button = document.querySelector(buttonSelector);
+    const inView = el => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= innerHeight && r.width > 0;
+    };
+    return {
+      inputAutofocused: document.activeElement === input,
+      inputAboveFold: inView(input),
+      buttonAboveFold: inView(button),
+      inputFontPx: input ? parseFloat(getComputedStyle(input).fontSize) : null,
+    };
+  }, [inputSelector, buttonSelector]);
+}
+
+async function waitForName(tv, name) {
+  try {
+    await tv.waitForFunction(n => document.body.innerText.includes(n), name, { timeout: 6000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// телефонный игрок: заполняет поля, рисует на холсте и жмёт доступные кнопки
+async function monkey(phone) {
+  const { page } = phone;
+  const target = await page.evaluate(() => {
+    const visible = el => {
+      if (el.closest('[hidden]') || el.disabled) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight * 2) return false;
+      const s = getComputedStyle(el);
+      return s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05;
+    };
+    const skip = el => el.id === 'leaveRoom' || el.closest('header, nav, footer, .lang, .language, [data-lang]');
+    const pick = [];
+    for (const el of document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea')) {
+      if (visible(el) && !skip(el) && !el.value) pick.push({ kind: 'text', sel: cssPath(el) });
+    }
+    for (const el of document.querySelectorAll('canvas')) {
+      if (visible(el) && el.getBoundingClientRect().width > 120) pick.push({ kind: 'canvas', sel: cssPath(el) });
+    }
+    for (const el of document.querySelectorAll('button, [role=button], a.btn, label.choice, input[type=radio]')) {
+      if (visible(el) && !skip(el)) pick.push({ kind: 'click', sel: cssPath(el), label: (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 40) });
+    }
+    return pick;
+    function cssPath(el) {
+      if (el.id) return '#' + CSS.escape(el.id);
+      const parts = [];
+      while (el && el.nodeType === 1 && parts.length < 6) {
+        let part = el.tagName.toLowerCase();
+        if (el.id) { parts.unshift('#' + CSS.escape(el.id)); break; }
+        const parent = el.parentElement;
+        if (parent) {
+          const same = [...parent.children].filter(c => c.tagName === el.tagName);
+          if (same.length > 1) part += `:nth-of-type(${same.indexOf(el) + 1})`;
+        }
+        parts.unshift(part);
+        el = parent;
+      }
+      return parts.join(' > ');
+    }
+  });
+  if (!target.length) return false;
+  const text = target.find(t => t.kind === 'text');
+  if (text) {
+    const el = page.locator(text.sel).first();
+    await el.fill(WORDS[Math.floor(random() * WORDS.length)]);
+    await el.press('Enter');
+    return true;
+  }
+  const canvas = target.find(t => t.kind === 'canvas');
+  if (canvas && random() < 0.6) {
+    const box = await page.locator(canvas.sel).first().boundingBox();
+    if (box) {
+      const x = box.x + box.width * (0.2 + random() * 0.2);
+      const y = box.y + box.height * (0.2 + random() * 0.2);
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      for (let s = 1; s <= 8; s++) await page.mouse.move(x + s * box.width * 0.06, y + Math.sin(s) * box.height * 0.15);
+      await page.mouse.up();
+      return true;
+    }
+  }
+  const clicks = target.filter(t => t.kind === 'click');
+  if (!clicks.length) return Boolean(canvas);
+  clicks.sort((a, b) => (phone.clicks.get(a.sel) || 0) - (phone.clicks.get(b.sel) || 0));
+  const choice = clicks[Math.floor(random() * Math.min(3, clicks.length))];
+  phone.clicks.set(choice.sel, (phone.clicks.get(choice.sel) || 0) + 1);
+  await page.locator(choice.sel).first().click({ timeout: 1500 });
+  return true;
+}
+
+async function sample(result, dir, label, tv, phones, issues) {
+  const entry = { label, at: new Date().toISOString(), tv: null, phones: [] };
+  entry.tv = `${label}-tv.png`;
+  await tv.screenshot({ path: path.join(dir, entry.tv) }).catch(() => {});
+  const tvLayout = await layoutFacts(tv, 'tv').catch(() => null);
+  if (tvLayout) collectLayout(issues, 'tv', tvLayout, label);
+  entry.tvText = await tv.evaluate(() => document.body.innerText.slice(0, 600)).catch(() => '');
+  for (const phone of phones) {
+    const file = `${label}-${phone.spec.name}.png`;
+    await phone.page.screenshot({ path: path.join(dir, file) }).catch(() => {});
+    const layout = await layoutFacts(phone.page, 'phone').catch(() => null);
+    if (layout) collectLayout(issues, phone.spec.name, layout, label);
+    entry.phones.push({ phone: phone.spec.name, file, text: await phone.page.evaluate(() => document.body.innerText.slice(0, 300)).catch(() => '') });
+  }
+  result.samples.push(entry);
+}
+
+async function axeFacts(page) {
+  await page.addScriptTag({ content: axeSource });
+  return page.evaluate(async () => {
+    const result = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }, resultTypes: ['violations'] });
+    return result.violations.filter(v => ['moderate', 'serious', 'critical'].includes(v.impact)).map(v => ({ id: v.id, impact: v.impact, count: v.nodes.length, sample: v.nodes[0]?.target?.join(' ') }));
+  });
+}
+
+function collectAxe(issues, who, label, violations) {
+  for (const v of violations) issues.add(`доступность: ${v.id}`, who, label, `${v.impact}, ${v.count} эл., ${v.sample}`);
+}
+
+async function layoutFacts(page, kind) {
+  return page.evaluate(kind => {
+    const visible = el => {
+      if (el.closest('[hidden]')) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.top > innerHeight) return false;
+      const s = getComputedStyle(el);
+      return s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05;
+    };
+    const overflowX = document.documentElement.scrollWidth > innerWidth + 1;
+    const smallTargets = [];
+    for (const el of document.querySelectorAll('button, a[href], input:not([type=hidden]), select, [role=button]')) {
+      if (!visible(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (Math.min(r.width, r.height) < 44) smallTargets.push(`${(el.innerText || el.getAttribute('aria-label') || el.id || el.tagName).trim().slice(0, 30)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+    }
+    let minFont = Infinity;
+    let minFontText = '';
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent.trim() || !node.parentElement || !visible(node.parentElement)) continue;
+      const size = parseFloat(getComputedStyle(node.parentElement).fontSize);
+      if (size < minFont) { minFont = size; minFontText = node.textContent.trim().slice(0, 40); }
+    }
+    const clipped = [];
+    for (const el of document.querySelectorAll('h1, h2, h3, p, button, li, span, strong')) {
+      if (!visible(el) || !el.innerText?.trim() || el.closest('.sr-only, .visually-hidden')) continue;
+      const s = getComputedStyle(el);
+      if (s.clip !== 'auto' || s.clipPath !== 'none' || el.getBoundingClientRect().width <= 2) continue;
+      if ((s.overflow === 'hidden' || s.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + 2) clipped.push(el.innerText.trim().slice(0, 30));
+    }
+    const scrollNeeded = document.documentElement.scrollHeight > innerHeight + 4;
+    return { kind, overflowX, smallTargets: smallTargets.slice(0, 8), smallTargetCount: smallTargets.length, minFont: minFont === Infinity ? null : minFont, minFontText, clipped: clipped.slice(0, 5), scrollNeeded };
+  }, kind);
+}
+
+function collectLayout(issues, who, facts, label) {
+  if (facts.overflowX) issues.add('горизонтальная прокрутка', who, label);
+  if (facts.smallTargetCount) issues.add('цели нажатия меньше 44 px', who, label, facts.smallTargets.join('; '));
+  const floor = facts.kind === 'tv' ? 22 : 13;
+  if (facts.minFont && facts.minFont < floor) issues.add(`текст мельче ${floor}px`, who, label, `${facts.minFont}px «${facts.minFontText}»`);
+  if (facts.clipped.length) issues.add('обрезанный текст', who, label, facts.clipped.join('; '));
+  if (facts.kind === 'tv' && facts.scrollNeeded) issues.add('тв требует прокрутки', who, label);
+}
+
+function watch(page, who, issues) {
+  page.on('console', msg => { if (msg.type() === 'error') issues.add('ошибка в консоли', who, '', msg.text().slice(0, 200)); });
+  page.on('pageerror', error => issues.add('исключение js', who, '', String(error).slice(0, 200)));
+  page.on('response', response => {
+    const status = response.status();
+    if (status >= 400 && !response.url().includes('favicon')) issues.add(`http ${status}`, who, '', response.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 120));
+  });
+}
+
+function newIssueBag() {
+  const map = new Map();
+  return {
+    add(kind, who, label, detail = '') {
+      const key = `${kind}|${who}|${detail}`;
+      const item = map.get(key) || { kind, who, detail, at: [] };
+      if (label && item.at.length < 6) item.at.push(label);
+      map.set(key, item);
+    },
+    toJSON() { return [...map.values()]; },
+  };
+}
+
+// листы не больше 1280 px по каждой стороне: крупнее codex ужимает картинку и мелкий текст пропадает
+// лист 1 — шесть кадров тв сеткой 2×3, лист 2 — те же моменты на телефонах
+function pickRows(samples, max = 6) {
+  if (samples.length <= max) return samples;
+  const step = (samples.length - 1) / (max - 1);
+  return Array.from({ length: max }, (_, i) => samples[Math.round(i * step)]);
+}
+
+async function contactSheet(dir, samples, title) {
+  const rows = pickRows(samples);
+  const css = `body{margin:0;padding:10px;background:#222;color:#eee;font:13px system-ui;width:1260px;box-sizing:border-box}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    figure{margin:0}figcaption{font-size:12px;color:#bbb;margin:2px 0}
+    .tv{width:100%;display:block;border:1px solid #555}
+    .phones{display:flex;gap:4px}.phones img{height:300px;border:1px solid #555;display:block}`;
+  const tvHtml = `<style>${css}</style><div class="grid">${rows.map(r => `<figure><figcaption>${title} · ${r.label} · ТВ</figcaption><img class="tv" src="${r.tv}"></figure>`).join('')}</div>`;
+  const phoneHtml = `<style>${css}</style><div class="grid">${rows.map(r => `<figure><figcaption>${title} · ${r.label} · ${r.phones.map(p => p.phone).join(', ')}</figcaption><div class="phones">${r.phones.map(p => `<img src="${p.file}">`).join('')}</div></figure>`).join('')}</div>`;
+  const files = [];
+  for (const [index, html] of [tvHtml, phoneHtml].entries()) {
+    const file = path.join(dir, `sheet-${index + 1}.html`);
+    fs.writeFileSync(file, `<!doctype html><meta charset="utf-8">${html}`);
+    const context = await browser.newContext({ viewport: { width: 1260, height: 800 } });
+    const page = await context.newPage();
+    await page.goto('file://' + file);
+    await page.waitForTimeout(300);
+    const png = path.join(dir, `sheet-${index + 1}.png`);
+    await page.screenshot({ path: png, fullPage: true });
+    await context.close();
+    files.push(path.relative(out, png));
+  }
+  return files.join(', ');
+}
+
+// ---------- каталог ----------
+
+async function auditSite() {
+  log('каталог site/');
+  const dir = path.join(out, 'site');
+  fs.mkdirSync(dir, { recursive: true });
+  const { url, close } = await serveStatic(siteDir);
+  const issues = newIssueBag();
+  const shots = [];
+  try {
+    for (const width of [1440, 810, 390, 320]) {
+      const context = await browser.newContext({ viewport: { width, height: width > 800 ? 900 : 760 }, isMobile: width < 800, hasTouch: width < 800, locale: 'ru-RU' });
+      const page = await context.newPage();
+      watch(page, `site-${width}`, issues);
+      await page.goto(url, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+      const facts = await layoutFacts(page, 'phone');
+      collectLayout(issues, `site-${width}`, { ...facts, kind: 'site' }, String(width));
+      if (width === 390 || width === 1440) collectAxe(issues, `site-${width}`, String(width), await axeFacts(page).catch(e => { log(`axe: ${e.message.slice(0, 160)}`); return []; }));
+      const first = `site-${width}-first.png`;
+      const full = `site-${width}-full.png`;
+      await page.screenshot({ path: path.join(dir, first) });
+      await page.screenshot({ path: path.join(dir, full), fullPage: true });
+      shots.push({ width, first, full });
+      await context.close();
+    }
+    const context = await browser.newContext({ viewport: { width: 390, height: 760 }, javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.screenshot({ path: path.join(dir, 'site-390-no-js.png'), fullPage: true });
+    shots.push({ width: 390, full: 'site-390-no-js.png', noJs: true });
+    await context.close();
+  } finally {
+    close();
+  }
+  return { shots, issues };
+}
+
+function serveStatic(root) {
+  const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+  const server = http.createServer((req, res) => {
+    const clean = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let file = path.join(root, clean);
+    if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    if (!fs.existsSync(file)) { res.writeHead(404); return res.end('not found'); }
+    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() })));
+}
+
+// ---------- сервер игры ----------
+
+async function startGameServer(port) {
+  if (!fs.existsSync(path.join(gameDir, 'node_modules'))) throw new Error('нет node_modules в games/kto-iz-nas: запусти npm ci');
+  const child = spawn(process.execPath, ['server.js'], {
+    cwd: gameDir,
+    env: { ...process.env, PORT: String(port), HOST_IP: '127.0.0.1', VOTE_SECONDS: args['vote-seconds'] || '10', DRAW_SECONDS: args['draw-seconds'] || '25' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let logText = '';
+  child.stdout.on('data', d => { logText += d; });
+  child.stderr.on('data', d => { logText += d; });
+  const deadline = Date.now() + 8000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) throw new Error(`сервер упал при старте:\n${logText}`);
+    const ok = await fetch(`http://127.0.0.1:${port}/`).then(r => r.ok).catch(() => false);
+    if (ok) break;
+    await new Promise(r => setTimeout(r, 150));
+  }
+  return {
+    stop() {
+      child.kill('SIGTERM');
+      return logText.split('\n').filter(line => /error|ошибк|exception|warn/i.test(line)).slice(0, 20);
+    },
+  };
+}
+
+// ---------- отчёт ----------
+
+function renderMarkdown(r) {
+  const lines = [`# Автоплейтест ${r.startedAt}`, '', `Игроков: ${r.players}, секунд на режим: ${r.seconds}. Скриншоты и листы в папках режимов.`, ''];
+  if (r.join) {
+    lines.push('## Вход с телефона', '', '| Телефон | Путь | Действий | До входа, мс | Попал в комнату | Автофокус | Поле над сгибом | Кнопка над сгибом | Шрифт поля |', '|---|---|---|---|---|---|---|---|---|');
+    for (const j of r.join) lines.push(`| ${j.phone} | ${j.path} | ${j.actions} | ${j.msToJoined} | ${yes(j.joined)} | ${yes(j.inputAutofocused)} | ${yes(j.inputAboveFold)} | ${yes(j.buttonAboveFold)} | ${j.inputFontPx ?? ''} |`);
+    lines.push('', 'Шрифт поля меньше 16px заставляет iOS зумить страницу при фокусе.', '');
+  }
+  const modeRows = Object.values(r.modes);
+  if (modeRows.length) {
+    lines.push('## Режимы', '', '| Режим | Старт | Подсказка старта | Состояний ТВ | Дольше всего без изменений, с | Телефоны без действия | Проблем | Лист |', '|---|---|---|---|---|---|---|---|');
+    for (const m of modeRows) {
+      if (m.crashed) { lines.push(`| ${m.mode} | сбой | ${m.crashed.split('\n')[0]} | | | | | |`); continue; }
+      const issues = m.issues.toJSON ? m.issues.toJSON() : m.issues;
+      lines.push(`| ${m.mode} | ${yes(m.started)} | ${m.startHint ?? ''} | ${m.tvStates} | ${m.longestStuckSec} | ${pct(m.phoneIdleShare)} | ${issues.length} | ${m.sheet ?? ''} |`);
+    }
+    lines.push('');
+    for (const m of modeRows) {
+      const issues = m.crashed ? [] : (m.issues.toJSON ? m.issues.toJSON() : m.issues);
+      if (!issues.length && !m.serverLog?.length) continue;
+      lines.push(`### ${m.mode}`, '');
+      for (const i of issues) lines.push(`- ${i.kind} · ${i.who}${i.detail ? ` · ${i.detail}` : ''}${i.at.length ? ` · ${i.at.join(', ')}` : ''}`);
+      for (const line of m.serverLog || []) lines.push(`- сервер: ${line.slice(0, 160)}`);
+      lines.push('');
+    }
+  }
+  if (r.site) {
+    const issues = r.site.issues.toJSON ? r.site.issues.toJSON() : r.site.issues;
+    lines.push('## Каталог site/', '', `Скриншоты: ${r.site.shots.map(s => `site/${s.full}`).join(', ')}`, '');
+    for (const i of issues) lines.push(`- ${i.kind} · ${i.who}${i.detail ? ` · ${i.detail}` : ''}`);
+    lines.push('');
+  }
+  lines.push('## Границы проверки', '', 'Это машинный прогон в headless Chrome на одном компьютере: реальные телефоны, Safari, слабый Wi-Fi, звук и веселье живых людей он не проверяет. Игроки-боты жмут случайные доступные кнопки, поэтому «застревание» может означать как баг, так и ожидание действия ведущего.');
+  return lines.join('\n') + '\n';
+}
+
+function yes(v) { return v === true ? 'да' : v === false ? 'нет' : ''; }
+function pct(v) { return v == null ? '' : `${Math.round(v * 100)}%`; }
+function stamp() { return new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19); }
+function log(text) { process.stderr.write(`[playtest] ${text}\n`); }
+
+function parseArgs(list) {
+  const result = {};
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    if (!item.startsWith('--')) continue;
+    const [key, inline] = item.slice(2).split('=');
+    if (inline !== undefined) result[key] = inline;
+    else if (list[i + 1] && !list[i + 1].startsWith('--')) result[key] = list[++i];
+    else result[key] = true;
+  }
+  return result;
+}

@@ -1,0 +1,85 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "player_story",
+    "acceptance",
+    "modes",
+    "touches_site",
+    "files",
+    "steps",
+    "risks",
+    "targets"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "player_story": {
+      "type": "string"
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "modes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "vote",
+          "draw",
+          "dub",
+          "crowd",
+          "quiz",
+          "duel",
+          "fake",
+          "telephone",
+          "dictation",
+          "show",
+          "impostor",
+          "tower",
+          "monster"
+        ]
+      }
+    },
+    "touches_site": {
+      "type": "boolean"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "clarity",
+          "tv",
+          "phone",
+          "fun",
+          "pace",
+          "polish"
+        ]
+      }
+    }
+  }
+}

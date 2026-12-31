@@ -1,0 +1,57 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "scores", "blockers", "improvements", "summary", "targetedChecks"],
+  "properties": {
+    "verdict": { "type": "string", "enum": ["pass", "fix"] },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clarity", "tv", "phone", "fun", "pace", "polish"],
+      "properties": {
+        "clarity": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "tv": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "phone": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "fun": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "pace": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "polish": { "type": "integer", "minimum": 1, "maximum": 5 }
+      }
+    },
+    "blockers": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "improvements": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "summary": { "type": "string" },
+    "targetedChecks": {
+      "type": ["object", "null"],
+      "description": "Заполняет ревьюер кода при выделенной проверке генератора отчёта. В остальных ревью — null.",
+      "additionalProperties": false,
+      "required": ["reason", "check"],
+      "properties": {
+        "reason": { "type": "string" },
+        "check": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["command", "exitCode", "result"],
+          "properties": {
+            "command": { "type": "string" },
+            "exitCode": { "type": "integer", "minimum": 0 },
+            "result": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "where", "evidence", "fix", "defect"],
+      "properties": {
+        "title": { "type": "string" },
+        "where": { "type": "string" },
+        "evidence": { "type": "string" },
+        "fix": { "type": "string" },
+        "defect": { "type": "string" }
+      }
+    }
+  }
+}
