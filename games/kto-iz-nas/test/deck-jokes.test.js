@@ -30,7 +30,7 @@ const RETOLD = {
     ['ru-otava', 'новая трава после покоса'], ['ru-fizhmy', 'каркас под платье'],
     ['ru-mezdra', 'плёнка с изнанки шкуры'], ['ru-tulya', 'верх шляпы'],
     ['en-hawser', 'big rope to tow boats'], ['en-tompion', 'cork for a cannon barrel'],
-    ['en-eyas', 'baby falcon'], ['en-clepsydra', 'water clock'],
+    ['en-eyas', 'baby falcon'], ['en-spall', 'a flake of rock'], ['ru-mashtak', 'пони'], ['en-clepsydra', 'water clock'],
     ['kk-qolamta', 'ошақтағы ыстық шоқ'], ['kk-qamba', 'бидай сақтайтын орын'],
   ],
   no: [
@@ -38,7 +38,7 @@ const RETOLD = {
     ['ru-mezdra', 'слой кожуры'], ['ru-supon', 'деталь хомута'], ['ru-slega', 'длинная верёвка'],
     ['ru-otava', 'сено в стогу'], ['ru-pasmo', 'клубок ниток'],
     ['en-hawser', 'a heavy ship'], ['en-tompion', 'a cannon ball'], ['en-eyas', 'a nest for baby birds'],
-    ['en-cantle', 'a saddle bag'], ['kk-qolamta', 'ыстық күлкілі әңгіме'], ['kk-qamba', 'бидай наны'],
+    ['en-cantle', 'a saddle bag'], ['en-cantle', 'a strap on the back of a saddle'], ['kk-qolamta', 'ыстық күлкілі әңгіме'], ['kk-qamba', 'бидай наны'],
   ],
 };
 
