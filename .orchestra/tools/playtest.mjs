@@ -508,7 +508,11 @@ function collectLayout(issues, who, facts, label) {
 
 function watch(page, who, issues) {
   page.on('console', msg => { if (msg.type() === 'error') issues.add('ошибка в консоли', who, '', msg.text().slice(0, 200)); });
-  page.on('pageerror', error => issues.add('исключение js', who, '', String(error).slice(0, 200)));
+  page.on('pageerror', error => {
+    // chrome сам отклоняет переход между страницами, если анимация не успела включиться, страница при этом открыта
+    if (String(error).includes('ViewTransition opt-in disabled')) return;
+    issues.add('исключение js', who, '', String(error).slice(0, 200));
+  });
   page.on('response', response => {
     const status = response.status();
     if (status >= 400 && !response.url().includes('favicon')) issues.add(`http ${status}`, who, '', response.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 120));
