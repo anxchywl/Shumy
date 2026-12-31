@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
+const { PAIRS } = require('../impostor-pairs.js');
 const { PROMPTS } = require('../telephone-prompts.js');
 
 const LOCALES = ['ru', 'en', 'kk'];
@@ -34,4 +35,16 @@ function assertDeck(deck, size, limits) {
 
 test('telephone prompts are unique and short in every language', () => {
   assertDeck(PROMPTS, 60, { words: 5, chars: 60 });
+});
+
+test('impostor pairs keep five different topics in every language', () => {
+  assert.equal(PAIRS.length, 60);
+  assertUnique(PAIRS.map(pair => pair.id), 'id');
+  for (const { a, b, decoys } of PAIRS) {
+    assert.equal(decoys.length, 3);
+    const topics = [a, b, ...decoys];
+    for (const topic of topics) assertText(topic, { words: 2, chars: 20 });
+    for (const locale of LOCALES) assertUnique(topics.map(topic => normalize(topic[locale])), locale);
+  }
+  for (const locale of LOCALES) assertUnique(PAIRS.flatMap(({ a, b }) => [a, b]).map(topic => normalize(topic[locale])), locale);
 });
