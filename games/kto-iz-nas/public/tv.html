@@ -474,7 +474,7 @@
 <script>
 // tv.js ставит плитки в «Ещё игры», первый ряд и его порядок выбирает лобби
 document.querySelector('#gameModes > .game-grid').prepend(...['telephone', 'draw', 'duel', 'fake']
-  .map(mode => document.querySelector(`#gameModes [data-mode="${mode}"]`)));
+  .map(mode => document.querySelector(`#gameModes [data-mode="${mode}"]`)).filter(Boolean));
 </script>
 </body>
 </html>
