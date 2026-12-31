@@ -172,7 +172,7 @@ async function playMode(mode, port) {
         lastSpace = Date.now();
       }
       for (const phone of phones) {
-        const acted = await monkey(phone).catch(() => false);
+        const acted = await (mode === 'draw' ? drawBot(phone, phones) : monkey(phone)).catch(() => false);
         phoneTicks++;
         if (!acted) idleTicks++;
       }
@@ -332,6 +332,20 @@ async function monkey(phone) {
   const choice = clicks[Math.floor(random() * Math.min(3, clicks.length))];
   phone.clicks.set(choice.sel, (phone.clicks.get(choice.sel) || 0) + 1);
   await page.locator(choice.sel).first().click({ timeout: 1500 });
+  return true;
+}
+
+// угадывающий иногда называет слово или его половину, иначе угаданного хода и отметок не увидеть
+async function drawBot(phone, phones) {
+  const { page } = phone;
+  const form = page.locator('#guessForm');
+  if (!(await form.isVisible())) return monkey(phone);
+  const words = await Promise.all(phones.map(other => other.page.evaluate(() => state?.phase === 'draw' && state.drawMine?.word?.[playerLocale]).catch(() => null)));
+  const word = words.find(Boolean);
+  const roll = random();
+  const guess = word && roll < 0.12 ? word : word && roll < 0.22 ? word.split(' ')[0] : `${WORDS[Math.floor(random() * WORDS.length)]} ${WORDS[Math.floor(random() * WORDS.length)]}`;
+  await page.locator('#guessInput').fill(guess);
+  await page.locator('#guessInput').press('Enter');
   return true;
 }
 
