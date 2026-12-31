@@ -1,4 +1,4 @@
-window.DubHost = (() => {
+GameModes.dub = (() => {
   let $, api, locale, t, stage, sound, section;
   const clock = Dub.playClock();
   const retried = new Set();
@@ -216,5 +216,5 @@ window.DubHost = (() => {
     [...section.querySelectorAll('.dub-bar .btn:not(.quiet)')].find(button => !button.hidden && !button.disabled)?.click();
   }
 
-  return { init, render, primary, stop: () => sound?.stop() };
+  return { t: (language, key) => Dub.strings(language)(key), initHost: init, renderHost: render, primary };
 })();

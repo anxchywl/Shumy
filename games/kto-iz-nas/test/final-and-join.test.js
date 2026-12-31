@@ -17,7 +17,8 @@ const createRoom = runInNewContext(readFileSync(serverFile, 'utf8') + '\ncreateR
   Date: { now: () => Date.now() },
   require: name => name === 'http' ? { createServer: () => ({ listen() {} }) } : serverRequire(name),
 });
-const playScript = readFileSync(join(root, 'public/play.html'), 'utf8').split('<script>').at(-1).split('</script>')[0];
+const playScript = ['modes.js', 'vote-ui.js', 'draw-ui.js', 'play.js']
+  .map(file => readFileSync(join(root, 'public', file), 'utf8')).join('\n');
 
 function connect(room, pid, headers = {}) {
   const req = new EventEmitter();
@@ -864,7 +865,6 @@ function phone(t, room, locale, { confirmRoom = true } = {}) {
     }
   }
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const mini = { initPhone() {} };
   runInNewContext(playScript, {
     playerLocale: locale, location, URLSearchParams, crypto: { randomUUID },
     document: { documentElement, getElementById: element, querySelector: element, querySelectorAll: () => [], createElement: node },
@@ -877,9 +877,7 @@ function phone(t, room, locale, { confirmRoom = true } = {}) {
       },
       clock() {}, colors: [],
     },
-    DubPhone: { init() {}, leave() {} }, AvatarArt: { avatarSvg() {}, avatarTitle() {} },
-    CrowdUi: mini, QuizUi: mini, DuelUi: mini, FakeUi: mini, TelephoneUi: mini, DictationUi: mini,
-    ShowUi: mini, ImpostorUi: mini, TowerUi: mini, MonsterUi: mini,
+    AvatarArt: { avatarSvg() {}, avatarTitle() {} },
     AbortController, innerHeight: 640, window: { setTimeout, clearTimeout, addEventListener() {} },
     fetch(url, { body, signal }) {
       assert.equal(url, './api/join');

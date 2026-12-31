@@ -1,4 +1,4 @@
-window.DubPhone = (() => {
+GameModes.dub = (() => {
   let $, room, pid, locale, t, stage, sound;
   const clock = Dub.playClock();
   let state = null;
@@ -492,5 +492,5 @@ window.DubPhone = (() => {
     requestAnimationFrame(tick);
   }
 
-  return { init, render, leave: () => { release(local); local = fresh(''); sound?.stop(); } };
+  return { t: (language, key) => Dub.strings(language)(key), initPhone: init, renderPhone: render, leavePhone: () => { release(local); local = fresh(''); sound?.stop(); } };
 })();

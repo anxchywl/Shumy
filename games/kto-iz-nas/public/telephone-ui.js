@@ -1,4 +1,4 @@
-window.TelephoneUi = (() => {
+GameModes.telephone = (() => {
   const copy = {
     ru: { intro: 'Сейчас начнём', first: 'Ты рисуешь первым', compare: 'С чего начали и к чему пришли', empty: 'Цепочка осталась без ответов', between: 'Открываем следующую цепочку', historyTitle: 'Посмотри, как менялась цепочка', guessExample: 'Крикни свою подпись к рисунку', exampleAnswer: 'А вот наша подпись', exampleBike: 'Привидение торопится на велопарад', exampleTea: 'Динозавр заваривает чай в лейке',
       game: 'Телефон без слов', description: 'Рисунок становится фразой, фраза — новым рисунком.', lobby: '3–10 игроков на связи. Нарисуй фразу или опиши рисунок предыдущего игрока.', play: 'Цепочки в работе', reveal: 'Открываем цепочки', result: 'Цепочки завершены', prompt: 'Начальная фраза', draw: 'Нарисуй фразу', text: 'Дай рисунку подпись', audience: 'Раунд уже идёт. Смотри на ТВ, сыграешь в следующем.', missing: 'Шаг пропущен', clear: 'Очистить рисунок', skip: 'Пропустить', nextCard: 'Показать следующий шаг', back: 'В лобби', by: 'Автор: {name}', seconds: 'Осталось {count} с', error: 'Не удалось отправить. Проверь связь и попробуй снова.',
@@ -548,5 +548,18 @@ window.TelephoneUi = (() => {
     }
 
   }
-  return { t, initHost, renderHost, setHostConnection, initPhone, renderPhone };
+  function primary() {
+    const { phase } = host.state().telephone;
+    if (phase === 'reveal') host.$('telephoneAdvance').click();
+    if (phase === 'result') host.$('telephoneNext').click();
+  }
+
+  function renderPending(pending) {
+    host.$('telephoneNext').disabled = Boolean(pending || host.state().telephone.replay?.reason);
+  }
+
+  return {
+    t, versioned: true, requirement: (locale, start) => t(locale, 'capacity', start),
+    initHost, renderHost, renderPending, setHostConnection, primary, initPhone, renderPhone,
+  };
 })();

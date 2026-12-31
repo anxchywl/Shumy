@@ -77,8 +77,9 @@ npm start
 
 - `server.js` — сервер, логика игры, SSE, QR.
 - `questions.js` — вопросы (можно дописывать свои).
-- `public/tv.html` — экран телевизора.
-- `public/play.html` — экран телефона.
+- `public/tv.html`, `public/tv.js` — экран телевизора.
+- `public/play.html`, `public/play.js` — экран телефона.
+- `public/<режим>-ui.js` — экраны одного режима, схема в `docs/ARCHITECTURE.md`.
 
 ## Настройка
 

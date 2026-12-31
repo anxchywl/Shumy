@@ -1,4 +1,4 @@
-window.FakeUi = (() => {
+GameModes.fake = (() => {
   const copy = {
     ru: { game: 'Фальшивое определение', description: 'Придумай значение слова и найди настоящее.', lobby: '3–8 игроков. Напиши ложное определение, затем найди настоящее.', write: 'Придумываем определения', review: 'Проверка ведущего', vote: 'Ищем настоящее', result: 'Настоящее определение', writeLead: 'Напиши ложное определение, которому поверят. До 110 знаков.', sent: 'Определение принято. Жди остальных.', reviewLead: 'Ведущий проверяет определения.', voteLead: 'Выбери настоящее определение. Авторы пока скрыты.', voted: 'Выбор принят. До конца времени его можно изменить.', audience: 'Ты присоединился после начала раунда. Смотри за игрой.', text: 'Твоё определение', submit: 'Отправить', advanceWrite: 'Проверить определения', advanceReview: 'Показать определения', advanceVote: 'Открыть ответ', back: 'В лобби', hide: 'Скрыть', restore: 'Вернуть', correct: 'Верно', fake: 'Выдумано', source: 'Источник определения', count: 'Ответов: {count} из {total}', seconds: 'Осталось {count} с', error: 'Не удалось отправить. Проверь связь и попробуй снова.',
       round: 'Раунд {number}', leaders: 'Лидеры по очкам — {names} · {score}', leader: 'Лидер по очкам — {names} · {score}', bestScore: 'Лучший результат — {score}', noVotes: 'Никто не проголосовал', noPoints: 'Никто не набрал очков',
@@ -170,5 +170,9 @@ window.FakeUi = (() => {
     if (phone) phone.$('fakeClock').textContent = t(phone.locale, 'seconds', { count: Math.ceil(Math.max(0, phone.deadline - performance.now()) / 1000) });
     requestAnimationFrame(tickPhone);
   }
-  return { t, initHost, renderHost, initPhone, renderPhone };
+  function primary() {
+    const { $ } = host;
+    ($('fakeAdvance').hidden ? $('fakeNext') : $('fakeAdvance')).click();
+  }
+  return { t, versioned: true, initHost, renderHost, primary, initPhone, renderPhone };
 })();
