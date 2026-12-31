@@ -21,7 +21,7 @@
     .entry-card.player { background: var(--player-face); color: #fff; }
     .entry-card.host { background: var(--host-face); color: var(--host-text); }
   </style>
-  <link rel="stylesheet" href="styles.css?v=72">
+  <link rel="stylesheet" href="styles.css?v=74">
   <script src="motion.js?v=7" defer></script>
   <script src="mascot.js?v=4" defer></script>
 </head>
@@ -231,13 +231,14 @@
         </svg>
       </button>
       <h1 class="brand-name" aria-label="Шуми"><span class="brand-syllable">Шу<span class="brand-stress" aria-hidden="true">´</span></span><span>ми</span></h1>
+      <p class="brand-description" data-i18n="format">Ведущий открывает игру на телевизоре или ноутбуке. Игроки подключаются с телефонов по QR-коду или коду комнаты.</p>
     </div>
 
     <section class="entry" aria-label="Начать игру" data-i18n-label="start">
-      <a class="entry-card player" href="https://anxchywl.dev/igra/">
+      <a class="entry-card player" href="/igra/">
         <span class="entry-copy">
           <strong data-i18n="playerTitle">Я игрок</strong>
-          <span data-i18n="playerText">Введи код с экрана<br>ведущего и своё имя.</span>
+          <span data-i18n="playerText">Введи код комнаты и своё имя.</span>
         </span>
         <span class="entry-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
         <svg class="entry-art" viewBox="0 0 130 150" aria-hidden="true">
@@ -256,10 +257,10 @@
           </g>
         </svg>
       </a>
-      <a class="entry-card host" href="https://anxchywl.dev/igra/tv">
+      <a class="entry-card host" href="/igra/tv">
         <span class="entry-copy">
           <strong data-i18n="hostTitle">Я ведущий</strong>
-          <span data-i18n="hostText">Открой на общем экране.<br>Получишь код комнаты.</span>
+          <span data-i18n="hostText">Открой комнату и выбери игру.</span>
         </span>
         <span class="entry-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
         <svg class="entry-art" viewBox="0 0 150 130" aria-hidden="true">
@@ -283,6 +284,87 @@
         </svg>
       </a>
     </section>
+
+    <section class="catalog">
+      <h2 data-i18n="games">Игры</h2>
+      <p class="catalog-description" data-i18n="chooseInRoom">Игру выбирает ведущий в комнате.</p>
+      <ul class="featured-games" role="list">
+        <li class="featured-game" data-mode="telephone">
+          <h3 data-i18n="telephoneTitle">Телефон без слов</h3>
+          <svg class="featured-art" viewBox="0 0 160 104" aria-hidden="true"><use href="art/games.svg#telephone"/></svg>
+          <p data-i18n="telephoneText">Нарисуй фразу или подпиши рисунок соседа. В конце на общем экране увидишь, как изменилась фраза.</p>
+          <p class="game-requirement" data-i18n="telephonePlayers">4–8 игроков</p>
+        </li>
+        <li class="featured-game" data-mode="draw">
+          <h3 data-i18n="drawTitle">Рисуй и угадывай</h3>
+          <img class="featured-art" src="art/draw.svg" alt="" loading="lazy">
+          <p data-i18n="drawText">Один рисует секретное слово на телефоне, остальные видят рисунок на общем экране и отправляют догадки.</p>
+          <p class="game-requirement" data-i18n="twoPlayers">От 2 игроков</p>
+        </li>
+        <li class="featured-game" data-mode="duel">
+          <h3 data-i18n="duelTitle">Дуэль нелепых ответов</h3>
+          <svg class="featured-art" viewBox="0 0 160 104" aria-hidden="true"><use href="art/games.svg#duel"/></svg>
+          <p data-i18n="duelText">Двое придумывают ответы на один вопрос. Остальные голосуют за тот, что смешнее.</p>
+          <p class="game-requirement" data-i18n="threePlayers">От 3 игроков</p>
+        </li>
+        <li class="featured-game" data-mode="fake">
+          <h3 data-i18n="fakeTitle">Фальшивое определение</h3>
+          <svg class="featured-art" viewBox="0 0 160 104" aria-hidden="true"><use href="art/games.svg#dictionary"/></svg>
+          <p data-i18n="fakeText">Придумай убедительное значение редкого слова и угадай настоящее среди ответов друзей.</p>
+          <p class="game-requirement" data-i18n="fakePlayers">3–8 игроков</p>
+        </li>
+        <li class="featured-game" data-mode="vote">
+          <h3 data-i18n="voteTitle">Кто из нас?</h3>
+          <img class="featured-art" src="art/vote.svg" alt="" loading="lazy">
+          <p data-i18n="voteText">Тайно выбери, кто из друзей лучше подходит под вопрос. На общем экране увидишь, кто набрал больше всего голосов.</p>
+          <p class="game-requirement" data-i18n="twoPlayers">От 2 игроков</p>
+        </li>
+      </ul>
+
+      <h2 class="more-games-heading" data-i18n="moreGames">Ещё игры</h2>
+      <ul class="more-games" role="list">
+        <li data-mode="dub">
+          <svg class="object-art" viewBox="0 0 80 80" aria-hidden="true"><use href="art/objects.svg?v=2#note"/></svg>
+          <h3 data-i18n="dubTitle">Не тот дубляж</h3>
+          <p data-i18n="dubText">Озвучь немую сцену или напиши реплику без микрофона.</p>
+        </li>
+        <li data-mode="crowd">
+          <svg viewBox="0 0 160 104" aria-hidden="true"><use href="art/games.svg#crowd"/></svg>
+          <h3 data-i18n="crowdTitle">Угадай зал</h3>
+          <p data-i18n="crowdText">Ответь на вопрос и предскажи самый популярный ответ.</p>
+        </li>
+        <li data-mode="quiz">
+          <svg viewBox="0 0 160 104" aria-hidden="true"><use href="art/games.svg#quiz"/></svg>
+          <h3 data-i18n="quizTitle">Квиз с уверенностью</h3>
+          <p data-i18n="quizText">Ответь на вопрос и реши, сколько очков поставить на ответ.</p>
+        </li>
+        <li data-mode="dictation">
+          <svg class="object-art" viewBox="0 0 80 80" aria-hidden="true"><use href="art/objects.svg?v=2#brush"/></svg>
+          <h3 data-i18n="dictationTitle">Рисуй по словам</h3>
+          <p data-i18n="dictationText">Один вслух объясняет, что рисовать. Остальные рисуют и угадывают слово.</p>
+        </li>
+        <li data-mode="show">
+          <svg viewBox="0 0 160 104" aria-hidden="true"><use href="art/games.svg#gesture"/></svg>
+          <h3 data-i18n="showTitle">Покажи, не говори</h3>
+          <p data-i18n="showText">Покажи слово жестами, пока остальные угадывают.</p>
+        </li>
+        <li data-mode="impostor">
+          <svg viewBox="0 0 160 104" aria-hidden="true"><use href="art/games.svg#impostor"/></svg>
+          <h3 data-i18n="impostorTitle">Самозванец</h3>
+          <p data-i18n="impostorText">Дай подсказку и вычисли того, кому досталась другая тема.</p>
+        </li>
+        <li data-mode="tower">
+          <svg viewBox="0 0 160 104" aria-hidden="true"><use href="art/games.svg#tower"/></svg>
+          <h3 data-i18n="towerTitle">Спаси башню</h3>
+          <p data-i18n="towerText">Отвечай на вопросы вместе с командой, чтобы достроить башню.</p>
+        </li>
+        <li data-mode="monster">
+          <svg viewBox="0 0 160 104" aria-hidden="true"><use href="art/games.svg#monster"/></svg>
+          <h3 data-i18n="monsterTitle">Монстр на подиуме</h3>
+          <p data-i18n="monsterText">Собери монстра и проголосуй за любимый образ.</p>
+        </li>
+      </ul>
+    </section>
   </main>
 
   <dialog class="game-dialog" id="gameDialog" aria-label="Игровое окно">
@@ -293,8 +375,8 @@
     <iframe class="game-dialog-frame" src="about:blank" title="Игровое окно" allow="fullscreen; clipboard-write"></iframe>
   </dialog>
 
-  <script src="language.js?v=6"></script>
   <script src="local-preview.js?v=2"></script>
-  <script src="game-dialog.js?v=25"></script>
+  <script src="language.js?v=7"></script>
+  <script src="game-dialog.js?v=26"></script>
 </body>
 </html>

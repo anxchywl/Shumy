@@ -51,9 +51,13 @@
       return;
     }
 
-    const playerSheetHeight = Math.min(240, Math.max(216, window.innerHeight * .35));
-    const collapsed = role === "host" ? window.innerHeight * .7 : playerSheetHeight;
-    const expanded = role === "host" ? window.innerHeight * .8 : playerSheetHeight;
+    if (role === "player") {
+      dialog.style.removeProperty("height");
+      return;
+    }
+
+    const collapsed = window.innerHeight * .7;
+    const expanded = window.innerHeight * .8;
     setSheetExpanded(height >= (collapsed + expanded) / 2);
   }
 
@@ -78,9 +82,8 @@
 
     drag.lastY = event.clientY;
     if (Math.abs(drag.lastY - drag.startY) >= 8) drag.moved = true;
-    const playerSheetHeight = Math.min(240, Math.max(216, window.innerHeight * .35));
-    const minHeight = drag.role === "host" ? window.innerHeight * .66 : playerSheetHeight;
-    const maxHeight = drag.role === "host" ? window.innerHeight * .8 : playerSheetHeight;
+    const minHeight = drag.role === "host" ? window.innerHeight * .66 : drag.startHeight;
+    const maxHeight = drag.role === "host" ? window.innerHeight * .8 : drag.startHeight;
     const rawHeight = drag.startHeight + drag.startY - event.clientY;
     const dismissalDistance = Math.max(70, window.innerHeight * .09);
     if (event.clientY - drag.startY > dismissalDistance && rawHeight < minHeight) drag.dismiss = true;
@@ -181,6 +184,7 @@
   window.addEventListener("message", event => {
     if (event.source !== frame.contentWindow || event.origin !== new URL(frame.src).origin) return;
     if (event.data?.type === "shumy-player-joined" && dialog.dataset.gameRole === "player") {
+      finishDrag(true);
       dialog.classList.add("is-player-active");
       dialog.classList.remove("is-sheet-expanded", "is-sheet-collapsed", "is-dragging");
       dialog.style.removeProperty("height");
@@ -191,6 +195,7 @@
   dialog.addEventListener("close", () => {
     // the close event can arrive after a quick reopen and must not blank the new game
     if (dialog.open) return;
+    finishDrag(true);
     frame.src = "about:blank";
     dialog.classList.remove("is-closing", "is-entering", "is-player-active", "is-sheet-expanded", "is-sheet-collapsed", "is-dragging");
     dialog.style.removeProperty("height");
