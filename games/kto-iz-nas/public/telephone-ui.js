@@ -498,6 +498,8 @@ GameModes.telephone = (() => {
     };
     $('telephoneText').oninput = () => { touched(); renderCount(); };
     $('telephoneForm').onsubmit = event => { event.preventDefault(); submit(); };
+    // поле теряет фокус по нажатию, экран сдвигается, и кнопка уходит из-под пальца
+    $('telephoneSubmit').onmousedown = $('telephoneFlag').onmousedown = event => event.preventDefault();
     $('telephoneFlag').onclick = () => {
       const task = phone.state.telephoneMine?.task;
       if (task) command('telephoneFlag', { given: task.given.id });
@@ -752,7 +754,7 @@ GameModes.telephone = (() => {
     renderFeedback();
     // список не пересобираем без перемен: иначе он закроется и потеряет фокус
     const { example, frame } = round;
-    const bodyKey = JSON.stringify([round.id, round.version, mine.task?.ready, example && [example.index, example.counts], mine.choice, mine.checks,
+    const bodyKey = JSON.stringify([round.id, round.version, mine.task?.ready, mine.task?.given.id, example && [example.index, example.counts], mine.choice, mine.checks,
       mine.own, mine.reacted, mine.vote, frame?.kind, round.chains?.map(chain => chain.id), mine.story?.id]);
     if (phone.bodyKey === bodyKey) return;
     phone.bodyKey = bodyKey;

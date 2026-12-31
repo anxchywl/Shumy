@@ -206,4 +206,6 @@
   #telephoneForm #telephoneFlag { grid-column:3; }
   #telephoneCanvas, #telephoneForm[data-given="draw"] #telephoneGiven { grid-column:1; grid-row:1 / 4; }
   .telephone-guess { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); align-items:start; }
+  .telephone-guess .telephone-canvas, #telephone .telephone-frame .telephone-canvas { width:min(100%, 78vh); }
+  #telephone .telephone-path { grid-template-columns:repeat(2, minmax(0, 1fr)); }
 }
