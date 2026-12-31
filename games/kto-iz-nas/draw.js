@@ -55,11 +55,11 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
     return { ok: true };
   }
 
-  function openTurn() {
+  function openTurn(withIntro = round === 0) {
     while (round < route.length) {
       const { id: artist } = route[round++];
       if (players.get(artist)?.online) {
-        prepareTurn(artist);
+        prepareTurn(artist, withIntro);
         return;
       }
       skipped.push(artist);
@@ -77,7 +77,7 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
     changed();
   }
 
-  function prepareTurn(artist) {
+  function prepareTurn(artist, withIntro) {
     const prepared = {
       id: randomUUID(),
       artist,
@@ -93,7 +93,7 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
       revealTimers: [],
     };
     turn = prepared;
-    if (round > 1) {
+    if (!withIntro) {
       beginDrawing(prepared);
       return;
     }
@@ -140,7 +140,11 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
   }
 
   function presenceChanged(leftId) {
-    if (phase === 'draw' && leftId === turn.artist) reveal(turn.id);
+    if (phase === 'draw-intro' && leftId === turn.artist) {
+      clearTimeout(timer);
+      skipped.push(leftId);
+      openTurn(true);
+    } else if (phase === 'draw' && leftId === turn.artist) reveal(turn.id);
     else maybeAllGuessed();
   }
 
@@ -191,8 +195,10 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
       current.gained[id] = gain;
       players.get(id).score += gain;
       const artist = players.get(current.artist);
-      artist.score += 30;
-      current.gained[artist.id] = (current.gained[artist.id] ?? 0) + 30;
+      if (artist) {
+        artist.score += 30;
+        current.gained[artist.id] = (current.gained[artist.id] ?? 0) + 30;
+      }
       if (!maybeAllGuessed()) changed();
       return { correct: true, gain };
     },
