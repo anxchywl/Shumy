@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
+const { CARDS } = require('../draw-words.js');
 const { QUESTIONS } = require('../quiz-questions.js');
 
 const LOCALES = ['ru', 'en', 'kk'];
@@ -55,4 +56,45 @@ test('quiz questions have a valid answer, a fact and a source', () => {
   }
   const places = new Set(QUESTIONS.filter(question => question.kind === 'choice').map(question => question.answer));
   assert.equal(places.size, 4, 'верный ответ стоит не на всех местах');
+});
+
+function includesWord(words, pattern) {
+  const stem = normalize(pattern);
+  return words.some(word => pattern.endsWith('*') ? word.startsWith(stem) : word === stem);
+}
+
+function accepts(card, guess, locale) {
+  const words = normalize(guess).split(' ');
+  return card.keys.every(key => key[locale].some(variant => variant.split(' ').every(pattern => includesWord(words, pattern))));
+}
+
+test('draw words accept their own text and never the text of another card', () => {
+  assert.equal(CARDS.length, 120);
+  assertUniqueTexts(CARDS);
+  for (const card of CARDS) {
+    assert.deepEqual(Object.keys(card), ['id', 'text', 'keys']);
+    assert.ok(card.keys.length >= 2, `${card.id}: меньше двух признаков`);
+    assertText(card.text, 40);
+    for (const locale of LOCALES) {
+      const text = card.text[locale];
+      // по-английски предмет часто из двух слов, артикли не считаем
+      const words = text.split(' ').filter(word => !/^(an?|the)$/i.test(word));
+      assert.ok(words.length <= (locale === 'en' ? 4 : 3), `длинно: «${text}»`);
+      for (const key of card.keys) {
+        assert.ok(key[locale].length > 0, `${card.id} ${locale}: пустой ключ`);
+        for (const variant of key[locale]) {
+          assert.match(variant, /^\p{L}+\*?( \p{L}+\*?)*$/u);
+          assertScript(variant, locale);
+        }
+      }
+      const accepted = CARDS.filter(other => accepts(other, text, locale)).map(other => other.id);
+      assert.deepEqual(accepted, [card.id], `«${text}»`);
+    }
+  }
+  const cat = CARDS.find(card => card.id === 'cat-printer');
+  assert.ok(accepts(cat, 'На ПРИНТЕРЕ сидит котик', 'ru'));
+  assert.ok(!accepts(cat, 'котлета на принтере', 'ru'));
+  assert.ok(!accepts(cat, 'кот', 'ru'));
+  const uses = CARDS.flatMap(card => card.keys);
+  assert.ok(uses.every(key => uses.filter(other => other === key).length <= 2), 'герой или предмет чаще двух раз');
 });
