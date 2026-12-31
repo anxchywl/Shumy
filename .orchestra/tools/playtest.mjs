@@ -153,10 +153,10 @@ async function playMode(mode, port) {
     let idleTicks = 0;
     let phoneTicks = 0;
     let shot = 0;
-    let lastPhase = '';
     let seenPhase = '';
     let phaseSince = Date.now();
     result.phases = {};
+    const covered = phase => result.phases[phase] >= Math.ceil(phones.length / 2);
     while (Date.now() - tStart < seconds * 1000) {
       if (late && phones.length === late && Date.now() - tStart > seconds * 200) await enter(late);
       const tvText = await tv.evaluate(() => document.body.innerText.replace(/\d+/g, '#').slice(0, 4000)).catch(() => '');
@@ -182,13 +182,12 @@ async function playMode(mode, port) {
         phaseSince = Date.now();
       }
       // пройденную фазу ведущий закрывает сам, иначе прогон не дойдёт до итогов
-      if (result.phases[phase] && Date.now() - phaseSince > 4000 && phones.length === players) {
+      if (covered(phase) && Date.now() - phaseSince > 4000 && phones.length === players) {
         const forward = tv.locator('.screen.on .btn:not(.quiet):enabled:visible, .screen.on #dubFinish:enabled:visible').and(tv.locator(':not([id$=Cancel], [id$=Lobby], [id$=Retry])')).first();
         if (await forward.count()) await forward.click({ timeout: 1500 }).catch(() => {});
       }
       const due = Date.now() - lastSampleAt > sampleEvery * 1000;
-      if (args.screens ? !result.phases[phase] && (due || phase !== lastPhase) : due) {
-        lastPhase = phase;
+      if (args.screens ? !covered(phase) : due) {
         lastSampleAt = Date.now();
         await sample(result, dir, `t${String(++shot).padStart(2, '0')}`, tv, phones, issues);
       }
@@ -353,9 +352,10 @@ async function sample(result, dir, label, tv, phones, issues) {
   result.samples.push(entry);
   if (args.screens) {
     const before = await phaseOf(tv);
-    await checkScreens(tv, 'tv', { width: 1920, height: 1080 }, dir, label, issues);
-    // за кадр обходим два телефона по очереди, чтобы попасть и на ходящего, и на ждущего
-    const first = result.samples.length * 2 % phones.length;
+    const seen = result.phases?.[before] || 0;
+    if (!seen) await checkScreens(tv, 'tv', { width: 1920, height: 1080 }, dir, label, issues);
+    // за кадр обходим два телефона, фаза пройдена, когда проверены все: роли у гостей разные
+    const first = seen * 2 % phones.length;
     for (const phone of [phones[first], phones[(first + 1) % phones.length]]) await checkScreens(phone.page, 'phone', phone.spec, dir, label, issues);
     if (before && result.phases) result.phases[before] = (result.phases[before] || 0) + (before === await phaseOf(tv) ? 1 : 0);
   }
@@ -661,7 +661,7 @@ function renderMarkdown(r) {
     lines.push('');
     for (const m of modeRows) {
       const issues = m.crashed ? [] : (m.issues.toJSON ? m.issues.toJSON() : m.issues);
-      const phases = Object.entries(m.phases ?? {}).map(([phase, count]) => `${phase} ${count ? 'весь ряд' : 'не успел'}`);
+      const phases = Object.entries(m.phases ?? {}).map(([phase, count]) => `${phase} ${count >= Math.ceil(r.players / 2) ? 'весь ряд' : count ? 'не все телефоны' : 'не успел'}`);
       if (!issues.length && !m.serverLog?.length && !phases.length) continue;
       lines.push(`### ${m.mode}`, '');
       if (phases.length) lines.push(`Фазы на всех экранах: ${phases.join(', ')}`, '');
