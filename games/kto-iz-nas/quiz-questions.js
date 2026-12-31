@@ -27,7 +27,7 @@ const QUESTIONS = [
   },
   {
     id: 'swift-flight', kind: 'choice', level: 3,
-    text: { ru: 'Сколько чёрный стриж может лететь без посадки?', en: 'How long can a common swift fly without landing?', kk: 'Қара стриж жерге қонбай қанша уақыт ұша алады?' },
+    text: { ru: 'Сколько чёрный стриж может лететь без посадки?', en: 'How long can a common swift fly without landing?', kk: 'Қара ұзынқанат жерге қонбай қанша уақыт ұша алады?' },
     options: [
       { ru: 'До 10 часов', en: 'Up to 10 hours', kk: '10 сағатқа дейін' },
       { ru: 'До 10 дней', en: 'Up to 10 days', kk: '10 күнге дейін' },
@@ -51,7 +51,7 @@ const QUESTIONS = [
   },
   {
     id: 'sloth-trip', kind: 'choice', level: 1,
-    text: { ru: 'Зачем ленивец примерно раз в неделю спускается с дерева?', en: 'Why does a sloth climb down its tree about once a week?', kk: 'Жалқауаң шамамен аптасына бір рет ағаштан не үшін түседі?' },
+    text: { ru: 'Зачем ленивец примерно раз в неделю спускается с дерева?', en: 'Why does a sloth climb down its tree about once a week?', kk: 'Жалқау аң шамамен аптасына бір рет ағаштан не үшін түседі?' },
     options: [
       { ru: 'В туалет', en: 'To use the toilet', kk: 'Дәретке отыру үшін' },
       { ru: 'Размяться', en: 'To stretch', kk: 'Бой жазу үшін' },
@@ -59,7 +59,7 @@ const QUESTIONS = [
       { ru: 'Поспать', en: 'To sleep', kk: 'Ұйықтау үшін' },
     ],
     answer: 0,
-    fact: { ru: 'Трёхпалый ленивец роет для этого ямку, а потом её закапывает.', en: 'Three-toed sloths dig a hole for it and cover it up afterwards.', kk: 'Үш саусақты жалқауаң алдымен шұңқыр қазып, кейін оны көміп кетеді.' },
+    fact: { ru: 'Трёхпалый ленивец роет для этого ямку, а потом её закапывает.', en: 'Three-toed sloths dig a hole for it and cover it up afterwards.', kk: 'Үш саусақты жалқау аң алдымен шұңқыр қазып, кейін оны көміп кетеді.' },
     source: 'https://en.wikipedia.org/wiki/Sloth',
   },
   {
@@ -71,7 +71,7 @@ const QUESTIONS = [
       { ru: 'В один год', en: 'Both the same year', kk: 'Екеуіне бір жылда' },
     ],
     answer: 0,
-    fact: { ru: 'Александр Бейн получил патент в 1843 году, Белл на телефон в 1876-м.', en: 'Alexander Bain got his patent in 1843, Bell got his in 1876.', kk: 'Александр Бейн патентті 1843 жылы, ал Белл 1876 жылы алды.' },
+    fact: { ru: 'Платный факс между Парижем и Лионом заработал за 11 лет до изобретения телефона.', en: 'A paid fax service linked Paris and Lyon 11 years before the telephone.', kk: 'Париж бен Лион арасындағы ақылы факс телефоннан 11 жыл бұрын іске қосылған.' },
     source: 'https://en.wikipedia.org/wiki/Fax',
   },
   {
@@ -165,17 +165,17 @@ const QUESTIONS = [
     source: 'https://en.wikipedia.org/wiki/Space_food',
   },
   {
-    id: 'southern-city', kind: 'choice', level: 3,
-    text: { ru: 'Какой из этих городов южнее остальных?', en: 'Which of these cities is the farthest south?', kk: 'Осы қалалардың қайсысы ең оңтүстікте?' },
+    id: 'penguin-general', kind: 'choice', level: 2,
+    text: { ru: 'Кого в 2023 году повысили до генерал-майора норвежской гвардии?', en: "Who was made a major general in Norway's King's Guard in 2023?", kk: '2023 жылы Норвегия гвардиясында генерал-майор атағын кім алды?' },
     options: [
-      { ru: 'Алматы', en: 'Almaty', kk: 'Алматы' },
-      { ru: 'Рим', en: 'Rome', kk: 'Рим' },
-      { ru: 'Париж', en: 'Paris', kk: 'Париж' },
-      { ru: 'Нью-Йорк', en: 'New York', kk: 'Нью-Йорк' },
+      { ru: 'Северного оленя', en: 'A reindeer', kk: 'Бұғы' },
+      { ru: 'Белого медведя', en: 'A polar bear', kk: 'Ақ аю' },
+      { ru: 'Лохматого пса', en: 'A shaggy dog', kk: 'Жүндес ит' },
+      { ru: 'Пингвина', en: 'A penguin', kk: 'Пингвин' },
     ],
     answer: 3,
-    fact: { ru: 'Широта Нью-Йорка 40,7°, Рима 41,9°, Алматы 43,2°.', en: "New York's latitude is 40.7°, Rome's is 41.9° and Almaty's is 43.2°.", kk: 'Нью-Йорктің ендігі 40,7°, Римдікі 41,9°, Алматынікі 43,2°.' },
-    source: 'https://en.wikipedia.org/wiki/New_York_City',
+    fact: { ru: 'Это талисман гвардии Нильс Улаф, он живёт в зоопарке Эдинбурга.', en: "Nils Olav is the guard's mascot and lives at Edinburgh Zoo.", kk: 'Бұл гвардия тұмары Нильс Улаф, ол Эдинбург хайуанаттар бағында тұрады.' },
+    source: 'https://en.wikipedia.org/wiki/Nils_Olav',
   },
   {
     id: 'scotland-animal', kind: 'choice', level: 2,
@@ -203,7 +203,7 @@ const QUESTIONS = [
   },
   {
     id: 'gold-medal', kind: 'choice', level: 1,
-    text: { ru: 'Из чего в основном сделана золотая олимпийская медаль?', en: 'What is an Olympic gold medal mostly made of?', kk: 'Олимпиаданың алтын медалі негізінен неден жасалады?' },
+    text: { ru: 'Из чего в основном сделана современная золотая олимпийская медаль?', en: 'What is a modern Olympic gold medal mostly made of?', kk: 'Олимпиаданың қазіргі алтын медалі негізінен неден жасалады?' },
     options: [
       { ru: 'Из золота', en: 'Gold', kk: 'Алтыннан' },
       { ru: 'Из бронзы', en: 'Bronze', kk: 'Қоладан' },
@@ -261,7 +261,7 @@ const QUESTIONS = [
       { ru: '«Длинная» и «рука»', en: '“Long” and “arm”', kk: '«Ұзын» және «қол»' },
     ],
     answer: 0,
-    fact: { ru: 'Сначала так называли лесных жителей, а не обезьян.', en: 'It first referred to people living in the forest, not to apes.', kk: 'Әуелі маймылды емес, орманда тұратын адамдарды солай атаған.' },
+    fact: { ru: 'Они живут на Борнео и Суматре и большую часть времени проводят на деревьях.', en: 'Orangutans live on Borneo and Sumatra and spend most of their time in trees.', kk: 'Олар Борнео мен Суматрада тұрады және көп уақытын ағаш басында өткізеді.' },
     source: 'https://en.wikipedia.org/wiki/Orangutan',
   },
   {
@@ -324,7 +324,7 @@ const QUESTIONS = [
       { ru: 'Австралия', en: 'Australia', kk: 'Аустралия' },
     ],
     answer: 1,
-    fact: { ru: 'Диаметр Луны 3474 километра, а поперёк Австралии почти 4000.', en: 'The Moon is 3,474 km across, and Australia is nearly 4,000.', kk: 'Айдың диаметрі 3474 шақырым, ал Аустралияның ені 4000 шақырымға жуық.' },
+    fact: { ru: 'От западного края Австралии до восточного почти 4000 километров.', en: 'Australia stretches nearly 4,000 km from east to west.', kk: 'Аустралияның батысынан шығысына дейін 4000 шақырымға жуық.' },
     source: 'https://en.wikipedia.org/wiki/Geography_of_Australia',
   },
   {
@@ -363,7 +363,7 @@ const QUESTIONS = [
       { ru: 'Для расчёски', en: 'A comb', kk: 'Тарақ салуға' },
     ],
     answer: 1,
-    fact: { ru: 'Его добавили в конце 1870-х, когда часы носили на цепочке.', en: 'It was added in the late 1870s, when watches lived in pockets.', kk: 'Ол 1870-жылдардың соңында, сағатты қалтаға салып жүрген кезде пайда болған.' },
+    fact: { ru: 'Его добавили в конце 1870-х, когда часы носили в кармане.', en: 'It was added in the late 1870s, when people kept watches in their pockets.', kk: 'Ол 1870-жылдардың соңында, сағатты қалтаға салып жүрген кезде пайда болған.' },
     source: 'https://en.wikipedia.org/wiki/Jeans',
   },
   {
@@ -413,7 +413,7 @@ const QUESTIONS = [
       { ru: 'Ледяные глыбы', en: 'Blocks of ice', kk: 'Мұз кесектері' },
     ],
     answer: 1,
-    fact: { ru: 'После землетрясения 1911 года оползень перекрыл ущелье, и лес затопило.', en: 'A landslide after the 1911 earthquake dammed the gorge.', kk: '1911 жылғы жер сілкінісінен кейін көшкін шатқалды бөгеп, орман су астында қалған.' },
+    fact: { ru: 'После землетрясения 1911 года оползень перекрыл ущелье, и лес затопило.', en: 'A landslide after the 1911 earthquake dammed the gorge and flooded the forest.', kk: '1911 жылғы жер сілкінісінен кейін көшкін шатқалды бөгеп, орман су астында қалған.' },
     source: 'https://en.wikipedia.org/wiki/Lake_Kaindy',
   },
   {
@@ -463,32 +463,32 @@ const QUESTIONS = [
     source: 'https://en.wikipedia.org/wiki/Bee',
   },
   {
-    id: 'first-mobile-charge', kind: 'number', level: 2,
-    text: { ru: 'Сколько часов заряжался первый мобильник, поступивший в продажу?', en: 'How many hours did the first handheld mobile on sale take to charge?', kk: 'Сатылымға шыққан алғашқы ұялы телефон неше сағатта қуатталған?' },
-    answer: 10, unit: { ru: 'часов', en: 'hours', kk: 'сағат' },
-    fact: { ru: 'Разговаривать после этого можно было полчаса.', en: 'That was enough for half an hour of talking.', kk: 'Содан кейін жарты сағат қана сөйлесуге болатын.' },
-    source: 'https://en.wikipedia.org/wiki/Motorola_DynaTAC',
+    id: 'fastest-checkmate', kind: 'number', level: 2,
+    text: { ru: 'Сколько своих ходов нужно сделать, чтобы быстрее всего поставить мат?', en: 'What is the fewest moves a chess player needs to checkmate?', kk: 'Шахматта ең тез мат қою үшін неше жүріс жасау керек?' },
+    answer: 2, unit: { ru: 'ходов', en: 'moves', kk: 'жүріс' },
+    fact: { ru: 'Чёрные ставят такой мат ферзём, если белые сами открыли короля.', en: "Black's queen does it if White leaves the king wide open.", kk: 'Ақ өз патшасын ашып қойса, қара уәзірімен осылай мат қояды.' },
+    source: 'https://en.wikipedia.org/wiki/Fool%27s_mate',
   },
   {
     id: 'empire-state-steps', kind: 'number', level: 3,
-    text: { ru: 'Сколько ступеней в забеге на Эмпайр-стейт-билдинг?', en: 'How many steps are in the Empire State Building stair race?', kk: 'Эмпайр-стейт-билдингке жүгіріп шығу жарысында неше баспалдақ бар?' },
-    answer: 1576, unit: { ru: 'ступеней', en: 'steps', kk: 'баспалдақ' },
+    text: { ru: 'Сколько ступеней в забеге на Эмпайр-стейт-билдинг?', en: 'How many steps are in the Empire State Building stair race?', kk: 'Эмпайр-стейт-билдингке жүгіріп шығу жарысында неше басқыш бар?' },
+    answer: 1576, unit: { ru: 'ступеней', en: 'steps', kk: 'басқыш' },
     fact: { ru: 'В 2003 году Пол Крейк взбежал за 9 минут 33 секунды.', en: 'In 2003 Paul Crake ran up in 9 minutes and 33 seconds.', kk: '2003 жылы Пол Крейк 9 минут 33 секундта жүгіріп шықты.' },
     source: 'https://en.wikipedia.org/wiki/Empire_State_Building',
   },
   {
-    id: 'baikal-length', kind: 'number', level: 2,
-    text: { ru: 'Сколько километров в длину озеро Байкал?', en: 'How many kilometers long is Lake Baikal?', kk: 'Байкал көлінің ұзындығы неше шақырым?' },
-    answer: 636, unit: { ru: 'километров', en: 'kilometers', kk: 'шақырым' },
-    fact: { ru: 'А в глубину оно 1642 метра, глубже озера в мире нет.', en: 'It is also 1,642 meters deep, the deepest lake in the world.', kk: 'Тереңдігі 1642 метр, әлемде одан терең көл жоқ.' },
-    source: 'https://en.wikipedia.org/wiki/Lake_Baikal',
+    id: 'perfect-bowling', kind: 'number', level: 2,
+    text: { ru: 'Сколько очков можно набрать максимум за игру в обычном боулинге?', en: 'What is the highest possible score in a game of ten-pin bowling?', kk: 'Кәдімгі боулингте бір ойында ең көбі неше ұпай жинауға болады?' },
+    answer: 300, unit: { ru: 'очков', en: 'points', kk: 'ұпай' },
+    fact: { ru: 'Для этого надо двенадцать раз подряд сбить все кегли одним броском.', en: 'It takes twelve strikes in a row.', kk: 'Ол үшін он екі рет қатарынан барлық кеглиді бір лақтырғанда құлату керек.' },
+    source: 'https://en.wikipedia.org/wiki/Perfect_game_(bowling)',
   },
   {
-    id: 'shuttlecock-feathers', kind: 'number', level: 2,
-    text: { ru: 'Сколько перьев в стандартном перьевом волане?', en: 'How many feathers are in a standard badminton shuttlecock?', kk: 'Бадминтонның стандартты қауырсын воланында неше қауырсын бар?' },
-    answer: 16, unit: { ru: 'перьев', en: 'feathers', kk: 'қауырсын' },
-    fact: { ru: 'Обычно они гусиные или утиные.', en: 'They usually come from a goose or a duck.', kk: 'Олар әдетте қаздың немесе үйректің қауырсыны.' },
-    source: 'https://en.wikipedia.org/wiki/Badminton',
+    id: 'cat-toes', kind: 'number', level: 2,
+    text: { ru: 'Сколько пальцев на всех четырёх лапах у обычной кошки?', en: 'How many toes does a typical cat have on all four paws?', kk: 'Кәдімгі мысықтың төрт табанында барлығы неше саусақ бар?' },
+    answer: 18, unit: { ru: 'пальцев', en: 'toes', kk: 'саусақ' },
+    fact: { ru: 'На каждой передней лапе пять, а на задней только четыре.', en: 'There are five on each front paw but only four on each back paw.', kk: 'Алдыңғы табандарында бес-бестен, ал артқыларында төрт-төрттен.' },
+    source: 'https://en.wikipedia.org/wiki/Cat_anatomy',
   },
   {
     id: 'longest-tennis-match', kind: 'number', level: 3,
@@ -536,7 +536,7 @@ const QUESTIONS = [
     id: 'first-youtube-video', kind: 'number', level: 1,
     text: { ru: 'Сколько секунд длится самое первое видео на YouTube?', en: 'How many seconds long is the very first YouTube video?', kk: 'YouTube-тағы ең алғашқы бейне неше секундқа созылады?' },
     answer: 19, unit: { ru: 'секунд', en: 'seconds', kk: 'секунд' },
-    fact: { ru: 'Один из создателей сайта стоит в зоопарке и рассуждает о хоботах.', en: "One of the site's founders stands at a zoo and talks about trunks.", kk: 'Сайтты құрушылардың бірі хайуанаттар бағында піл тұмсығы туралы айтады.' },
+    fact: { ru: 'Один из создателей сайта стоит в зоопарке и рассуждает о хоботах.', en: "One of the site's founders stands at a zoo talking about elephant trunks.", kk: 'Сайтты құрушылардың бірі хайуанаттар бағында піл тұмсығы туралы айтады.' },
     source: 'https://en.wikipedia.org/wiki/Me_at_the_zoo',
   },
 ];
