@@ -276,7 +276,8 @@ async function monkey(phone) {
       const s = getComputedStyle(el);
       return s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05;
     };
-    const skip = el => el.id === 'leaveRoom' || el.closest('header, nav, footer, .lang, .language, [data-lang]');
+    // шаги «Угадай зал» только возвращают к прошлому выбору, бот ходил бы по кругу
+    const skip = el => el.id === 'leaveRoom' || el.closest('header, nav, footer, .lang, .language, [data-lang]') || el.closest('#crowdSteps');
     const pick = [];
     for (const el of document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea')) {
       if (visible(el) && !skip(el) && !el.value) pick.push({ kind: 'text', sel: cssPath(el) });
