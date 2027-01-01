@@ -84,6 +84,9 @@
 #telephoneStage .telephone-path { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); grid-template-rows:minmax(0, 1fr) auto; gap:1.5vh 3vw; min-height:0; }
 #telephoneStage .telephone-path .telephone-frame { display:grid; grid-row:1 / -1; grid-template-rows:subgrid; min-height:0; }
 #telephoneStage .telephone-path .telephone-caption { grid-row:2; font-size:min(4.8vh, 3.2vw); font-weight:850; line-height:1.12; text-align:center; }
+/* рисунок пропущен: подпись занимает его место */
+#telephoneStage .telephone-path .is-words .telephone-caption { grid-row:1 / -1; align-self:center; font-size:min(8vh, 4.6vw); }
+#telephoneStage .telephone-path:not(:has(.telephone-canvas)) .telephone-caption { font-size:min(10vh, 6vw); }
 #telephoneStage .telephone-lossless { color:var(--accent); font-size:4vh; font-weight:800; text-align:center; }
 
 .telephone-cards { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:2.5vw; min-height:0; }
@@ -94,6 +97,7 @@
 #telephoneStage .telephone-brief { grid-row:1 / -1; grid-template-rows:subgrid; }
 #telephoneStage .telephone-brief .telephone-caption { grid-row:3; }
 #telephoneStage .telephone-brief .telephone-hide { grid-row:4; }
+#telephoneStage .telephone-brief:not(:has(.telephone-canvas)) .telephone-caption { grid-row:2 / 4; align-self:center; font-size:min(6vh, 3vw); }
 .telephone-cards[data-count="2"] .telephone-canvas { width:min(100%, 60vh); }
 
 @media (max-aspect-ratio:4/3) and (min-width:44.01rem) {
@@ -174,6 +178,7 @@
 #telephone .telephone-brief { display:grid; grid-template-columns:minmax(0, 6rem) minmax(0, 1fr); gap:.4rem .75rem; padding-bottom:.9rem; border-bottom:1px solid var(--edge); }
 #telephone .telephone-brief .telephone-canvas { grid-row:1 / 3; }
 #telephone .telephone-brief > p { grid-column:2; }
+#telephone .telephone-brief:not(:has(.telephone-canvas)) > p { grid-column:1 / -1; }
 #telephone .telephone-brief .telephone-source { color:var(--muted); font-size:1rem; font-weight:650; }
 #telephone .telephone-brief .telephone-caption { font-size:1.1rem; }
 #telephone .telephone-brief button { grid-column:1 / -1; min-height:44px; padding:.4rem 1rem; background:var(--surface); color:var(--text); }

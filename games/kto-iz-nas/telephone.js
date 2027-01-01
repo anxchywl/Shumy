@@ -3,14 +3,16 @@ const { PROMPTS } = require('./telephone-prompts');
 
 // все секунды игры в одном месте, их поправит живой плейтест
 const SECONDS = {
-  intro: 5, draw: 45, caption: 30, check: 7, vote: 15, winner: 10, tie: 5,
+  intro: 5, draw: 45, caption: 30, check: 6, vote: 15, winner: 10, tie: 5,
   frame: { source: 3, draw: 3, caption: 4, compare: 3 },
-  example: { choice: 10, answer: 5, min: 8 },
+  example: { choice: 8, answer: 4, min: 8 },
   grace: 1, // последний черновик успевает дойти после нуля на часах
   offline: 10, // столько шаг ждёт пропавший телефон
   tail: 5, // ответила половина: остальным остаётся не больше
 };
 const MIN = 3, MAX = 10, STEPS = 4, FINALISTS = 4, EXAMPLES = 10, EXAMPLE_CAPTIONS = 3;
+// сколько примеров можно показать к концу каждого шага: десяти хватает на раунд без повторов
+const EXAMPLES_BY_STEP = [3, 5, 8, EXAMPLES];
 const WIDTH = 600, HEIGHT = 400, TEXT_MAX = 60;
 // сервер рвёт запрос длиннее 10 000 знаков, самый большой рисунок обязан пройти целиком
 const STROKES_MAX = 250, POINTS_MAX = 1000;
@@ -119,7 +121,7 @@ function createTelephone({ players, changed }) {
     round = { id: randomUUID(), number: ++number, version: 0, phase: 'intro', step: -1, people, chains,
       tasks: new Map(), checks: new Map(), votes: new Map(), choices: new Map(), actions: new Map(),
       lost: new Map(), away: new Set(), shown: [], frame: null, claps: new Set(), winners: [], winner: 0,
-      example: null, exampleTimer: null, timer: null, endsAt: 0 };
+      example: null, examples: 0, exampleTimer: null, timer: null, endsAt: 0 };
     for (const id of people) watch(id);
     enter('intro', ms(SECONDS.intro), () => startStep(0));
     changed();
@@ -214,21 +216,32 @@ function createTelephone({ players, changed }) {
       const isOnline = Boolean(players.get(id)?.online);
       if (isOnline ? round.lost.has(id) || round.away.has(id) : !round.lost.has(id)) watch(id);
     }
-    settle();
+    if (!settle()) wakeExample();
   }
 
   // ---------- пример для тех, кто уже готов, и для зрителей ----------
   function startExample() {
     clearTimeout(round.exampleTimer);
     const left = round.endsAt - Date.now();
-    if (left < ms(SECONDS.example.min)) return;
-    const { choice, answer, min } = SECONDS.example;
-    // короткий хвост отдаём последнему примеру, чтобы экран не пустел
-    const last = left - ms(choice + answer) < ms(min);
+    // больше показывать нечего или некогда: на экране остаётся последний ответ
+    if (left < ms(SECONDS.example.min) || round.examples >= EXAMPLES_BY_STEP[round.step]) return;
+    round.examples += 1;
     round.choices = new Map();
     round.example = { index: exampleIndex, phase: 'choice', endsAt: 0 };
     exampleIndex = (exampleIndex + 1) % EXAMPLES;
-    armExample(last ? left - ms(answer) : ms(choice), answerExample);
+    // пока все заняты, выбирать некому, и пример ждёт первого свободного
+    armExample(idle().length ? choiceTime() : left - ms(SECONDS.example.answer), answerExample);
+  }
+  // если следующий пример уже не влезет, выбор длится до конца шага, иначе экран замрёт
+  function choiceTime() {
+    const { choice, answer, min } = SECONDS.example;
+    const longest = round.endsAt - Date.now() - ms(answer);
+    return longest - ms(choice) < ms(min) ? longest : ms(choice);
+  }
+  function wakeExample() {
+    if (round.example?.phase !== 'choice' || !idle().length) return;
+    const time = choiceTime();
+    if (time > 0 && round.example.endsAt - Date.now() > time) armExample(time, answerExample);
   }
   function armExample(duration, next) {
     clearTimeout(round.exampleTimer);
@@ -246,9 +259,8 @@ function createTelephone({ players, changed }) {
   }
   const idle = () => online().filter(({ id }) => !round.tasks.has(id) || round.tasks.get(id).ready);
   function hurryExample() {
-    const { tail, example } = SECONDS;
-    if (round.choices.size * 2 < idle().length || round.example.endsAt - Date.now() <= ms(tail)) return;
-    if (round.endsAt - Date.now() - ms(tail + example.answer) >= ms(example.min)) armExample(ms(tail), answerExample);
+    if (round.choices.size * 2 < idle().length || round.example.endsAt - Date.now() <= ms(SECONDS.tail)) return;
+    armExample(ms(SECONDS.tail), answerExample);
   }
 
   // ---------- проверка последних подписей ----------
@@ -370,7 +382,10 @@ function createTelephone({ players, changed }) {
       if (mine.kind === 'caption' && isRude(draft)) return error('Напиши без грубых слов', 422);
       Object.assign(mine, { draft, seq: Math.max(mine.seq, body.seq), ready: true });
       round.actions.set(key, true);
-      if (!maybeEndStep()) changed();
+      if (!maybeEndStep()) {
+        wakeExample();
+        changed();
+      }
       return { ok: true };
     },
     telephoneReopen(id, body) {
@@ -492,6 +507,8 @@ function createTelephone({ players, changed }) {
       state.people = [...players.keys()].filter(person => round.people.includes(person))
         .map(person => ({ id: person, ready: Boolean(round.tasks.get(person)?.ready), away: round.away.has(person) }));
       state.example = publicExample();
+      // рисунок вступления станет первым примером
+      if (phase === 'intro') state.cover = exampleIndex;
     } else if (phase === 'reveal') {
       const chain = round.shown[frame.chain];
       const kind = frameKind();

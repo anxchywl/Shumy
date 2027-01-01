@@ -1,5 +1,5 @@
 GameModes.telephone = (() => {
-  const WIDTH = 600, HEIGHT = 400, STROKES_MAX = 250, POINTS_MAX = 1000, TEXT_MAX = 60;
+  const WIDTH = 600, HEIGHT = 400, STROKES_MAX = 250, POINTS_MAX = 1000, TEXT_MAX = 60, SEATS = 10;
   const tile = `
 <button class="game-tile" type="button" data-mode="telephone" aria-pressed="false">
   <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="9" y="15" width="40" height="34" rx="5" fill="#7fb59f" stroke="#30342f" stroke-width="3"/><rect x="71" y="41" width="40" height="34" rx="5" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M49 32h23l-7-6m7 6-7 6" fill="none" stroke="#30342f" stroke-width="3"/></svg>
@@ -36,12 +36,12 @@ GameModes.telephone = (() => {
       drawAll: 'Все рисуют', captionAll: 'Все подписывают', checkAll: 'Что получилось?', checkNote: 'Последний взгляд на подписи, и открываем цепочки.',
       exampleAsk: 'Что здесь нарисовано?', exampleHow: 'Шаг сделан? Выбери подпись на телефоне.', exampleAnswer: 'Зал решил', exampleNobody: 'Каждый видит своё',
       chainOf: 'Цепочка {number} из {total}', chain: 'Цепочка {number}', claps: 'Аплодисменты: {count}', source: 'Сначала было', was: 'Было', became: 'Стало', lossless: 'Дошло без потерь',
-      next: 'Дальше', hide: 'Скрыть', vote: 'Какая цепочка лучше?', votes: 'Голосов: {count}', winner: 'Лучшая цепочка', tie: 'Поровну голосов', result: 'Раунд окончен',
-      resultNote: 'Все цепочки открыты на телефонах.', nobody: 'Никто не успел', nobodyNote: 'В этом раунде не осталось ни одной подписи.',
+      next: 'Дальше', hide: 'Скрыть', vote: 'Какая цепочка лучше?', votes: 'Голосов: {count}', winner: 'Лучшая цепочка', winners: 'Лучшие цепочки', tie: 'Поровну голосов', result: 'Раунд окончен',
+      hiddenNote: 'Все цепочки этого раунда скрыты.', nobody: 'Никто не успел', nobodyNote: 'В этом раунде не осталось ни одной подписи.',
       replayNeedsPlayers: 'Для нового раунда нужно хотя бы {min} игрока на связи.',
-      introLead: 'Сейчас рисуешь', introDetail: 'Фраза появится здесь.', watchLead: 'Ты в зале', watchDetail: 'Сейчас мест нет, в следующем раунде зрители играют в первую очередь.',
+      introLead: 'Сейчас рисуешь', introDetail: 'Фраза появится здесь.', watchLead: 'Ты в зале', watchLate: 'Раунд уже идёт, ты войдёшь в следующем.', watchDetail: 'Сейчас мест нет, в следующем раунде зрители играют в первую очередь.',
       draw: 'Нарисуй фразу', caption: 'Что здесь нарисовано?', retell: 'Перескажи фразу иначе', flag: 'Неуместно', flagged: 'Убрали. Вот другая фраза.',
-      undo: 'Отменить штрих', canvas: 'Лист для рисунка', drawing: 'Рисунок', yourCaption: 'Твоя подпись', edit: 'Поправить', readyLead: 'Шаг принят', readyDetail: 'Пока остальные заканчивают, подпиши этот рисунок.',
+      undo: 'Отменить штрих', canvas: 'Лист для рисунка', drawing: 'Рисунок', yourCaption: 'Твоя подпись', edit: 'Поправить', readyLead: 'Шаг принят', readyDetail: 'Пока остальные заканчивают, выбери подпись к рисунку.', waitDetail: 'Ждём остальных.',
       drawRequired: 'Сначала нарисуй что-нибудь.', captionRequired: 'Сначала напиши подпись.', rude: 'Напиши то же самое без грубых слов.', full: 'Лист заполнен. Отмени пару штрихов.',
       late: 'Время вышло.', offline: 'Нет связи. Подключаемся снова.', retry: 'Не отправилось. Нажми ещё раз.', sending: 'Отправляем', resend: 'Нет связи. Отправим сами, не закрывай страницу.',
       otherDevice: 'Игра открыта на другом устройстве.', check: 'Эту подпись можно на ТВ?', checkWait: 'Сейчас всё увидим', checkDetail: 'Смотри на ТВ.', fine: 'Можно', checked: 'Ответ принят',
@@ -55,12 +55,12 @@ GameModes.telephone = (() => {
       drawAll: 'Everyone is drawing', captionAll: 'Everyone is writing captions', checkAll: 'So what came out?', checkNote: 'One last look at the captions, then we open the chains.',
       exampleAsk: 'What is this a drawing of?', exampleHow: 'Done with your step? Pick a caption on your phone.', exampleAnswer: 'The room says', exampleNobody: 'Everyone sees their own thing',
       chainOf: 'Chain {number} of {total}', chain: 'Chain {number}', claps: 'Applause: {count}', source: 'It started as', was: 'Before', became: 'After', lossless: 'Arrived intact',
-      next: 'Next', hide: 'Hide', vote: 'Which chain is the best?', votes: 'Votes: {count}', winner: 'Best chain', tie: 'It’s a tie', result: 'Round over',
-      resultNote: 'Every chain is open on your phones.', nobody: 'Nobody made it', nobodyNote: 'Not a single caption survived this round.',
+      next: 'Next', hide: 'Hide', vote: 'Which chain is the best?', votes: 'Votes: {count}', winner: 'Best chain', winners: 'Best chains', tie: 'It’s a tie', result: 'Round over',
+      hiddenNote: 'Every chain of this round is hidden.', nobody: 'Nobody made it', nobodyNote: 'Not a single caption survived this round.',
       replayNeedsPlayers: 'A new round needs at least {min} connected players.',
-      introLead: 'You draw first', introDetail: 'Your phrase will appear here.', watchLead: 'You’re in the audience', watchDetail: 'All seats are taken. Next round, the audience plays first.',
+      introLead: 'You draw first', introDetail: 'Your phrase will appear here.', watchLead: 'You’re in the audience', watchLate: 'This round is already on. You’re in for the next one.', watchDetail: 'All seats are taken. Next round, the audience plays first.',
       draw: 'Draw this phrase', caption: 'What is this a drawing of?', retell: 'Say it another way', flag: 'Not OK', flagged: 'Removed. Here’s another phrase.',
-      undo: 'Undo stroke', canvas: 'Drawing sheet', drawing: 'Drawing', yourCaption: 'Your caption', edit: 'Change it', readyLead: 'Got your step', readyDetail: 'While the others finish, caption this drawing.',
+      undo: 'Undo stroke', canvas: 'Drawing sheet', drawing: 'Drawing', yourCaption: 'Your caption', edit: 'Change it', readyLead: 'Got your step', readyDetail: 'While the others finish, pick a caption for this drawing.', waitDetail: 'Waiting for the others.',
       drawRequired: 'Draw something first.', captionRequired: 'Write a caption first.', rude: 'Say the same thing without rude words.', full: 'The sheet is full. Undo a few strokes.',
       late: 'Time’s up.', offline: 'Connection lost. Reconnecting.', retry: 'That didn’t send. Tap again.', sending: 'Sending', resend: 'No connection. We’ll keep sending, leave this page open.',
       otherDevice: 'The game is open on another device.', check: 'Is this caption OK for the TV?', checkWait: 'About to find out', checkDetail: 'Watch the TV.', fine: 'It’s OK', checked: 'Answer saved',
@@ -70,20 +70,20 @@ GameModes.telephone = (() => {
     kk: {
       game: 'Сөзсіз телефон', capacity: 'Кемінде {min} ойыншы керек. {max} адамға дейін ойнайды, қалғаны көріп, дауыс береді',
       rule: 'Сөйлемді суретке сал, өзгенің суретіне атау бер де, соңында не шыққанын көр.',
-      back: 'Бөлмеге оралу', seconds: '{count} с', step: '{step}/{steps}-қадам', ready: 'Дайын', readyCount: 'Дайын: {done}/{total}', away: 'Байланыс жоқ',
+      back: 'Бөлмеге оралу', seconds: '{count} с', step: '{step}-қадам, барлығы {steps}', ready: 'Дайын', readyCount: 'Дайын: {done}/{total}', away: 'Байланыс жоқ',
       drawAll: 'Бәрі сурет салады', captionAll: 'Бәрі атау береді', checkAll: 'Не шықты екен?', checkNote: 'Атауларды соңғы рет қарап шығып, тізбектерді ашамыз.',
       exampleAsk: 'Мұнда не салынған?', exampleHow: 'Қадамың дайын ба? Телефоннан атау таңда.', exampleAnswer: 'Көпшілік таңдауы', exampleNobody: 'Әркім әртүрлі көреді',
-      chainOf: '{number}/{total}-тізбек', chain: '{number}-тізбек', claps: 'Қошемет: {count}', source: 'Басында былай еді', was: 'Басында', became: 'Соңында', lossless: 'Өзгеріссіз жетті',
-      next: 'Әрі қарай', hide: 'Жасыру', vote: 'Қай тізбек үздік?', votes: 'Дауыс саны: {count}', winner: 'Үздік тізбек', tie: 'Дауыс тең түсті', result: 'Раунд аяқталды',
-      resultNote: 'Барлық тізбек телефондарыңда ашық.', nobody: 'Ешкім үлгермеді', nobodyNote: 'Бұл раундта бірде-бір атау қалмады.',
+      chainOf: '{number}-тізбек, барлығы {total}', chain: '{number}-тізбек', claps: 'Қошемет: {count}', source: 'Басында былай еді', was: 'Басында', became: 'Соңында', lossless: 'Өзгеріссіз жетті',
+      next: 'Әрі қарай', hide: 'Жасыру', vote: 'Қай тізбек үздік?', votes: 'Дауыс саны: {count}', winner: 'Үздік тізбек', winners: 'Үздік тізбектер', tie: 'Дауыс тең түсті', result: 'Раунд аяқталды',
+      hiddenNote: 'Бұл раундтың барлық тізбегі жасырылды.', nobody: 'Ешкім үлгермеді', nobodyNote: 'Бұл раундта бірде-бір атау қалмады.',
       replayNeedsPlayers: 'Жаңа раунд үшін кемінде {min} ойыншы байланыста болуы керек.',
-      introLead: 'Қазір сурет саласың', introDetail: 'Сөйлем осы жерде шығады.', watchLead: 'Сен көрерменсің', watchDetail: 'Қазір орын жоқ, келесі раундта алдымен көрермендер ойнайды.',
+      introLead: 'Қазір сурет саласың', introDetail: 'Сөйлем осы жерде шығады.', watchLead: 'Сен көрерменсің', watchLate: 'Раунд басталып кетті, келесісінде ойнайсың.', watchDetail: 'Қазір орын жоқ, келесі раундта алдымен көрермендер ойнайды.',
       draw: 'Сөйлемді суретке сал', caption: 'Мұнда не салынған?', retell: 'Сөйлемді басқаша айт', flag: 'Орынсыз', flagged: 'Алып тастадық. Міне, басқа сөйлем.',
-      undo: 'Сызықты қайтару', canvas: 'Сурет салатын парақ', drawing: 'Сурет', yourCaption: 'Сенің атауың', edit: 'Түзету', readyLead: 'Қадамың қабылданды', readyDetail: 'Басқалар аяқтағанша, мына суретке атау таңда.',
+      undo: 'Сызықты қайтару', canvas: 'Сурет салатын парақ', drawing: 'Сурет', yourCaption: 'Сенің атауың', edit: 'Түзету', readyLead: 'Қадамың қабылданды', readyDetail: 'Басқалар аяқтағанша, мына суретке атау таңда.', waitDetail: 'Басқаларды күтеміз.',
       drawRequired: 'Алдымен бірдеңе сал.', captionRequired: 'Алдымен атау жаз.', rude: 'Соны дөрекі сөзсіз жаз.', full: 'Парақ толды. Бірнеше сызықты қайтар.',
       late: 'Уақыт бітті.', offline: 'Байланыс жоқ. Қайта қосылып жатырмыз.', retry: 'Жіберілмеді. Тағы бір рет бас.', sending: 'Жіберіліп жатыр', resend: 'Байланыс жоқ. Өзіміз жібереміз, бетті жаппа.',
       otherDevice: 'Ойын басқа құрылғыда ашық.', check: 'Мына атауды теледидарға шығаруға бола ма?', checkWait: 'Қазір бәрін көреміз', checkDetail: 'Теледидарға қара.', fine: 'Болады', checked: 'Жауабың қабылданды',
-      reveal: 'Теледидарға қара', own: 'Сенің қадамың', ownDetail: 'Мұны сенен басқа ешкім білмейді.', react: 'Қол соғу', reacted: 'Қол соққаның есепке алынды', like: 'Осы қадам ұнады ма? Қол соқ.', begin: 'Не салғанын қазір көреміз.', compared: 'Басы мен соңын салыстыр.', drew: 'Осы сөйлем салынды',
+      reveal: 'Теледидарға қара', own: 'Сенің қадамың', ownDetail: 'Мұны сенен басқа ешкім білмейді.', react: 'Қол соқ', reacted: 'Қол соққаның есепке алынды', like: 'Осы қадам ұнады ма? Қол соқ.', begin: 'Не салғанын қазір көреміз.', compared: 'Басы мен соңын салыстыр.', drew: 'Осы сөйлем салынды',
       choose: 'Таңдау', chosen: 'Сенің дауысың', voteDetail: 'Уақыт біткенше дауысыңды өзгерте аласың.', story: 'Сенің тарихың', historyLead: 'Барлық тізбек', historyDetail: 'Парақтап, өз қадамдарыңды тап.',
     },
   };
@@ -142,7 +142,7 @@ GameModes.telephone = (() => {
       },
     },
     { // диван на лыжах
-      art: `M176 150Q178 96 210 96L395 78Q424 80 428 128M176 150L182 218L440 192L428 128M176 150Q140 142 136 172L144 246L184 242M182 184L432 160M306 88L312 204M428 128Q466 116 472 146L476 212L442 216M144 246L476 212M178 244L182 276M440 218L446 248M72 292Q90 292 110 288L530 240Q562 234 566 206M20 330L580 262M250 62L214 14M232 38l14-14M372 50L398 6M50 120v24M38 132h24M42 124l16 16M42 140l16-16M530 60v24M518 72h24M522 64l16 16M522 80l16-16M100 40v24M88 52h24M92 44l16 16M92 60l16-16M500 330v24M488 342h24M492 334l16 16M492 350l16-16`,
+      art: `M190 206L190 120Q190 92 218 92L382 92Q410 92 410 120L410 206M190 176Q188 152 166 152Q142 152 144 180L150 262L450 262L456 180Q458 152 434 152Q412 152 410 176M190 206L410 206M300 206L300 262M190 206L188 262M410 206L412 262${ring(266, 138, 15, 18)}${ring(334, 138, 15, 18)}${ring(270, 142, 5)}${ring(338, 142, 5)}M272 174Q300 196 328 174M146 196Q112 206 92 172M454 196Q488 206 508 172${ring(88, 162, 13)}${ring(512, 162, 13)}M90 138L62 322M48 300L80 306M510 138L538 322M520 306L552 300M190 262L190 300M410 262L410 300M110 300L500 300Q532 300 544 274M84 328L474 328Q506 328 518 302M30 352Q160 340 300 354T570 348M60 40v24M48 52h24M52 44l16 16M52 60l16-16M150 50v20M140 60h20M450 46v24M438 58h24M442 50l16 16M442 66l16-16M548 70v20M538 80h20`,
       captions: {
         ru: ['Диван дождался отпуска', 'Спорт для тех, кто устал', 'Доставка мебели в горы'],
         en: ['The sofa finally got a holiday', 'Sport for tired people', 'Furniture delivery, alpine style'],
@@ -162,7 +162,7 @@ GameModes.telephone = (() => {
       captions: {
         ru: ['Утка идёт на собеседование', 'Новый директор пруда', 'Кряк по расписанию в девять'],
         en: ['The duck has a job interview', 'The new head of the pond', 'Quack meeting at nine sharp'],
-        kk: ['Үйрек сұхбатқа бара жатыр', 'Көлдің жаңа директоры', 'Сағат тоғызда қаңқылдау жиналысы'],
+        kk: ['Үйрек сұхбатқа бара жатыр', 'Көлдің жаңа директоры', 'Сағат тоғызда барқылдау жиналысы'],
       },
     },
     { // улитка с телевизором вместо домика
@@ -186,13 +186,35 @@ GameModes.telephone = (() => {
   function setText(node, text) {
     if (node.textContent !== text) node.textContent = text;
   }
+  // гладкая линия идёт через все точки и отходит от прямых между ними не дальше
+  // чем на единицу листа, а крутой поворот остаётся углом
+  const BEND = 1.5, CORNER = Math.PI / 4, CORNER_SIDE = 12;
+  function curve(path) {
+    const count = path.length / 2;
+    const side = index => [path[index * 2 + 2] - path[index * 2], path[index * 2 + 3] - path[index * 2 + 1]];
+    const tangent = index => {
+      if (index === 0 || index === count - 1) return null;
+      const [ax, ay] = side(index - 1), [bx, by] = side(index);
+      const turn = Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by));
+      if (turn > CORNER && Math.min(Math.hypot(ax, ay), Math.hypot(bx, by)) > CORNER_SIDE) return null;
+      const length = Math.hypot(ax + bx, ay + by);
+      return length ? [(ax + bx) / length, (ay + by) / length] : null;
+    };
+    return Array.from({ length: count - 1 }, (_, index) => {
+      const [dx, dy] = side(index), length = Math.hypot(dx, dy);
+      const [x, y, toX, toY] = path.slice(index * 2, index * 2 + 4);
+      const reach = way => {
+        const slope = way && length ? Math.abs(way[0] * dy - way[1] * dx) / length : 0;
+        return slope ? Math.min(length / 3, BEND / slope) : length / 3;
+      };
+      const from = tangent(index), to = tangent(index + 1), start = reach(from), end = reach(to);
+      return [from ? x + from[0] * start : x, from ? y + from[1] * start : y, to ? toX - to[0] * end : toX, to ? toY - to[1] * end : toY, toX, toY];
+    });
+  }
   function trace(path) {
     const line = new Path2D();
     line.moveTo(path[0], path[1]);
-    for (let index = 2; index < path.length - 2; index += 2) {
-      line.quadraticCurveTo(path[index], path[index + 1], (path[index] + path[index + 2]) / 2, (path[index + 1] + path[index + 3]) / 2);
-    }
-    line.lineTo(path.at(-2), path.at(-1));
+    for (const part of curve(path)) line.bezierCurveTo(...part);
     return line;
   }
   function paint(canvas, lines) {
@@ -236,6 +258,7 @@ GameModes.telephone = (() => {
       if (own.includes(index)) figure.append(el('small', 'telephone-own', t(locale, 'own')));
       if (!joins) list.push(figure);
     });
+    for (const figure of list) figure.classList.toggle('is-words', !figure.querySelector('canvas'));
     return list;
   }
   function chainStory(chain, locale, scale, own) {
@@ -361,20 +384,20 @@ GameModes.telephone = (() => {
     const { phase, example } = round;
     if (phase === 'intro') {
       const box = el('div', 'telephone-intro');
-      box.append(el('p', 'telephone-rule', t(locale, 'rule')), fitted(exampleArt(round.number % examples.length, locale, 2)));
+      box.append(el('p', 'telephone-rule', t(locale, 'rule')), fitted(exampleArt(round.cover, locale, 2)));
       return [box];
     }
     if (phase === 'draw' || phase === 'caption') return example ? [exampleStage(example, locale)] : [];
     if (phase === 'check') return [el('p', 'telephone-rule', t(locale, 'checkNote'))];
     if (phase === 'reveal') return [revealStage(round, locale)];
-    if (phase === 'winner' || (phase === 'result' && round.winners.length)) {
+    if (phase === 'winner' || (phase === 'result' && round.winners.length === 1)) {
       const chain = round.winners[phase === 'winner' ? round.winner : 0];
       const box = chainStory(chain, locale, 2);
       box.append(hideButton(chain));
       return [box];
     }
-    const chains = phase === 'vote' ? round.chains : round.chains.slice(0, 4);
-    if (!chains.length) return [el('p', 'telephone-rule', t(locale, round.empty ? 'nobodyNote' : 'resultNote'))];
+    const chains = phase === 'vote' ? round.chains : round.winners.length ? round.winners : round.chains.slice(0, 4);
+    if (!chains.length) return [el('p', 'telephone-rule', t(locale, round.empty ? 'nobodyNote' : 'hiddenNote'))];
     const grid = el('div', 'telephone-cards');
     grid.dataset.count = chains.length;
     grid.append(...chains.map(chain => {
@@ -387,7 +410,7 @@ GameModes.telephone = (() => {
   function titleOf(round, locale) {
     if (round.phase === 'reveal') return t(locale, 'chainOf', { number: round.frame.chain, total: round.frame.chains });
     if (round.phase === 'winner') return t(locale, round.winners.length > 1 ? 'tie' : 'winner');
-    if (round.phase === 'result') return t(locale, round.empty ? 'nobody' : round.winners.length ? 'winner' : 'result');
+    if (round.phase === 'result') return t(locale, round.empty ? 'nobody' : round.winners.length > 1 ? 'winners' : round.winners.length ? 'winner' : 'result');
     return t(locale, { intro: 'game', draw: 'drawAll', caption: 'captionAll', check: 'checkAll', vote: 'vote' }[round.phase]);
   }
   function metaOf(round, locale) {
@@ -462,9 +485,10 @@ GameModes.telephone = (() => {
     }
     return path.filter((_, index) => keep.has(index >> 1));
   }
+  const TOLERANCE = 1.3;
   // длинный рисунок грубеет, но не обрывается: сервер принимает ограниченное число точек
   function fitPaths(paths) {
-    let tolerance = 1.2;
+    let tolerance = TOLERANCE;
     let result = paths.map(path => simplify(path, tolerance));
     while (result.reduce((sum, path) => sum + path.length / 2, 0) > POINTS_MAX) {
       tolerance *= 1.4;
@@ -475,7 +499,7 @@ GameModes.telephone = (() => {
 
   // ---------- телефон ----------
   function initPhone(options) {
-    phone = { ...options, state: null, connected: false, task: null, paths: [], active: null, bodyKey: '', notice: '', deadline: 0, seq: 0, sentAt: 0 };
+    phone = { ...options, state: null, connected: false, task: null, paths: [], lines: [], active: null, bodyKey: '', notice: '', deadline: 0, seq: 0, sentAt: 0 };
     const { $ } = phone, canvas = $('telephoneCanvas');
     canvas.width = WIDTH * 2;
     canvas.height = HEIGHT * 2;
@@ -531,13 +555,15 @@ GameModes.telephone = (() => {
   }
   function endStroke() {
     if (!phone.active) return;
-    const { path } = phone.active;
-    if (path.length === 2) path.push(...path);
     phone.active = null;
     paintSheet();
   }
   function paintSheet() {
-    paint(phone.$('telephoneCanvas'), phone.paths.map(trace));
+    // автор сразу видит ту линию, которая уйдёт остальным
+    if (!phone.active) phone.lines = fitPaths(sendable()).map(trace);
+    const { path } = phone.active ?? {};
+    const current = path ? [trace(simplify(path.length === 2 ? [...path, ...path] : path, TOLERANCE))] : [];
+    paint(phone.$('telephoneCanvas'), [...phone.lines, ...current]);
     phone.$('telephoneUndo').disabled = !phone.paths.length;
   }
   function renderCount() {
@@ -558,9 +584,10 @@ GameModes.telephone = (() => {
   }
   function draft() {
     if (phone.task.kind === 'caption') return { text: phone.$('telephoneText').value };
-    const paths = phone.paths.filter(path => path.length).map(path => path.length === 2 ? [...path, ...path] : path);
-    return { paths: fitPaths(paths) };
+    return { paths: fitPaths(sendable()) };
   }
+  // точка это линия нулевой длины
+  const sendable = () => phone.paths.filter(path => path.length).map(path => path.length === 2 ? [...path, ...path] : path);
   async function send(action, body, timeout = 4000) {
     const { room, pid } = phone;
     const response = await fetch('./api/' + action, {
@@ -689,12 +716,13 @@ GameModes.telephone = (() => {
   function screenOf(round, mine) {
     const { locale } = phone;
     const text = key => t(locale, key);
-    if (round.phase === 'intro') return mine.audience ? [text('watchLead'), text('watchDetail'), []] : [text('introLead'), text('introDetail'), []];
+    const seat = () => text(round.people.length < SEATS ? 'watchLate' : 'watchDetail');
+    if (round.phase === 'intro') return mine.audience ? [text('watchLead'), seat(), []] : [text('introLead'), text('introDetail'), []];
     if (mine.task && !mine.task.ready) return [text(mine.task.kind === 'draw' ? 'draw' : mine.task.given.kind === 'draw' ? 'caption' : 'retell'), '', []];
     if (['draw', 'caption'].includes(round.phase)) {
       const body = exampleBody(round, mine, locale);
-      if (mine.audience) return [text('watchLead'), text('watchDetail'), body];
-      return [text('readyLead'), text('readyDetail'), [...body, actionButton('telephoneReopen', {}, text('edit'), { quiet: true })]];
+      if (mine.audience) return [text('watchLead'), seat(), body];
+      return [text('readyLead'), text(round.example?.phase === 'choice' ? 'readyDetail' : 'waitDetail'), [...body, actionButton('telephoneReopen', {}, text('edit'), { quiet: true })]];
     }
     if (round.phase === 'check') {
       const open = mine.checks?.filter(check => !check.done) ?? [];
@@ -724,7 +752,7 @@ GameModes.telephone = (() => {
     if (round.phase === 'winner') {
       return mine.story ? [text('story'), '', [chainStory(mine.story, locale, 1, mine.steps[mine.story.id])]] : [text('reveal'), '', []];
     }
-    if (!round.chains.length) return [text(round.empty ? 'nobody' : 'result'), round.empty ? text('nobodyNote') : '', []];
+    if (!round.chains.length) return [text(round.empty ? 'nobody' : 'result'), text(round.empty ? 'nobodyNote' : 'hiddenNote'), []];
     return [text('historyLead'), mine.audience ? '' : text('historyDetail'), round.chains.map((chain, index) => {
       const details = el('details');
       details.open = index === 0;
@@ -769,6 +797,6 @@ GameModes.telephone = (() => {
   return {
     tile, hostScreen, phoneScreen, t, versioned: true, requirement: (locale, start) => t(locale, 'capacity', start),
     initHost, renderHost, renderPending, setHostConnection, primary, initPhone, renderPhone,
-    simplify, fitPaths, examples,
+    curve, fitPaths, examples,
   };
 })();
