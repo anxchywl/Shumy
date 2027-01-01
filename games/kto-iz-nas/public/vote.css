@@ -113,6 +113,8 @@
   #vote #voteTitle { margin:.15rem 0; font-size:1.6rem; }
   #vote #voteLead { margin-top:.2rem; }
   #vote #voteFaces { padding-top:.3rem; }
+  #vote:has(#voteDeed:not([hidden]),#voteAsk:not([hidden])) #voteFaces { display:none; }
+  #vote:has(#voteAsk:not([hidden])) { justify-content:space-between; }
   #vote #voteAsk,#vote #voteSwap,#voteOnlyGame { margin-top:.7rem; }
   #vote[data-vote-mood="hero"] #voteAnswers button { min-height:4rem; }
 }
