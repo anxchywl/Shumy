@@ -172,6 +172,8 @@ async function playMode(mode, port) {
         lastSpace = Date.now();
       }
       for (const phone of phones) {
+        // вызов и выход закрываются, как только нажали все, тогда их не успеть снять: зовутся двое, «Готово» жмут не сразу
+        if (mode === 'show' && await phone.page.locator(phones.indexOf(phone) > 1 ? '#showMain:visible' : '#show[data-show-phase=exit] #showMain:visible').count() && random() < 0.9) continue;
         if (mode === 'show') await typeShownWord(phone, tv).catch(() => {});
         const acted = await monkey(phone).catch(() => false);
         phoneTicks++;
