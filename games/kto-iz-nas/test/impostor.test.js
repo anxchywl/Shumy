@@ -762,3 +762,19 @@ test('the stop list spares every deck of the game and a hundred look-alikes', ()
   for (const word of [...lookalikes, 'а и б сидели на трубе', 'я и ты и он', 'у а о', 'План А и Б и В', 'vitamin A B C', 'T-shirt и кот', 'кота к врачу', 'Dick Tracy', 'pussy willow', 'Let’s hit the road', 'it\'s hit', 'сук и ветка', 'сук а на нём кот', '3 кота', '6 лет', '4 сыра', 'в 3D', 'MP3', 'R2D2', 'А4', 'план Б', 'группа Х']) if (isRude(word)) rude.push(word);
   assert.deepEqual(rude, []);
 });
+
+test('the screens speak all three languages without long dashes or empty lines', () => {
+  const source = require('node:fs').readFileSync(require.resolve('../public/impostor-ui.js'), 'utf8');
+  const { impostor } = new Function(`const GameModes = {};\n${source}\nreturn GameModes;`)();
+  const marks = text => [...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name).sort();
+  for (const locale of ['en', 'kk']) {
+    assert.deepEqual(Object.keys(impostor.copy[locale]).sort(), Object.keys(impostor.copy.ru).sort());
+    for (const [key, text] of Object.entries(impostor.copy[locale])) assert.deepEqual(marks(text), marks(impostor.copy.ru[key]), `${locale} ${key}`);
+  }
+  for (const [locale, lines] of Object.entries(impostor.copy)) {
+    for (const [key, text] of Object.entries(lines)) {
+      assert.ok(text.trim(), `${locale} ${key}`);
+      assert.doesNotMatch(text, /[—\p{Extended_Pictographic}]/u, `${locale} ${key}`);
+    }
+  }
+});
