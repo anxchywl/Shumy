@@ -12,9 +12,9 @@ function setup(t, count, { start = true } = {}) {
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1000 });
   const players = new Map();
   const connections = new Map();
-  const room = { finals: 0, events: [] };
+  const room = { finals: 0, snapshots: 0, events: [] };
   const draw = createDraw({
-    players, changed: () => look(), sendEvent: (name, data) => room.events.push(data),
+    players, changed: () => { room.snapshots += 1; look(); }, sendEvent: (name, data) => room.events.push(data),
     toFinal() { room.finals += 1; }, latestConnection: id => connections.get(id),
   });
   // like the server: the phase is asked for before the rest of the snapshot
@@ -30,7 +30,7 @@ function setup(t, count, { start = true } = {}) {
     return id;
   }
   const game = {
-    draw, players, room, look, join,
+    draw, players, connections, room, look, join,
     phase: () => draw.progress()?.phase,
     // small steps, so a timer armed by another one starts on time
     seconds(value) { for (let left = value * 2; left > 0; left--) t.mock.timers.tick(500); },
@@ -256,9 +256,10 @@ test('a close guess is told to its author only and never reaches the tv', t => {
 });
 
 test('rude guesses are never repeated and the host can hide all misses', t => {
-  for (const text of ['сука', 'х у й', 'иди на xyй', 'fuuuck', 'қотақ', 'ты дебил']) assert.ok(isRude(text), text);
-  for (const text of ['хлеб', 'страх', 'сухарь', 'дуб', 'небо', 'cockpit', 'class', 'көтерді', 'ребёнок', 'забетонировать']) assert.ok(!isRude(text), text);
+  for (const text of ['сука', 'х у й', 'иди на xyй', 'fuuuck', 'қотақ', 'ты дебил', 'хер', 'старый хер', 'нахер', 'хреновина хера', 'лох', 'лохи', 'чмо', 'чмошник', 'suka', 'blyat', 'pizda', 'pizdec', 'амына', 'амыңа қой']) assert.ok(isRude(text), text);
+  for (const text of ['хлеб', 'страх', 'сухарь', 'дуб', 'небо', 'cockpit', 'class', 'көтерді', 'ребёнок', 'забетонировать', 'себет', 'Себастьян', 'херес', 'херувим', 'Херсон', 'лохматый', 'лохмотья', 'чмок', 'чмокнуть', 'sukiyaki', 'амин', 'аман']) assert.ok(!isRude(text), text);
   for (const card of CARDS) for (const text of Object.values(card.text)) assert.ok(!isRude(text), text);
+  for (const key of CARDS.flatMap(card => card.keys)) for (const variant of Object.values(key).flat()) assert.ok(!isRude(variant), variant);
 
   const game = setup(t, 4);
   game.toDraw();
@@ -561,6 +562,68 @@ test('a tie shows two turns, the better guessed one first', t => {
   const [a, b, c] = seen;
   for (const [voter, target] of [[a, b], [b, c], [c, a]]) game.draw.playerActions.drawVote(voter.artist, { target: target.id });
   assert.deepEqual(game.look().favorites.map(page => page.id), [c.id, a.id]);
+});
+
+for (const everybody of [false, true]) {
+  test(`a vote waits for ${everybody ? 'everyone' : 'the last voter'} to reload the page`, t => {
+    const game = setup(t, 4);
+    game.toDraw();
+    game.playTurns();
+    game.seconds(SECONDS.gallery * 4);
+    assert.equal(game.phase(), 'draw-vote');
+    const ids = [...game.players.keys()];
+    const last = ids.at(-1);
+    const vote = id => game.draw.playerActions.drawVote(id, { target: game.look().pages.find(page => page.boards[0].artist !== id).id });
+    if (!everybody) for (const id of ids.slice(0, -1)) assert.ok(vote(id).ok);
+    const away = everybody ? ids : [last];
+    for (const id of away) game.online(id, false);
+    game.seconds(SECONDS.comeback - 1);
+    assert.equal(game.phase(), 'draw-vote');
+    for (const id of away) game.online(id, true);
+    game.seconds(SECONDS.comeback - 2);
+    assert.equal(game.phase(), 'draw-vote');
+    for (const id of away) assert.ok(vote(id).ok);
+    assert.equal(game.phase(), 'draw-favorite');
+  });
+}
+
+test('a vote goes on without those who do not come back', t => {
+  const game = setup(t, 4);
+  game.toDraw();
+  game.playTurns();
+  game.seconds(SECONDS.gallery * 4);
+  const [gone, ...ids] = game.players.keys();
+  for (const id of ids) game.draw.playerActions.drawVote(id, { target: game.look().pages.find(page => page.boards[0].artist !== id).id });
+  game.online(gone, false);
+  game.seconds(SECONDS.comeback);
+  assert.equal(game.phase(), 'draw-favorite');
+});
+
+test('a reload during the gallery does not cancel the vote of three', t => {
+  const game = setup(t, 3);
+  game.toDraw();
+  game.playTurns();
+  game.seconds(SECONDS.gallery * 3 - 1);
+  const [id] = game.players.keys();
+  game.online(id, false);
+  game.seconds(1);
+  assert.equal(game.phase(), 'draw-vote');
+});
+
+test('the first screen hears at once that another one draws', t => {
+  const game = setup(t, 3);
+  game.toDraw();
+  const [artist] = game.artists();
+  const first = game.connections.get(artist);
+  assert.ok(game.draw.privateState(artist, first).inkSession);
+  game.seconds(1);
+  const second = {};
+  game.connections.set(artist, second);
+  const before = game.room.snapshots;
+  assert.ok(game.draw.privateState(artist, second).inkSession);
+  game.seconds(.5);
+  assert.equal(game.room.snapshots, before + 1);
+  assert.equal(game.draw.privateState(artist, first).inkSession, undefined);
 });
 
 test('no votes and empty canvases need no extra screens', t => {

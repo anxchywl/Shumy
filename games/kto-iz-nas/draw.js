@@ -59,7 +59,10 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
   let onTime = null;
   let endsAt = 0;
   let hintTimer = null;
+  let watchTimer = null;
   const comebackTimers = new Map();
+  // players who are away for longer than a page reload, the vote goes on without them
+  const lost = new Set();
 
   const isOnline = id => Boolean(players.get(id)?.online);
   const onlineCount = () => [...players.values()].filter(player => player.online).length;
@@ -80,6 +83,7 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
   function clearTimers() {
     clearTimeout(timer);
     clearTimeout(hintTimer);
+    clearTimeout(watchTimer);
     comebackTimers.forEach(clearTimeout);
     comebackTimers.clear();
   }
@@ -96,6 +100,7 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
     gallery = [];
     page = 0;
     votes = new Map();
+    lost.clear();
     favorites = [];
     missesOff = false;
     pause = null;
@@ -273,6 +278,8 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
     upcoming = null;
     page = 0;
     if (!gallery.length) return finish();
+    lost.clear();
+    for (const { id, online } of players.values()) if (!online) lost.add(id);
     phase = 'draw-gallery';
     arm(SECONDS.gallery * 1000, turnPage);
   }
@@ -281,7 +288,7 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
     page += 1;
     if (page < gallery.length) arm(SECONDS.gallery * 1000, turnPage);
     // two players can only point at each other, there is nothing to vote on
-    else if (gallery.length > 1 && onlineCount() > 2) {
+    else if (gallery.length > 1 && voters().length > 2) {
       page = gallery.length - 1;
       phase = 'draw-vote';
       const seconds = everyoneVoted() ? SECONDS.lastLook : SECONDS.vote;
@@ -290,7 +297,27 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
     changed();
   }
 
-  const everyoneVoted = () => [...players.values()].every(player => !player.online || votes.has(player.id));
+  const voters = () => [...players.keys()].filter(id => !lost.has(id));
+  const everyoneVoted = () => voters().every(id => votes.has(id));
+
+  function checkVoters() {
+    for (const { id, online } of players.values()) {
+      if (online) {
+        clearTimeout(comebackTimers.get(id));
+        comebackTimers.delete(id);
+        lost.delete(id);
+      } else if (!lost.has(id) && !comebackTimers.has(id)) {
+        comebackTimers.set(id, setTimeout(() => {
+          comebackTimers.delete(id);
+          if (!players.has(id)) return;
+          lost.add(id);
+          checkVoters();
+          changed();
+        }, SECONDS.comeback * 1000));
+      }
+    }
+    if (phase === 'draw-vote' && everyoneVoted()) countVotes();
+  }
 
   function countVotes() {
     clearTimers();
@@ -346,7 +373,7 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
     } else if (TURN_PHASES.includes(phase)) {
       if (canPlay(phase)) checkArtists();
       else wait();
-    } else if (phase === 'draw-vote' && everyoneVoted()) countVotes();
+    } else if (['draw-gallery', 'draw-vote'].includes(phase)) checkVoters();
   }
 
   function forget(id) {
@@ -607,7 +634,15 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
       mine.word = turn.card.text;
       mine.board = turn.boards.find(board => board.artist === id).id;
       // рисует только последнее подключение, если игрок открыл игру на двух устройствах
-      mine.inkSession = latestConnection(id) === connection ? (connection.inkSession ??= randomUUID()) : undefined;
+      if (latestConnection(id) === connection) {
+        if (!connection.inkSession) {
+          connection.inkSession = randomUUID();
+          // the screen that was drawing before has to hear about it at once
+          clearTimeout(watchTimer);
+          watchTimer = setTimeout(changed, 0);
+        }
+        mine.inkSession = connection.inkSession;
+      }
       mine.misses = missesOff ? [] : [...turn.misses.values()].slice(-3).map(miss => miss.text);
     }
     if (turn?.solved.has(id)) mine.gain = turn.solved.get(id);
