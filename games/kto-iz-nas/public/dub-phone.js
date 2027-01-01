@@ -551,6 +551,7 @@ const DubTextPhone = (() => {
     <p class="dubline-row"><span id="dublineNote" role="alert"></span><span id="dublineCount"></span></p>
     <div class="dubline-actions"><button type="button" class="dubline-quiet" id="dublineHint"></button><button id="dublineReady"></button></div>
   </form>
+  <div id="dublineGuess" role="group" hidden></div>
   <div id="dublineOptions" hidden></div>
   <div id="dublineTone" role="group" hidden></div>
   <button type="button" id="dublineMark" hidden></button>
@@ -561,11 +562,11 @@ const DubTextPhone = (() => {
   const copy = {
     ru: {
       scene: 'Сцена {number} из {total}', team: 'Команда {number}', asks: '{role}: «{line}»', field: 'Твоя реплика', hint: 'Подсказка', ready: 'Готово', edit: 'Исправить',
-      sent: 'Принято. Ждём остальных', saved: 'Успеешь исправить до конца времени',
+      sent: 'Принято. Ждём остальных', sending: 'Отправляем…', finishIt: 'Допиши фразу, иначе она не пойдёт на ТВ', start: 'Можно начать так: «{text}»', guess: 'Сколько голосов соберёт твоя версия?', guessTeam: 'Сколько голосов соберёт версия команды?', guessed: 'Прогноз: {value}',  saved: 'Успеешь исправить до конца времени',
       pick: 'Выбери реплику команды', block: 'Не для ТВ', blockSure: 'Убрать?', tone: 'Каким голосом читать?', important: 'Важным', sleepy: 'Сонным', noPick: 'Команды выбирают', noPickLead: 'Тебе выбирать не из чего. Скоро премьера на ТВ.',
       version: 'Версия {number} из {total}', watch: 'Смотри и слушай ТВ', remember: 'Запомнить', remembered: 'Отмечено', rememberNote: 'Отметка видна только тебе',
-      vote: 'Какая лучше?', own: 'твоя', marked: 'отметка', replay: 'Победитель на ТВ', replayLead: 'Смотрим ещё раз',
-      quote: '«{text}»', wonTitle: 'Твоя версия победила', lineTitle: 'Твоя версия', noLine: 'Твоей версии не было', watched: 'Автор на ТВ', gone: 'Реплика скрыта',
+      vote: 'Какая лучше?', own: 'твоя', ownTeam: 'вашей команды', marked: 'отметка', replay: 'Победитель на ТВ', replayLead: 'Смотрим ещё раз',
+      quote: '«{text}»', wonTitle: 'Твоя версия победила', lineTitle: 'Твоя версия', wonTeam: 'Победила версия команды', lineTeam: 'Версия команды', noLineTeam: 'Версии команды не было', tie: 'Ничья, победа общая', noLine: 'Твоей версии не было', watched: 'Автор на ТВ', gone: 'Реплика скрыта',
       place: '{place}-е место', noPlace: 'Без очков', guest: 'Сыграешь в следующей партии', chorus: 'Читай вслух', inBest: 'Это твоя реплика', endLead: 'Ведущий решает, что дальше',
       seat: 'Места заняты, ты голосуешь', seatLead: 'Скоро премьера на ТВ', paused: 'ТВ отключился', pausedLead: 'Продолжим, когда экран вернётся. Твой текст сохранён.',
       other: 'Игра открыта в другом месте', otherLead: 'Продолжай там или обнови эту страницу', offline: 'Нет связи, пробуем ещё раз',
@@ -574,12 +575,12 @@ const DubTextPhone = (() => {
     },
     en: {
       scene: 'Scene {number} of {total}', team: 'Team {number}', asks: '{role}: “{line}”', field: 'Your line', hint: 'Hint', ready: 'Done', edit: 'Edit',
-      sent: 'Got it. Waiting for the others', saved: 'You can still change it until time is up',
+      sent: 'Got it. Waiting for the others', sending: 'Sending…', finishIt: 'Finish the line or it won’t be on TV', start: 'You could start with “{text}”', guess: 'How many votes will your version get?', guessTeam: 'How many votes will your team’s version get?', guessed: 'Your guess: {value}',  saved: 'You can still change it until time is up',
       pick: 'Pick your team’s line', block: 'Not for TV', blockSure: 'Remove?', tone: 'Which voice reads it?', important: 'Important', sleepy: 'Sleepy', noPick: 'Teams are choosing', noPickLead: 'Nothing for you to pick. The premiere is coming up on TV.',
       version: 'Version {number} of {total}', watch: 'Watch and listen to the TV', remember: 'Remember this', remembered: 'Remembered', rememberNote: 'Only you can see this mark',
-      vote: 'Which is best?', own: 'yours', marked: 'marked', replay: 'The winner is on TV', replayLead: 'Watching it again',
-      quote: '“{text}”', wonTitle: 'Your version wins', lineTitle: 'Your version', noLine: 'You had no version', watched: 'The author is on TV', gone: 'The line is hidden',
-      place: 'Place {place}', noPlace: 'No points', guest: 'You play in the next party', chorus: 'Read it aloud', inBest: 'This line is yours', endLead: 'The host decides what’s next',
+      vote: 'Which is best?', own: 'yours', ownTeam: 'your team’s', marked: 'marked', replay: 'The winner is on TV', replayLead: 'Watching it again',
+      quote: '“{text}”', wonTitle: 'Your version wins', lineTitle: 'Your version', wonTeam: 'Your team’s version wins', lineTeam: 'Your team’s version', noLineTeam: 'Your team had no version', tie: 'A tie, a shared win', noLine: 'You had no version', watched: 'The author is on TV', gone: 'The line is hidden',
+      place: 'Place {place}', noPlace: 'No points', guest: 'You play in the next game', chorus: 'Read it aloud', inBest: 'This line is yours', endLead: 'The host decides what’s next',
       seat: 'Seats are taken, you vote', seatLead: 'The premiere is coming up on TV', paused: 'The TV went offline', pausedLead: 'We continue when the screen is back. Your text is saved.',
       other: 'The game is open elsewhere', otherLead: 'Continue there or reload this page', offline: 'No connection, trying again',
       rude: 'We won’t show this one, write another', empty: 'Write a line', late: 'This step is already over', failed: 'That didn’t work, try again',
@@ -587,11 +588,11 @@ const DubTextPhone = (() => {
     },
     kk: {
       scene: '{number}-көрініс, барлығы {total}', team: '{number}-команда', asks: '{role}: «{line}»', field: 'Сенің репликаң', hint: 'Көмек', ready: 'Дайын', edit: 'Түзету',
-      sent: 'Қабылданды. Қалғандарды күтеміз', saved: 'Уақыт біткенше түзетуге болады',
-      pick: 'Команда репликасын таңда', block: 'ТВ-ға емес', blockSure: 'Алып тастау?', tone: 'Қандай дауыспен оқимыз?', important: 'Маңызды', sleepy: 'Ұйқылы', noPick: 'Командалар таңдап жатыр', noPickLead: 'Саған таңдайтын реплика жоқ. Премьера жақында ТВ-да.',
+      sent: 'Қабылданды. Қалғандарды күтеміз', sending: 'Жіберіп жатырмыз…', finishIt: 'Сөйлемді аяқта, әйтпесе экранға шықпайды', start: 'Былай бастауға болады: «{text}»', guess: 'Сенің нұсқаң неше дауыс жинайды?', guessTeam: 'Команда нұсқасы неше дауыс жинайды?', guessed: 'Болжамың: {value}',  saved: 'Уақыт біткенше түзетуге болады',
+      pick: 'Команда репликасын таңда', block: 'Жасыру', blockSure: 'Алып тастау?', tone: 'Қандай дауыспен оқимыз?', important: 'Салтанатты', sleepy: 'Ұйқылы', noPick: 'Командалар таңдап жатыр', noPickLead: 'Саған таңдайтын реплика жоқ. Премьера жақында ТВ-да.',
       version: '{number}-нұсқа, барлығы {total}', watch: 'ТВ-ны көріп, тыңда', remember: 'Есте сақтау', remembered: 'Есте сақталды', rememberNote: 'Белгіні тек сен көресің',
-      vote: 'Қайсысы жақсы?', own: 'сенікі', marked: 'белгі', replay: 'Жеңімпаз ТВ-да', replayLead: 'Тағы бір рет көреміз',
-      quote: '«{text}»', wonTitle: 'Сенің нұсқаң жеңді', lineTitle: 'Сенің нұсқаң', noLine: 'Сенің нұсқаң болмады', watched: 'Авторы ТВ-да', gone: 'Реплика жасырылды',
+      vote: 'Қайсысы жақсы?', own: 'сенікі', ownTeam: 'командаңыздікі', marked: 'белгі', replay: 'Жеңімпаз ТВ-да', replayLead: 'Тағы бір рет көреміз',
+      quote: '«{text}»', wonTitle: 'Сенің нұсқаң жеңді', lineTitle: 'Сенің нұсқаң', wonTeam: 'Команда нұсқасы жеңді', lineTeam: 'Команда нұсқасы', noLineTeam: 'Команда нұсқасы болмады', tie: 'Тең түсті, жеңіс ортақ', noLine: 'Сенің нұсқаң болмады', watched: 'Авторы ТВ-да', gone: 'Реплика жасырылды',
       place: '{place}-орын', noPlace: 'Ұпайсыз', guest: 'Келесі ойында ойнайсың', chorus: 'Дауыстап оқы', inBest: 'Бұл сенің репликаң', endLead: 'Әрі қарай не болатынын жүргізуші шешеді',
       seat: 'Орын толды, сен дауыс бересің', seatLead: 'Премьера жақында ТВ-да', paused: 'ТВ өшіп қалды', pausedLead: 'Экран оралғанда жалғастырамыз. Мәтінің сақталды.',
       other: 'Ойын басқа жерде ашық', otherLead: 'Сонда жалғастыр немесе бетті жаңарт', offline: 'Байланыс жоқ, қайта көреміз',
@@ -615,6 +616,8 @@ const DubTextPhone = (() => {
   let sending = false;
   let timer = 0;
   let hintIndex = 0;
+  let note = null; // { text, loud } под полем ввода
+  let guess = null; // личный прогноз, серверу не уходит
   let local = {}; // нажатое, но ещё не подтверждённое снимком
   let sure = '';
   let sureTimer = 0;
@@ -663,7 +666,7 @@ const DubTextPhone = (() => {
       acked = { text: sent.text, ready: false };
       if (draft.text === sent.text) {
         draft.ready = false;
-        put($('dublineNote'), t(result.code));
+        note = { text: t(result.code), loud: true };
       }
       paint();
       $('dublineText').focus();
@@ -676,8 +679,8 @@ const DubTextPhone = (() => {
     if (!timer) sync();
   }
   function typed() {
-    draft.text = $('dublineText').value;
-    put($('dublineNote'), '');
+    draft.text = $('dublineText').value.replace(/\s*\n\s*/g, ' ');
+    note = null;
     paint();
     clearTimeout(timer);
     timer = setTimeout(sync, DRAFT_MS);
@@ -685,9 +688,13 @@ const DubTextPhone = (() => {
   function ready(event) {
     event.preventDefault();
     if (guard || !writing() || !draft) return;
-    if (!draft.ready && empty(draft.text)) return;
+    if (!draft.ready && empty(draft.text)) {
+      note = { text: t(plain(draft.text) ? 'finishIt' : 'empty'), loud: true };
+      paint();
+      return $('dublineText').focus();
+    }
     draft.ready = !draft.ready;
-    put($('dublineNote'), '');
+    note = null;
     paint();
     if (!draft.ready) $('dublineText').focus();
     else $('dublineText').blur();
@@ -698,13 +705,21 @@ const DubTextPhone = (() => {
   function useHint() {
     if (guard || !draft || draft.ready) return;
     const { hints } = state.dubMine;
-    $('dublineText').value = say(hints[hintIndex++ % hints.length]).replace(/…$/, ' ').slice(0, LINE_MAX);
-    typed();
+    const hint = say(hints[hintIndex++ % hints.length]);
+    // свой текст не трогаем, подсказку показываем рядом
+    if (draft.text.trim() && !empty(draft.text)) {
+      note = { text: t('start', { text: hint }) };
+      paint();
+    } else {
+      $('dublineText').value = hint.replace(/…$/, ' ').slice(0, LINE_MAX);
+      typed();
+    }
     $('dublineText').focus();
   }
 
   // ---------- касания ----------
   function trouble(name) { put($('dublineTrouble'), name && t(name)); }
+  const accepted = () => acked.ready && acked.text === draft.text;
   function settle() {
     clearTimeout(guard);
     guard = setTimeout(() => { guard = 0; paint(); }, TAP_GUARD_MS);
@@ -739,6 +754,12 @@ const DubTextPhone = (() => {
       sure = '';
       tap('blocked', block, 'dubPick', { block });
     }
+  }
+  function predict(event) {
+    const value = event.target.closest('button')?.dataset.guess;
+    if (!value || guard || !draft?.ready) return;
+    guess = { scene, value };
+    paint();
   }
   function remember() {
     if (guard || state?.dub?.phase !== 'premiere') return;
@@ -777,16 +798,20 @@ const DubTextPhone = (() => {
     if (dub.paused) return { name: 'paused', heading: t('paused'), lead: t('pausedLead') };
     if (['scene', 'write'].includes(phase)) {
       if (!mine.seated) return { name: 'seat', heading: t('seat'), lead: t('seatLead') };
-      return { name: 'write', form: true, heading: say(dub.scene.gap.task), lead: draft?.ready ? t('sent') : t('asks', { role: say(dub.scene.line.role), line: say(dub.scene.line.text) }) };
+      return { name: 'write', form: true, heading: say(dub.scene.gap.task), lead: draft?.ready ? t(accepted() ? 'sent' : 'sending') : t('asks', { role: say(dub.scene.line.role), line: say(dub.scene.line.text) }) };
     }
     if (phase === 'pick') return mine.options.length ? { name: 'pick', heading: t('pick') } : { name: 'nopick', heading: t('noPick'), lead: t('noPickLead') };
     if (phase === 'premiere') return { name: 'premiere', heading: t('version', dub.show), lead: t('watch'), mark: true };
     if (phase === 'vote') return { name: 'vote', heading: t('vote') };
-    if (phase === 'replay') return { name: 'replay', heading: t('replay'), lead: t('replayLead') };
+    if (phase === 'replay') return { name: 'replay', heading: t(dub.show.tie ? 'tie' : 'replay'), lead: t('replayLead') };
     if (phase === 'author') {
       if (!mine.seated) return { name: 'author', heading: t('watched') };
       const voted = mine.line === null ? '' : `${t('quote', { text: mine.line })}\n${t('votes', { count: mine.votes })}. `;
-      return { name: 'author', heading: t(mine.won ? 'wonTitle' : mine.line === null ? 'noLine' : 'lineTitle'), lead: voted + t('points', { count: mine.points }) };
+      const hoped = mine.line !== null && guess?.scene === `${dub.id}:${dub.number}` ? `\n${t('guessed', guess)}` : '';
+      const shared = mine.won && dub.result.winners.length > 1;
+      const title = mine.dropped ? 'gone' : mine.line === null ? 'noLine' : mine.won ? 'wonTitle' : 'lineTitle';
+      const team = { noLine: 'noLineTeam', wonTitle: 'wonTeam', lineTitle: 'lineTeam', gone: 'gone' }[title];
+      return { name: 'author', heading: t(shared ? 'tie' : mine.team && !mine.mine ? team : title), lead: voted + t('points', { count: mine.points }) + hoped };
     }
     if (phase === 'chorus') return { name: 'chorus', big: true, heading: dub.final.best?.text ?? '', lead: t(mine.inBest ? 'inBest' : 'chorus') };
     return { name: 'final', heading: mine.place ? t('place', mine) : t(mine.seated ? 'noPlace' : 'guest'), lead: `${mine.place ? `${t('points', { count: mine.points })}. ` : ''}${t('endLead')}` };
@@ -823,12 +848,25 @@ const DubTextPhone = (() => {
       field.setAttribute('aria-label', t('field'));
       if (field.value !== draft.text) field.value = draft.text;
       field.readOnly = draft.ready;
-      put($('dublineCount'), draft.ready ? t('saved') : `${draft.text.length}/${LINE_MAX}`);
+      const bare = plain(draft.text) && empty(draft.text);
+      const below = draft.ready ? { text: accepted() ? t('saved') : '' } : note ?? { text: bare ? t('finishIt') : '' };
+      put($('dublineNote'), below.text);
+      $('dublineNote').classList.toggle('is-calm', !below.loud);
+      put($('dublineCount'), draft.ready ? '' : `${draft.text.length}/${LINE_MAX}`);
       put($('dublineHint'), t('hint'));
       $('dublineHint').hidden = draft.ready;
       put($('dublineReady'), t(draft.ready ? 'edit' : 'ready'));
       $('dublineReady').classList.toggle('dubline-quiet', draft.ready);
-      $('dublineReady').disabled = Boolean(guard) || (!draft.ready && empty(draft.text));
+      // серая кнопка нажимается и объясняет, чего не хватает
+      $('dublineReady').disabled = Boolean(guard);
+      $('dublineReady').setAttribute('aria-disabled', String(!draft.ready && empty(draft.text)));
+    }
+    $('dublineGuess').hidden = !now.form || !draft.ready;
+    if (!$('dublineGuess').hidden) {
+      const value = guess?.scene === scene ? guess.value : null;
+      const label = Object.assign(document.createElement('p'), { textContent: t(mine.team ? 'guessTeam' : 'guess') });
+      $('dublineGuess').setAttribute('aria-label', label.textContent);
+      list($('dublineGuess'), [label, ...['0', '1', '2', '3+'].map(option => button(option, { guess: option }, { pressed: value === option }))]);
     }
 
     const picking = now.name === 'pick';
@@ -846,7 +884,7 @@ const DubTextPhone = (() => {
       list($('dublineOptions'), dub.versions.map(({ id, number, text }) => {
         const own = mine.closed.includes(id);
         const marked = mine.marks.includes(id);
-        const item = button(text, { version: id }, { number, pressed: vote === id, disabled: own, note: own ? t('own') : marked ? t('marked') : '' });
+        const item = button(text, { version: id }, { number, pressed: vote === id, disabled: own, note: own ? t(mine.team && mine.mine !== id ? 'ownTeam' : 'own') : marked ? t('marked') : '' });
         item.classList.toggle('is-marked', marked);
         return item;
       }));
@@ -880,7 +918,7 @@ const DubTextPhone = (() => {
       scene = nextScene;
       hintIndex = 0;
       draft = { text: mine.text, ready: mine.ready };
-      put($('dublineNote'), '');
+      note = null;
       acked = { ...draft };
     } else if (!writing()) draft = null;
     else if (!sending && !timer) {
@@ -902,7 +940,7 @@ const DubTextPhone = (() => {
     clearTimeout(sureTimer);
     timer = guard = 0;
     state = null;
-    draft = null;
+    draft = note = guess = null;
     scene = view = sure = '';
   }
 
@@ -916,6 +954,20 @@ const DubTextPhone = (() => {
       event.preventDefault();
       if (!draft?.ready) ready(event);
     };
+    // экранные клавиатуры android не всегда называют enter по имени
+    $('dublineText').onbeforeinput = event => {
+      if (!['insertLineBreak', 'insertParagraph'].includes(event.inputType)) return;
+      event.preventDefault();
+      if (!draft?.ready) ready(event);
+    };
+    $('dublineGuess').onclick = predict;
+    // в safari клавиатура меняет только видимую часть, media query её не замечает
+    const fit = () => {
+      const { height, scale } = window.visualViewport ?? { height: innerHeight, scale: 1 };
+      document.documentElement.toggleAttribute('data-dubline-short', height * scale < 380);
+    };
+    (window.visualViewport ?? window).addEventListener('resize', fit);
+    fit();
     $('dublineHint').onclick = useHint;
     $('dublineOptions').onclick = $('dublineTone').onclick = choose;
     $('dublineMark').onclick = remember;
