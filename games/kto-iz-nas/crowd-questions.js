@@ -216,7 +216,7 @@ const QUESTIONS = [
     options: [
       { ru: 'Сёрфинг', en: 'Surfing', kk: 'Серфинг' },
       { ru: 'Шахматы', en: 'Chess', kk: 'Шахмат' },
-      { ru: 'Вязание', en: 'Knitting', kk: 'Тоқыма' },
+      { ru: 'Вязание', en: 'Knitting', kk: 'Тоқу' },
       { ru: 'Хор', en: 'A choir', kk: 'Хор' },
     ],
   },
@@ -237,7 +237,7 @@ const QUESTIONS = [
       { ru: 'В космос', en: 'To space', kk: 'Ғарышқа' },
       { ru: 'В цирк', en: 'To the circus', kk: 'Циркке' },
       { ru: 'На море', en: 'To the beach', kk: 'Теңізге' },
-      { ru: 'На праздник', en: 'To a party', kk: 'Тойға' },
+      { ru: 'На праздник', en: 'To a party', kk: 'Мерекеге' },
     ],
   },
   {
@@ -375,7 +375,7 @@ const QUESTIONS = [
     text: { ru: 'Телефон сел, ты в очереди. Что сделаешь?', en: 'Your phone dies in a long line. What do you do?', kk: 'Кезекте телефон сөніп қалды. Не істейсің?' },
     options: [
       { ru: 'Посчитаю плитки', en: 'Count the tiles', kk: 'Плитка санаймын' },
-      { ru: 'Прочту вывески', en: 'Read the signs', kk: 'Жарнама оқимын' },
+      { ru: 'Прочту вывески', en: 'Read the signs', kk: 'Маңдайша оқимын' },
       { ru: 'Напою мелодию', en: 'Hum a tune', kk: 'Ән ыңылдаймын' },
       { ru: 'Сочиню сказку', en: 'Make up a story', kk: 'Ертегі шығарамын' },
     ],
@@ -467,7 +467,7 @@ const QUESTIONS = [
       { ru: 'День пледа', en: 'Blanket Day', kk: 'Көрпе күні' },
       { ru: 'День вафель', en: 'Waffle Day', kk: 'Вафли күні' },
       { ru: 'День луж', en: 'Puddle Day', kk: 'Шалшық күні' },
-      { ru: 'День тишины', en: 'Quiet Day', kk: 'Тыныштық күні' },
+      { ru: 'День пижамы', en: 'Pajama Day', kk: 'Пижама күні' },
     ],
   },
   {
@@ -527,7 +527,7 @@ const QUESTIONS = [
       { ru: 'Снегопад', en: 'Snowfall', kk: 'Жапалақ қар' },
       { ru: 'Туман', en: 'Thick fog', kk: 'Қою тұман' },
       { ru: 'Тёплый ветер', en: 'Warm breeze', kk: 'Жылы жел' },
-      { ru: 'Мелкий дождь', en: 'Light rain', kk: 'Ақ жаңбыр' },
+      { ru: 'Мелкий дождь', en: 'Light rain', kk: 'Майда жаңбыр' },
     ],
   },
   {
