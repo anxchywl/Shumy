@@ -24,19 +24,22 @@
 #drawRule { margin:.35rem 0 0; }
 #sketch :is(#drawRule, #drawMisses):has(~ .editable) { min-height:2.9em; }
 #drawMisses { margin:.35rem 0 0; line-height:1.45; font-weight:700; overflow-wrap:anywhere; }
-#drawActions { margin-top:.5rem; }
-#drawActions button { padding:.35rem .5rem; font-size:.95rem; }
+#drawActions { flex-wrap:nowrap; margin-top:.5rem; }
+#drawActions button { flex:1 1 auto; padding:.35rem; font-size:.9rem; line-height:1.15; overflow-wrap:normal; }
 #drawPapers { margin-top:.75rem; }
+@media (orientation:landscape) and (max-height:30rem) {
+  #sketch .sketch-board.editable { max-width:128vh; }
+}
 .draw-answers { display:grid; gap:.6rem; margin-top:1rem; }
 .draw-answers button, .draw-pages button { min-height:3.5rem; background:var(--surface); color:var(--text); overflow-wrap:anywhere; }
 #drawChoices button { min-height:5rem; font-size:1.25rem; }
 .draw-answers button[aria-pressed="true"], .draw-pages button[aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 0 0 2px var(--accent); }
 .draw-pages { display:grid; grid-template-columns:repeat(auto-fill, minmax(8.25rem, 1fr)); gap:.75rem; margin-top:1rem; }
-.draw-pages button { display:grid; align-content:start; gap:.25rem; padding:.5rem; text-align:left; }
+.draw-pages button { display:grid; align-content:start; gap:.25rem; padding:.4rem; text-align:left; font-size:.85rem; }
 .draw-pages button:disabled { opacity:1; }
 .draw-pages.single { grid-template-columns:minmax(0, 1fr); }
 .draw-pages .sketch-papers { gap:.35rem; }
-.draw-pages span { color:var(--muted); font-size:.9rem; font-weight:500; }
+.draw-pages span { color:var(--muted); font-size:.85rem; font-weight:500; }
 html[data-player-screen="sketch"] .brand,
 html[data-game-mode="draw"][data-player-screen="final"] .brand { display:inline-flex; align-items:center; min-height:44px; }
 
@@ -47,6 +50,11 @@ html[data-player-screen="sketch"][data-draw-keyboard] #sketch { animation:none; 
 
 /* tv */
 #sketchRound, #sketchClock { font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; overflow-wrap:anywhere; }
+[data-game-mode="draw"] #s-final :is(.podium, .rest, .title) { margin-top:.5rem; }
+[data-game-mode="draw"] #s-final .step .n { font-size:clamp(1rem, 2.8vh, 1.4rem); line-height:1.15; white-space:normal; overflow-wrap:anywhere; }
+[data-game-mode="draw"] #s-final .rest .pill { padding-block:.35rem; }
+[data-game-mode="draw"] #s-final .step-player { margin-bottom:.4rem; }
+[data-game-mode="draw"] #s-final .title { padding-block:.5rem; }
 [data-game-mode="draw"] #s-lobby .theme-switcher button { min-width:44px; min-height:44px; }
 [data-game-mode="draw"] #s-lobby .invite-link { font-size:clamp(1rem, 2.1vh, 1.5rem); }
 [data-game-mode="draw"] #s-lobby .more-games .game-tile-name,

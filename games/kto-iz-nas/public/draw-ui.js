@@ -222,9 +222,9 @@ GameModes.draw = (() => {
       drawClear: 'Очистить',
       drawPalette: 'Цвет кисти',
       drawColors: 'Чёрный,Красный,Жёлтый,Зелёный,Синий,Фиолетовый,Ластик',
-      drawThin: 'Тонкая кисть',
-      drawMedium: 'Средняя кисть',
-      drawThick: 'Толстая кисть',
+      drawThin: 'Тонкая',
+      drawMedium: 'Средняя',
+      drawThick: 'Толстая',
     },
     en: {
       roundDrawing: 'Round drawing',
@@ -320,6 +320,7 @@ GameModes.draw = (() => {
     },
   };
   const t = (locale, key) => hostText[locale][key];
+  const quoted = (text, locale) => locale === 'en' ? `“${text}”` : `«${text}»`;
   const joinNames = (names, locale) => locale === 'kk' ? names.join(' және ') : new Intl.ListFormat(locale).format(names);
   const listNames = (boards, locale) => joinNames(boards.map(board => board.name), locale);
 
@@ -437,7 +438,7 @@ GameModes.draw = (() => {
       : is('vote') ? t('sketchVote')
       : is('favorite') ? t(wall.length > 1 ? 'sketchFavorites' : 'sketchFavorite')
       : is('gallery') ? turn.pages.at(-1).word[locale]
-      : step === 'miss' ? (turn.miss ? `«${turn.miss}»` : t('sketchSuspense'))
+      : step === 'miss' ? (turn.miss ? quoted(turn.miss, locale) : t('sketchSuspense'))
       : step ? turn.word[locale]
       : byline;
     if ($('sketchTitle').textContent !== title) $('sketchTitle').textContent = title;
@@ -447,12 +448,13 @@ GameModes.draw = (() => {
     $('sketchNote').hidden = !note;
     $('sketchNote').textContent = note && t(note, { count: turn.voted, total: online });
 
+    const status = board => !drawing ? '' : away.includes(board) ? t('sketchOffline')
+      : !board.size && !sketchInk.includes(board.id) ? t('sketchStarting') : '';
     const shown = drawing || step || is('gallery') ? turn.boards : [];
     $('sketchPapers').hidden = !shown.length;
     showPapers($('sketchPapers'), shown.map(board => ({
       id: board.id,
-      caption: drawing && away.includes(board) ? t('sketchOffline')
-        : drawing && !board.size && !sketchInk.includes(board.id) ? t('sketchStarting')
+      caption: pair && status(board) ? status(board)
         : pair && points && turn.gained[board.artist] ? `${board.name} +${turn.gained[board.artist]}`
         : pair || is('gallery') ? board.name : '',
     })), events, t('roundDrawing'));
@@ -480,8 +482,8 @@ GameModes.draw = (() => {
     }).join('') + (scored.length > visible ? `<span>${esc(t('sketchMore', { count: scored.length - visible }))}</span>` : '');
     const reactions = drawing ? turn.reactions.map((count, index) => ({ count, text: REACTIONS[locale][index] })).filter(({ count }) => count) : [];
     $('sketchReactions').innerHTML = reactions.map(({ count, text }) => `<li>${esc(text)}${count > 1 ? ` ×${count}` : ''}</li>`).join('');
-    $('sketchNext').hidden = !points;
-    $('sketchNext').textContent = !points ? '' : turn.next
+    // next to a single canvas the news goes aside, a caption would resize the drawing
+    $('sketchNext').textContent = drawing && !pair ? status(turn.boards[0]) : !points ? '' : turn.next
       ? t(turn.next.length > 1 ? 'sketchNextPair' : 'sketchNext', { name: joinNames(turn.next, locale) }) : t('sketchToGallery');
 
     $('sketchAdvance').hidden = !canAdvance(S);
@@ -502,7 +504,7 @@ GameModes.draw = (() => {
   function finalNote(S) {
     const favorites = S.drawing?.favorites ?? [];
     if (!favorites.length) return '';
-    return host.t('sketchFavoriteNote', { turns: favorites.map(({ word, boards }) => `«${word[host.locale]}», ${listNames(boards, host.locale)}`).join(' · ') });
+    return host.t('sketchFavoriteNote', { turns: favorites.map(({ word, boards }) => `${quoted(word[host.locale], host.locale)}, ${listNames(boards, host.locale)}`).join(' · ') });
   }
 
   function initHost(options) {
@@ -643,12 +645,12 @@ GameModes.draw = (() => {
     const byline = t(turn.boards.length > 1 ? 'drawByPair' : 'drawBy', { name: listNames(turn.boards, locale) });
     const heading = is('wait') ? t('drawWait')
       : picks.length ? t('drawPick')
-      : upcoming ? (upcoming.word ? `«${upcoming.word[locale]}»` : t('drawPartnerPicks', { name: upcoming.chooser }))
+      : upcoming ? (upcoming.word ? quoted(upcoming.word[locale], locale) : t('drawPartnerPicks', { name: upcoming.chooser }))
       : is('favorite') ? t(pages.length > 1 ? 'drawFavorites' : 'drawFavorite')
       : voting ? t(canVote ? 'drawGallery' : 'drawGalleryPair')
       : step === 'miss' ? t('drawRevealWait')
       : step ? t('drawRevealed', { word: turn.word[locale] })
-      : artist ? `«${mine.word[locale]}»`
+      : artist ? quoted(mine.word[locale], locale)
       : solved ? t('drawSolved', { gain: mine.gain })
       : byline;
     if ($('drawHeading').textContent !== heading) $('drawHeading').textContent = heading;
@@ -658,10 +660,10 @@ GameModes.draw = (() => {
     const rule = is('wait') ? 'drawWaitRule'
       : upcoming ? (upcoming.chooser ? 'drawSoonPair' : 'drawSoonRule')
       : is('intro') ? 'drawIntroRule'
-      : artist ? (!connected ? 'drawOffline' : mine.inkSession ? 'drawRule' : 'drawOtherDevice')
+      : artist ? (!connected ? 'drawOffline' : !mine.inkSession ? 'drawOtherDevice' : drawFull ? 'drawFull' : 'drawRule')
       : solved ? (misses.length ? 'drawPickMiss' : 'drawReact')
       : canVote ? (mine.vote ? 'drawVoted' : 'drawGalleryRule') : '';
-    const heard = artist && connected ? recentMisses(misses) : '';
+    const heard = artist && connected && !drawFull ? recentMisses(misses, locale) : '';
     $('drawRule').hidden = !rule || Boolean(heard);
     $('drawRule').textContent = rule && t(rule);
 
@@ -697,7 +699,6 @@ GameModes.draw = (() => {
     fitGuessKeyboard();
     const feedback = !connected ? (guessing ? 'drawGuessOffline' : artist ? '' : 'connectionLost')
       : step === 'points' ? (own || turn.gained[me.id] ? 'drawScore' : '')
-      : artist && drawFull ? 'drawFull'
       : guessing ? (guessPending ? 'drawSending' : guessFeedback)
       : '';
     const status = feedback && t(feedback, { gain: turn.gained?.[me.id] ?? 0 });
@@ -706,10 +707,10 @@ GameModes.draw = (() => {
   }
 
   // the newest go first, two lines above the canvas is all they get, so it never jumps under a finger
-  function recentMisses(misses) {
+  function recentMisses(misses, locale) {
     let line = '';
     for (const miss of [...misses].reverse()) {
-      const longer = line ? `${line}, «${miss}»` : `«${miss}»`;
+      const longer = line ? `${line}, ${quoted(miss, locale)}` : quoted(miss, locale);
       if (line && longer.length > 45) break;
       line = longer;
     }
