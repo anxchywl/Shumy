@@ -113,7 +113,6 @@ function createRoom(code) {
     const { phase, round, totalRounds, remainingMs = 0 } = progress();
     const list = [...players.values()].map(p => ({
       id: p.id, name: p.name, color: p.color, avatar: p.avatar, score: p.score, online: p.online,
-      voted: modes.vote.hasVoted(p.id), timesPicked: p.timesPicked,
     }));
     const state = {
       // clients drop a snapshot that arrives after a newer one
@@ -221,7 +220,7 @@ function createRoom(code) {
     game.totalRounds = totalRounds;
     game.anonymous = anonymous;
     game.mode = mode;
-    for (const p of players.values()) { p.score = 0; p.timesPicked = 0; }
+    for (const p of players.values()) p.score = 0;
     if (keepGuests) return;
     // drop players that left while in lobby
     for (const [pid, id] of sessions) {
@@ -256,7 +255,7 @@ function createRoom(code) {
         // the avatar body colour becomes the player colour used by dots and bars
         const avatar = generateAvatar({ taken: [...players.values()].map(x => x.avatar) });
         const color = AVATARS.palette[avatar.color];
-        p = { id: randomUUID(), name: '', color, avatar, score: 0, online: [...clients].some(c => c.pid === pid), timesPicked: 0 };
+        p = { id: randomUUID(), name: '', color, avatar, score: 0, online: [...clients].some(c => c.pid === pid) };
         players.set(p.id, p);
         sessions.set(pid, p.id);
       }
@@ -286,7 +285,7 @@ function createRoom(code) {
         resetGame(true);
         return next() ?? { ok: true };
       }
-      const advanced = modes[game.mode]?.advance?.({ phase, round, turnId });
+      const advanced = modes[game.mode]?.advance?.({ phase, turnId });
       if (advanced) return advanced;
       if (phase === undefined || (phase === now.phase && round === now.round)) return next() ?? { ok: true };
       return { ok: true };
