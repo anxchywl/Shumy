@@ -82,7 +82,7 @@ function createVote({ players, changed }) {
       id: randomUUID(), version: 0, phase: '', number: 0, question: null, names: [], rested: [], leaders: [], named: new Map(),
       swaps: 0, swapsBy: new Map(), askedAt: 0, votes: new Map(), counted: new Set(), deals: new Map(), present: new Set(),
       result: null, replies: new Map(), replyGuesses: new Map(), replyEndsAt: 0,
-      scores: new Map(), scoredRounds: 0, deeds: new Map(), waited: false, final: null, next: null, timer: null, ticker: null, endsAt: 0,
+      scores: new Map(), misses: new Map(), scoredRounds: 0, deeds: new Map(), waited: false, final: null, next: null, timer: null, ticker: null, endsAt: 0,
     };
     for (const player of players.values()) player.score = 0;
     openRound();
@@ -160,9 +160,13 @@ function createVote({ players, changed }) {
     game.leaders = kind === 'split' ? [] : leaders.map(({ id }) => id);
     game.result = { kind, leaders: kind === 'split' ? [] : leaders };
     for (const id of game.votes.keys()) if (!game.scores.has(id)) game.scores.set(id, 0);
-    if (kind !== 'split') {
+    // при ничьей очков нет: почти все попали, и места выдали бы остальных
+    if (kind === 'one') {
       game.scoredRounds += 1;
-      for (const [id, target] of game.votes) if (game.leaders.includes(target)) game.scores.set(id, game.scores.get(id) + 1);
+      for (const [id, target] of game.votes) {
+        const column = game.leaders.includes(target) ? game.scores : game.misses;
+        column.set(id, (column.get(id) ?? 0) + 1);
+      }
     }
     enter('name', SECONDS.name, kind === 'split' ? toResult : toReply);
   }
@@ -200,8 +204,10 @@ function createVote({ players, changed }) {
   }
 
   // ---------- конец ----------
+  // все попадания или все промахи раскрыли бы каждый голос человека, тогда мест нет ни у кого
+  const mixed = id => Boolean(game.scores.get(id)) === Boolean(game.misses.get(id));
   function toFinal() {
-    const counted = game.scoredRounds >= MIN_SCORED_ROUNDS;
+    const counted = game.scoredRounds >= MIN_SCORED_ROUNDS && [...game.scores.keys()].every(id => !players.has(id) || mixed(id));
     const ranked = counted ? [...game.scores].filter(([id, score]) => score > 0 && players.has(id)).sort((a, b) => b[1] - a[1]) : [];
     let place = 0;
     const places = ranked.map(([id, score], index) => {

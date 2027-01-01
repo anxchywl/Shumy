@@ -72,7 +72,9 @@ function party(t, count, { start = true, deck } = {}) {
     names: () => vote().names.map(({ id }) => guests.findIndex(guest => guest.id === id)),
     playRound(leaders = names => [names[0]]) {
       const picked = leaders(game.names());
-      game.round(guests.map((_, index) => picked[index % picked.length]));
+      // мимо голосует каждый четвёртый, по очереди: без промахов мест не будет
+      const other = game.names().find(name => !picked.includes(name));
+      game.round(guests.map((_, index) => picked.length === 1 && (index + vote().number) % 4 === 0 ? other : picked[index % picked.length]));
       game.finishRound();
       return picked;
     },
@@ -103,7 +105,7 @@ for (const size of [4, 6, 14]) {
     assert.ok(game.vote().final.places.every(({ place }) => place === 1));
     game.tick(SECONDS.place * 3);
     assert.equal(game.vote().final.done, true);
-    assert.deepEqual(game.guests.map(guest => guest.mine().final.score), game.guests.map(() => 8));
+    assert.deepEqual(game.guests.map(guest => guest.mine().final.score), game.guests.map(() => 6));
     assert.equal(game.tv.state().phase, 'vote');
     assert.ok(game.tv.raw.every(data => JSON.parse(data).players.every(({ score }) => score === 0)));
     const old = game.vote();
@@ -194,7 +196,8 @@ test('the voting author is absent from every foreign snapshot of a whole party',
     game.toVote();
     const targets = [names[0], names[0], names[0], names[1], names[2]];
     game.guests.forEach((guest, index) => {
-      assert.equal(game.as(guest, 'vote', { target: game.guests[targets[index]].id }).choice, game.guests[targets[index]].id);
+      const target = game.guests[targets[(index + number) % 5]].id;
+      assert.equal(game.as(guest, 'vote', { target }).choice, target);
       game.as(guest, 'voteGuess', { guess: true });
     });
     game.tick(2);
@@ -222,7 +225,7 @@ test('the voting author is absent from every foreign snapshot of a whole party',
     assert.equal(Boolean(voteMine), Boolean(selfId));
   }
   // суммы разошлись, но видны только своему телефону
-  assert.deepEqual(game.guests.map(guest => guest.mine().final.score), [8, 8, 8, 0, 0]);
+  assert.deepEqual(game.guests.map(guest => guest.mine().final.score), [6, 5, 4, 4, 5]);
 });
 
 test('the counter moves once a second and counts the same people on both sides', t => {
@@ -554,15 +557,41 @@ test('places need three scored rounds, equal scores share a place', t => {
   const game = party(t, 5);
   for (let number = 0; number < 8; number++) {
     const [a, b] = game.names();
-    if (number < 3) game.round([a, a, a, b, b]);
+    if (number < 3) game.round([[a, a, a, b, b], [b, a, a, a, b], [a, b, b, a, a]][number]);
     else game.round([a, null, null, null, null]);
     game.finishRound();
   }
   game.tick(SECONDS.place);
-  assert.deepEqual(game.vote().final.places, [0, 1, 2].map(index => ({ id: game.guests[index].id, place: 1 })));
+  assert.deepEqual(game.vote().final.places, [0, 1, 2, 3].map(index => ({ id: game.guests[index].id, place: 1 })));
   game.tick(SECONDS.place);
-  assert.deepEqual([game.guests[0].mine().final.place, game.guests[0].mine().final.score], [1, 3]);
-  assert.deepEqual([game.guests[4].mine().final.place, game.guests[4].mine().final.score], [null, 0]);
+  assert.deepEqual([game.guests[0].mine().final.place, game.guests[0].mine().final.score], [1, 2]);
+  assert.deepEqual([game.guests[4].mine().final.place, game.guests[4].mine().final.score], [5, 1]);
+});
+
+test('places stay hidden when somebody only hit or only missed', t => {
+  for (const [count, votes] of [[4], [5, (a, b, number) => [a, a, a, number % 2 ? a : b, number % 2 ? b : a]], [5, (a, b, number) => [b, number % 2 ? a : b, a, a, a]]]) {
+    const game = party(t, count);
+    for (let number = 0; number < 8; number++) {
+      const [a, b, c] = game.names();
+      if (count === 4) game.round(number < 3 ? [a, a, b, c] : [a, a, null, null]);
+      else game.round(votes(a, b, number));
+      game.finishRound();
+    }
+    assert.deepEqual([game.vote().final.places, game.vote().final.steps, game.vote().final.done], [[], ['deeds'], true]);
+    assert.ok(game.guests.every(guest => !guest.mine().final.counted && guest.mine().final.score === null && guest.mine().final.place === null));
+    t.mock.timers.reset();
+  }
+});
+
+test('a tie gives no points and does not count for places', t => {
+  const game = party(t, 5);
+  for (let number = 0; number < 8; number++) {
+    const [a, b, c] = game.names();
+    game.round([a, a, b, b, c].map((_, index, list) => list[(index + number) % 5]));
+    assert.equal(game.vote().phase, 'suspense');
+    game.finishRound();
+  }
+  assert.deepEqual(game.vote().final.places, []);
 });
 
 test('two scored rounds are too few for places', t => {
@@ -657,7 +686,7 @@ test('no timer outlives the room in any phase', t => {
     };
     globalThis.clearTimeout = timer => { active.delete(timer); mocked.clearTimeout(timer); };
     for (let step = 0; step < 200 && game.vote().phase !== stopAt; step++) {
-      if (game.vote().phase === 'vote') game.guests.forEach(guest => game.as(guest, 'vote', { target: game.vote().names[0].id }));
+      if (game.vote().phase === 'vote') game.guests.forEach((guest, index) => game.as(guest, 'vote', { target: game.vote().names[(index + game.vote().number) % 4 ? 0 : 1].id }));
       if (game.vote().phase === 'result' && stopAt === 'wait') game.guests[3].close();
       game.tick(1);
     }
