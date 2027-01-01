@@ -671,3 +671,29 @@ test('no timer outlives the room in any phase', t => {
     Object.assign(globalThis, real);
   }
 });
+
+test('only known values are accepted in every field', t => {
+  const game = party(t, 4, { start: false });
+  const values = [null, 0, '', 'nope', 'toString', '__proto__', [], ['work'], {}, JSON.parse('{"toString":1,"valueOf":1}'), 'x'.repeat(9000)];
+  for (const voteDeck of values) assert.ok(game.room.actions.settings({ voteDeck }).error);
+  assert.equal(game.tv.state().voteDeck, 'work');
+  game.begin();
+  for (const phase of ['question', 'vote', 'suspense', 'name', 'reply', 'result']) {
+    assert.equal(game.vote().phase, phase);
+    const before = game.vote().version;
+    for (const value of values) {
+      for (const action of ['vote', 'voteSwap', 'voteGuess', 'voteReply', 'voteOnly']) {
+        for (const field of ['round', 'v', 'pid']) game.as(game.guests[0], action, { target: game.guests[0].id, guess: true, admit: true, on: false, [field]: value });
+      }
+      assert.ok(game.as(game.guests[0], 'vote', { target: value }).error);
+      assert.ok(game.as(game.guests[0], 'voteGuess', { guess: value }).error);
+      assert.ok(game.as(game.guests[0], 'voteReply', { admit: value }).error);
+      assert.ok(game.as(game.guests[0], 'voteOnly', { on: value }).error);
+      for (const action of ['voteAdvance', 'voteNext']) for (const field of ['round', 'v']) assert.equal(game.act(action, { [field]: value }).ok, true);
+    }
+    assert.equal(game.vote().version, before);
+    if (phase === 'question') game.toVote();
+    else if (phase === 'vote') game.cast([0, 0, 0, 0]);
+    else if (phase !== 'result') game.tick(SECONDS[phase]);
+  }
+});

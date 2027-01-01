@@ -352,7 +352,7 @@ function createVote({ players, changed }) {
     versioned: true, availability, start, stop, presenceChanged, playerActions, hostActions, publicState, privateState,
     configure({ voteDeck }) {
       if (voteDeck === undefined) return null;
-      if (!Object.hasOwn(DECKS, voteDeck)) return error('Нет такой колоды', 400);
+      if (typeof voteDeck !== 'string' || !Object.hasOwn(DECKS, voteDeck)) return error('Нет такой колоды', 400);
       deck = voteDeck;
       return null;
     },
