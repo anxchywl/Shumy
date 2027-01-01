@@ -101,8 +101,9 @@ function clean(text) {
   return value.length <= TEXT_MAX && /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(value) ? value : null;
 }
 
-// короткая тема ловится только с настоящим окончанием, иначе «гора» запретит «город», а «бал» запретит «балкон»
-const RU_TAIL = '(?:а|я|о|е|у|ю|ы|и|ь|й|ой|ей|ом|ем|ою|ею|ью|ам|ям|ами|ями|ах|ях|ов|ев|(?:н|ск|к|ик|ов|ев|ин|енн)\\p{L}*)?$';
+// короткая тема ловится только с настоящим окончанием, иначе «гора» запретит «город», «мёд» запретит «медведь», а «бал» запретит «балкон»
+const SOFTENED = { г: 'ж', к: 'ч', х: 'ш', ц: 'ч' };
+const RU_TAIL = '(?:а|я|о|е|у|ю|ы|и|ь|й|ой|ей|ом|ем|ою|ею|ью|ам|ям|ами|ями|ах|ях|ов|ев|ок|ек|ик(?:а|у|е|и|ом|ов|ам|ами|ах)?|н(?:[аоыу]\\p{L}{1,2}|ик\\p{L}*|иц\\p{L}*)|(?:ск|к|ов|ев|ин|енн)\\p{L}*)?$';
 const KK_TAIL = '(?:лар|лер|дар|дер|тар|тер)?(?:ым|ім|ың|ің|сы|сі|ы|і|м|ң)?(?:[дтн][ыі]ң|[дтн][ыі]|н|ға|ге|қа|ке|на|не|[дт][ае]н?|н[ае]н|[мпб]ен)?(?:л[ыі]|[дт][ае]й|[дт]ағы|[дт]егі)?$';
 function topicForms(word, locale) {
   const forms = [];
@@ -112,10 +113,12 @@ function topicForms(word, locale) {
     if (word.length > 3 && /[кқп]$/.test(word)) forms.push(word.slice(0, -1) + { к: 'г', қ: 'ғ', п: 'б' }[word.at(-1)]);
   } else {
     const stem = word.length > 3 ? word.replace(/[аеиоуыэюяьй]$/, '') : word;
-    forms.push(word.length === 3 || stem.length > 3 ? stem : stem + RU_TAIL);
-    if (/^\p{L}{3,}к[аио]$/u.test(word)) forms.push(`${word.slice(0, -2)}(?:ч|ек|ок|ечк|очк|ечн|очн)`);
+    if (!/^\p{L}{2}й$/u.test(word)) forms.push(stem.length > 3 ? stem : stem + RU_TAIL);
+    // снег и снежок, река и речка, птица и птичка
+    if (stem.length > 2 && SOFTENED[stem.at(-1)]) forms.push(`${stem.slice(0, -1)}${SOFTENED[stem.at(-1)]}(?:ок|ек|к|н|ник|ищ)(?:\\p{L}{0,3})$`);
+    if (/^\p{L}{3,}к[аио]$/u.test(word)) forms.push(`${word.slice(0, -2)}(?:ч|ек|ок|ечк|очк|ечн|очн|ач)`);
     if (/^\p{L}{3,}[ео][кц]$/u.test(word)) forms.push(`${word.slice(0, -2)}(?:${word.at(-1)}|оч|еч)`);
-    if (/й$/.test(word)) forms.push(`${word.slice(0, -1)}(?:я|ю|е|ем|и|ев|ям|ями|ях)$`);
+    if (/й$/.test(word)) forms.push(`${word.slice(0, -1)}(?:й|я|ю|е|ем|и|ев|ям|ями|ях|ек|йн\\p{L}*)$`);
   }
   return forms;
 }
@@ -124,9 +127,10 @@ function namesTopic(text, topic) {
   const tokens = plain.split(' ');
   const mixed = tokens.filter(word => /[a-z]/.test(word) && /[а-я]/.test(word)).map(word => swap(word, LATIN, CYRILLIC));
   const glued = plain.replaceAll(' ', '');
+  const spelled = (plain.match(/(?<!\p{L})\p{L}(?: \p{L}(?!\p{L}))+/gu) ?? []).map(run => run.replaceAll(' ', ''));
   return LOCALES.some(locale => words(topic[locale]).split(' ').some(word => topicForms(word, locale).some(form => {
     const pattern = new RegExp(`^${form}`, 'u');
-    return [...tokens, ...mixed, ...(word.length > 4 ? [glued] : [])].some(token => pattern.test(token));
+    return [...tokens, ...mixed, ...spelled, ...(word.length > 4 ? [glued] : [])].some(token => pattern.test(token));
   })));
 }
 

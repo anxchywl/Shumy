@@ -207,7 +207,7 @@ test('nothing tells the impostor apart before the reveal', t => {
     const free = players.every(guest => !namesTopic(other(guest).ru, guest.mine().topic));
     if (free && circle === 1) assert.deepEqual(same('impostorClue', guest => ({ text: other(guest).ru })), { ok: true });
     same('impostorDraft', guest => ({ text: other(guest).ru }));
-    assert.deepEqual(same('impostorClue', guest => ({ text: `намёк ${guest.id.slice(0, 8)} ${circle}` })), { ok: true });
+    assert.deepEqual(same('impostorClue', guest => ({ text: `намёк ${players.indexOf(guest) + 1} ${circle}` })), { ok: true });
     compare();
     while (game.round().phase !== (circle === 1 ? 'clue' : 'vote') || game.round().circle !== 2) {
       game.tick(.5);
@@ -264,12 +264,12 @@ test('reviewers never see their own clue and both have to hide it', t => {
   toRound(game);
   const [watcher] = game.watching();
   game.until('clue', 1);
-  for (const guest of game.playing()) game.write(guest, `от ${guest.id.slice(0, 8)}`);
+  for (const guest of game.playing()) game.write(guest, `от № ${game.round().people.findIndex(({ id }) => id === guest.id) + 1}`);
   game.until('review');
   assert.equal(watcher.mine().tasks.length, 2);
   const seen = new Map();
   for (const guest of game.guests) for (const { id, text } of guest.mine().tasks) {
-    assert.notEqual(text, `от ${guest.id.slice(0, 8)}`);
+    assert.notEqual(text, `от № ${game.round().people.findIndex(({ id }) => id === guest.id) + 1}`);
     seen.set(id, [...seen.get(id) ?? [], guest]);
   }
   assert.equal(seen.size, 12);
@@ -288,11 +288,11 @@ test('the host hides a clue even after the card has gone, its text leaves the sn
   const game = setup(t, 4);
   toRound(game);
   game.until('clue', 1);
-  for (const guest of game.playing()) game.write(guest, `от ${guest.id.slice(0, 8)}`);
+  for (const guest of game.playing()) game.write(guest, `от № ${game.round().people.findIndex(({ id }) => id === guest.id) + 1}`);
   game.until('show');
   const { id, text } = game.round().card;
   const v = game.round().version;
-  const unseen = game.round().people.map(({ id: person }) => `от ${person.slice(0, 8)}`).filter(line => line !== text);
+  const unseen = game.round().people.map(({ id: person }) => `от № ${game.round().people.findIndex(({ id }) => id === person) + 1}`).filter(line => line !== text);
   for (const line of unseen) assert.ok(!JSON.stringify(game.host.state()).includes(line));
   game.tick(SECONDS.card);
   assert.equal(game.act('impostorHide', null, { v, clue: id, hidden: true }).ok, true);
@@ -741,12 +741,14 @@ test('a player can lose the connection in any phase and the party still ends', t
 });
 
 test('own topic is caught in any form, ordinary words are spared', () => {
-  const topic = name => PAIRS.flatMap(({ a, b }) => [a, b]).find(({ ru }) => ru === name) ?? TRIAL.topic;
+  const topic = name => PAIRS.flatMap(({ a, b }) => [a, b]).find(({ ru }) => ru === name) ?? (name === 'компот' ? TRIAL.topic : assert.fail(name));
   for (const [name, text] of [['компот', 'компота'], ['компот', 'Компотный!'], ['компот', 'ком-пот'], ['компот', 'кoмпoт'], ['компот', 'fruit'], ['кошка', 'две кошки'], ['кошка', 'кошек'],
-    ['кошка', 'мысығы'], ['кошка', 'cats'], ['гора', 'горный'], ['река', 'рекой'], ['чай', 'чая'], ['подарок', 'подарки'], ['ёж', 'ежик'], ['носки', 'носок'], ['мёд', 'медовый'], ['мёд', 'балды']]) {
+    ['кошка', 'мысығы'], ['кошка', 'cats'], ['гора', 'горный'], ['река', 'рекой'], ['чай', 'чая'], ['подарок', 'подарки'], ['ёж', 'ежик'], ['носки', 'носок'], ['мёд', 'медовый'], ['мёд', 'мёда'], ['лес', 'лесной'], ['лес', 'лесок'], ['река', 'речка'], ['птица', 'птичка'], ['птица', 'птиц'], ['снег', 'снежок'], ['снег', 'снежный'], ['чай', 'чаёк'], ['чай', 'чайник'],
+    ['лук', 'лучок'], ['лук', 'луком'], ['зонт', 'з о н т'], ['зонт', 'это з-о-н-т'], ['зонт', 'зонтик'], ['мёд', 'балды']]) {
     assert.equal(namesTopic(text, topic(name)), true, `${name}: ${text}`);
   }
-  for (const [name, text] of [['компот', 'компас'], ['кошка', 'мышка'], ['гора', 'город'], ['река', 'рекорд'], ['чай', 'случай'], ['чай', 'team'], ['мёд', 'балкон'], ['ёж', 'ежедневно'], ['луна', 'айва'], ['кошка', 'catch']]) {
+  for (const [name, text] of [['компот', 'компас'], ['кошка', 'мышка'], ['гора', 'город'], ['река', 'рекорд'], ['чай', 'случай'], ['чай', 'team'], ['мёд', 'балкон'], ['мёд', 'медведь'], ['мёд', 'медленно'], ['мёд', 'медицина'], ['лес', 'лестница'], ['лес', 'лесть'], ['фен', 'феникс'], ['тень', 'теннис'], ['лук', 'лучше'], ['лук', 'случай'], ['река', 'речь'], ['река', 'реклама'], ['зонт', 'зона'],
+    ['чай', 'чайка'], ['ёж', 'ежедневно'], ['луна', 'айва'], ['кошка', 'catch']]) {
     assert.equal(namesTopic(text, topic(name)), false, `${name}: ${text}`);
   }
   for (const { a, b } of PAIRS) for (const item of [a, b]) for (const locale of LOCALES) assert.equal(namesTopic(item[locale], item), true);
