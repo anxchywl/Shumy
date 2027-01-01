@@ -200,7 +200,8 @@ const EVERYDAY = {
     globes glosses grasses groves hooker hover martial martin money pains panama pants places planes plant pointer printed rabbit racket roots scars
     seating shade shakes shapes shares shear shock sinking sleeping slider slower spade spark speaker stakes states sticking straps suffer tablet tales touches trailer traitor wales weight`,
   kk: `керек саған қарап тамақ қабат қайғы түркі қолға келесі қалаға күшін баланың балаға балалар суретті құнды тиімді қараған қарыз түрік тауып аллаға қайын
-    керемет қайың түскі түтін бағаның қастық атағы күдік сиқырлы қисық қантты қоңыз қақпаға қалтаға қаймақ бұқара салат аспан алматы шалғы маманы қарақат арадағы`,
+    керемет қайың түскі түтін бағаның қастық атағы күдік сиқырлы қисық қантты қоңыз қақпаға қалтаға қаймақ бұқара салат аспан алматы шалғы маманы қарақат арадағы
+    ешкімге пайда қалақ қалмақ басқаша жүгіріп шамамен екіге ананың атаның жырла кеңес кеттің`,
 };
 
 test('words of the deck and everyday words never stand for another card', () => {
