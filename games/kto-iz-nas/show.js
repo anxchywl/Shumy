@@ -2,7 +2,7 @@ const { randomUUID } = require('crypto');
 const { WARMUPS, WORDS } = require('./show-words');
 
 // все секунды партии здесь, их поправит живой плейтест
-const SECONDS = { call: 12, exit: 8, act: 60, result: 12, final: 15, empty: 5, away: 10 };
+const SECONDS = { call: 12, exit: 8, act: 60, result: 12, final: 15, empty: 5, away: 10, few: 5, ready: 5 };
 const MAX_TURNS = 6;
 const TURN_WORDS = 12;
 const PAIR_FROM = 6;
@@ -12,15 +12,53 @@ const MAX_TEXT = 60;
 
 const normalize = value => value.normalize('NFKC').toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-// корни проверяются от начала слова: «ебать» грубое, а «себет», «себу» и «Себастьян» нет
+// корни ищем только с начала слова, иначе пострадают «хлебать» и «оскорблять»
 const RUDE = [
-  /^(?:на|по|до|за|ни|о|от|рас|у|вы|при|пере|под)?ху[йеяию]/, /^(?:вы|до|за|на|об|от|отъ|под|пере|при|про|раз|разъ|съ|у|долбо)?еб(?:а|л|у|и|ы|о|н|ен)/,
-  /^(?:рас|с|за|на|от|о|в|до|при)?пизд/, /^бля(?:$|д|т)/, /^муд(?:ак|ач|ил|озвон)/, /^сук(?:а|и|у|ой|ин)$/, /^суч(?:ка|ара)$/, /^г[ао]ндон/, /^пид[ао]р/,
-  /^залуп/, /^манд(?:а|ы|у|ой)$/, /^шлюх/, /^говн/, /^дерьм/, /^жоп(?:$|а|у|ы|е|к)/, /^(?:по|на|за)?дроч/, /^трах(?:а|н)/,
-  /^(?:mother)?fuck/, /^(?:bull)?shit(?:$|s|t|head)/, /^bitch/, /^cunt/, /^dick(?:s|heads?)?$/, /^cocksuck/, /^(?:ass|arse)holes?$/, /^puss(?:y|ies)$/, /^whore/, /^slut/, /^nigg(?:er|a)/, /^faggot/,
-  /^қотақ/, /^көт(?:$|іңді|іңе|ке$)/, /^боқ(?:$|тан|ты)/, /^сік(?:$|тір|ей)/, /^сіг(?:ей|ем|у|іп)/, /^амың/, /^жәлеп/, /^шешеңді$/,
+  '(?:на|по|о|а|ни|до|за)?ху(?:й|е|я|ю|и)\\p{L}*', '(?:на|по)?хер(?:а|у|ом|ня|ни|ню|ово)?',
+  // «с» только с твёрдым знаком: «себет» и «Себастьян» ни при чём
+  '(?:(?:от|вы|за|на|у|до|раз|об|под|при|про|пере|по)[ъь]?|[св][ъь])?еб(?:а|у|л|н|ет|ешь|и)\\p{L}*',
+  '(?:до|за|въ|подъ|разъ)?еб', 'долбоеб\\p{L}*', 'сцук(?:а|и|у|ой)', 'suka', 'blyat\\p{L}*', 'pizd\\p{L}*', 'ass(?:es)?',
+  'бля(?:[дт]\\p{L}*)?', '\\p{L}*пизд\\p{L}*', 'муда[кч]\\p{L}*', 'мудил\\p{L}*', 'залуп\\p{L}*',
+  'пид[оа]р\\p{L}*', 'гандон\\p{L}*', 'шлюх\\p{L}*', '(?:на|по|за|от)?дроч\\p{L}*', 'порн(?:о|ух)\\p{L}*',
+  'ниггер\\p{L}*', 'сук(?:а|и|у|ой)', 'сучк(?:а|у|ой)', 'говн(?:о|а|у|ом|е)', 'говнюк\\p{L}*', 'жоп(?:а|ы|у|е|ой)', 'жид(?:ы|а|ов|у)?', 'хач(?:и|а|ей|у)?',
+  '(?:mother)?fuck\\p{L}*', '(?:bull)?shit(?:s|ty|head)?', 'cunts?', 'bitch(?:es|y)?', 'whores?', 'sluts?', 'assholes?',
+  '(?<!moby )dicks?(?! tracy)', 'dickheads?', 'cocks?', 'cocksuckers?', 'wank(?:er|ers|ing)?', 'pussy(?! willow)', 'nigg(?:er|a)s?', 'fagg?ots?', 'porn\\p{L}*',
+  '[кқ]ота[кқ]\\p{L}*', 'көт(?:ің|і|ім|ке)?', 'сіг(?:у|ем|ей|іп|іс)\\p{L}*', 'жәлеп\\p{L}*', 'с[иі]кт[иі]р\\p{L}*',
 ];
-const isRude = text => normalize(text).split(' ').some(word => RUDE.some(root => root.test(word)));
+const RUDE_WORD = new RegExp(`(?<!\\p{L})(?:${RUDE.join('|')})(?!\\p{L})`, 'u');
+
+// буквы, спрятанные за звёздочкой: «х*й», «f*ck»
+const STARRED = /(?<!\p{L})(?:х[*#@]+[йяею]|бл[*#@]+[тд]ь|п[*#@]+зд|с[*#@]+ка(?!\p{L})|f[*#@]+ck|sh[*#@]+t(?!\p{L}))/iu;
+
+// буквы, которыми подменяют друг друга, и цифры вместо букв
+const LATIN = 'aeopcxykmthudbzsl', CYRILLIC = 'аеорсхукмтнудбзсл';
+const DIGITS = '01346', DIGITS_CYRILLIC = 'оізчб', DIGITS_LATIN = 'oieab';
+const swap = (word, from, to) => [...word].map(letter => to[from.indexOf(letter)] ?? letter).join('');
+
+const words = text => text.normalize('NFKC').toLowerCase().replaceAll('ё', 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+// «х у й» и «ху й» дописываем в конец слитно; «сук и ветка» не трогаем, «и» само слово
+function joined(text) {
+  const list = text.split(' ');
+  const extra = (text.match(/(?<!\p{L})\p{L}(?: \p{L}(?!\p{L})){2,}/gu) ?? []).flatMap(run => {
+    const letters = run.replaceAll(' ', '');
+    return [...letters].map((_, index) => letters.slice(index));
+  });
+  list.forEach((word, index) => {
+    if (!/^\p{L}$/u.test(word) || 'аеиоуювксяaiou'.includes(word)) return;
+    extra.push((list[index - 1] ?? '') + word, word + (list[index + 1] ?? ''));
+  });
+  return [text, ...extra].join(' ');
+}
+function isRude(text) {
+  if (STARRED.test(text)) return true;
+  const plain = words(text.replace(/['’ʼ`]/g, ''));
+  const digits = to => plain.replace(/[\p{L}\p{N}]+/gu, word => /\p{L}/u.test(word) ? swap(word, DIGITS, to) : word);
+  return [plain, digits(DIGITS_CYRILLIC), digits(DIGITS_LATIN)].map(joined).some(line => {
+    const mixed = (from, to) => line.replace(/\p{L}+/gu, word => /[a-z]/.test(word) && /[а-я]/.test(word) ? swap(word, from, to) : word);
+    return [line, mixed(LATIN, CYRILLIC), mixed(CYRILLIC, LATIN)].some(variant =>
+      RUDE_WORD.test(variant) || RUDE_WORD.test(variant.replace(/(\p{L})\1+/gu, '$1')));
+  });
+}
 const accepts = (word, answer) => Object.values(word.answers).flat().some(value => normalize(value) === answer);
 
 function createShow({ players, changed, toLobby, latestConnection = () => undefined }) {
@@ -86,7 +124,16 @@ function createShow({ players, changed, toLobby, latestConnection = () => undefi
     Object.assign(game, { calls: number, volunteers: new Set(), guessers: [], words: [], pairs: [], actions: new Map() });
     game.warmup = draw(WARMUPS, shownWarmups);
     enter('call', SECONDS.call, choose);
+    watchCall();
     changed();
+  }
+  // вдвоём не играют: ждём вернувшихся недолго, а не весь вызов
+  function watchCall() {
+    const few = online().length < 3;
+    if (few === game.waiting) return;
+    game.waiting = few;
+    if (!few) arm(SECONDS.call, choose);
+    else if (game.endsAt - Date.now() > SECONDS.few * 1000) arm(SECONDS.few, choose);
   }
   function choose() {
     if (online().length < 3) return finish('few');
@@ -181,6 +228,7 @@ function createShow({ players, changed, toLobby, latestConnection = () => undefi
   function presenceChanged() {
     if (!game) return;
     reclaim();
+    if (game.phase === 'call') watchCall();
     closeEarly();
   }
   function closeEarly() {
@@ -218,6 +266,7 @@ function createShow({ players, changed, toLobby, latestConnection = () => undefi
       entry.ready = true;
       const result = remember(id, body, { ok: true });
       closeEarly();
+      if (game.phase === 'exit' && !game.waiting && game.endsAt - Date.now() > SECONDS.ready * 1000) arm(SECONDS.ready, act);
       changed();
       return result;
     },
@@ -297,6 +346,7 @@ function createShow({ players, changed, toLobby, latestConnection = () => undefi
     const pairs = game.pairs.filter(({ miss }) => !miss.hidden).map(({ word, miss }) => ({ id: miss.id, word: word.text, text: miss.text }));
     return {
       pairs, words: pairs.length ? [] : game.words.slice(-MAX_PAIRS).map(({ word }) => word.text),
+      guessed: game.words.filter(({ outcome }) => outcome === 'solved').map(({ word }) => word.text),
       solved: solvedIn(game.words), total: game.words.length,
     };
   }
@@ -339,7 +389,7 @@ function createShow({ players, changed, toLobby, latestConnection = () => undefi
     if (!game || connection.pid || game.phase !== 'act') return null;
     const { word, misses } = game.words.at(-1);
     const last = [...misses].sort((a, b) => b.order - a.order)[0];
-    return { word: word.text, attempt: last && !last.hidden ? { id: last.id, text: last.text, name: last.name } : null };
+    return { word: word.text, attempt: last && !last.hidden && !game.waiting ? { id: last.id, text: last.text, name: last.name } : null };
   }
 
   return { limits: { min: 3, max: 20 }, versioned: true, start, stop, presenceChanged, playerActions, hostActions, publicState, privateState, hostState };
