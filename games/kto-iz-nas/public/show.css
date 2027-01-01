@@ -1,1 +1,57 @@
-#showActor, #showWord { font-size:clamp(1.5rem, 5.5vh, 4.5rem); font-weight:800; line-height:1.15; }
+.show-screen .show-main { display:flex; flex-direction:column; justify-content:safe center; gap:min(1.5rem, 2.4vh); flex:1; min-height:0; width:100%; padding-block:2vh; overflow:auto; overflow-wrap:anywhere; }
+.show-screen .show-main > * { flex:none; margin:0; }
+.show-screen :is(.top, .show-main) { font-size:clamp(1.4rem, 4.4vh, 6rem); font-weight:700; line-height:1.2; }
+.show-screen .top { flex-wrap:nowrap; }
+.show-screen #showClock { font-size:inherit; font-variant-numeric:tabular-nums; text-align:end; }
+.show-screen h1 { font-size:clamp(2rem, 9vh, 11rem); line-height:1.05; text-wrap:balance; }
+.show-screen[data-show-phase="call"] #showLabel { color:var(--muted); }
+
+/* сцена: одна плоскость на весь зал, слово занимает её целиком */
+.show-stage { display:grid; align-items:center; min-width:0; border-radius:1rem; background:var(--accent); color:var(--action-ink); text-align:center; }
+.show-stage strong { display:block; width:100%; min-width:0; font-weight:850; line-height:1.1; letter-spacing:-.03em; overflow-wrap:normal; }
+.show-screen .show-main .show-stage { flex:1 1 0; min-height:24vh; padding:2vh 2vw; }
+.show-screen[data-show-phase="call"] .show-main .show-stage { flex:0 0 30vh; background:var(--accent-soft); color:var(--text); }
+
+.show-screen #showAttempt { display:flex; align-items:center; gap:1.2vw; min-height:9vh; }
+.show-screen #showAttemptText { flex:1; min-width:0; margin:0; }
+.show-small { flex:none; min-height:2.75rem; padding:1vh 1.6vw; border:0; border-radius:.8rem; background:var(--accent); color:var(--action-ink); font:inherit; font-size:clamp(1.1rem, 3vh, 4rem); font-weight:750; cursor:pointer; }
+.show-small.is-quiet { background:var(--accent-soft); color:var(--text); }
+
+.show-screen #showPairs { padding:0; list-style:none; }
+.show-screen #showPairs li { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) auto; align-items:center; gap:2vw; padding-block:1.8vh; border-top:.3vh solid var(--edge); }
+.show-screen #showPairs strong { color:var(--accent); font-size:clamp(1.6rem, 6vh, 8rem); font-weight:850; line-height:1.05; }
+.show-screen #showPairs li > span { font-size:clamp(1.5rem, 5vh, 7rem); line-height:1.1; }
+.show-screen #showPairs.is-words li { grid-template-columns:minmax(0, 1fr); }
+.show-screen .bar { display:flex; flex:none; flex-wrap:wrap; gap:.75rem; margin-top:1vh; }
+.show-screen .bar .btn.quiet { border:2px solid var(--edge); background:var(--surface); color:var(--text); }
+
+#show p { margin:0; }
+#show .show-head { display:flex; justify-content:space-between; gap:.75rem; color:var(--muted); font-size:.95rem; font-weight:750; }
+#show #showClock { margin-inline-start:auto; color:var(--text); font-size:inherit; font-variant-numeric:tabular-nums; }
+#show h1 { margin:.5rem 0 .4rem; font-size:clamp(1.6rem, 7.6vw, 2.5rem); }
+#show #showLead { font-size:1.05rem; line-height:1.35; }
+#show #showLabel { margin-top:1rem; color:var(--muted); font-weight:750; }
+#show .show-stage { min-height:min(42vh, 20rem); margin-top:1rem; padding:1rem .75rem; }
+#show:is([data-show-phase="exit"], [data-show-phase="result"]) .show-stage { min-height:9rem; }
+#show[data-show-phase="call"] .show-stage { min-height:7rem; margin-top:.4rem; background:var(--accent-soft); color:var(--text); }
+#show #showMain, #show #showForm { margin-top:1rem; }
+#show #showMain { min-height:4rem; font-size:1.2rem; }
+#show #showForm { gap:.6rem; }
+#show #showText { min-height:3.75rem; font-size:1.4rem; font-weight:750; }
+#show #showText::placeholder { color:var(--muted); opacity:1; }
+#show .show-quiet { margin-top:.6rem; border-color:var(--edge); background:transparent; color:var(--text); }
+#show #showFeedback { min-height:1.5em; margin-top:.8rem; font-size:1.1rem; font-weight:750; overflow-wrap:anywhere; }
+@media (max-width:44rem) {
+  .show-screen .top { flex-wrap:wrap; }
+  .show-screen #showAttempt { flex-wrap:wrap; }
+  .show-screen #showAttemptText { flex-basis:100%; }
+  .show-screen #showPairs li { grid-template-columns:minmax(0, 1fr) auto; }
+  .show-screen #showPairs li > span { grid-row:2; }
+}
+@media (orientation:landscape) and (max-height:30rem) {
+  #show h1 { margin:.2rem 0; }
+  #show #showLabel { margin-top:.4rem; }
+  #show #showMain { margin-top:.6rem; min-height:3.5rem; }
+  #show .show-stage { min-height:9rem; margin-top:.5rem; padding-block:.5rem; }
+  #show[data-show-phase="call"] .show-stage { min-height:4rem; }
+}
