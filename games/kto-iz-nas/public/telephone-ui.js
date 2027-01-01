@@ -319,10 +319,11 @@ GameModes.telephone = (() => {
       const entry = el('li', ready ? 'is-ready' : away ? 'is-away' : '');
       if (!player) return entry;
       entry.insertAdjacentHTML('afterbegin', avatar(player));
-      const label = el('span', '', player.name);
+      const label = el('div');
+      label.append(el('span', 'telephone-name', player.name));
       entry.append(label);
       if (working && ready) entry.insertAdjacentHTML('beforeend', `<svg class="icon" role="img" aria-label="${t(locale, 'ready')}"><use href="./icons.svg#check"/></svg>`);
-      else if (working && away) label.append(' ', el('small', '', t(locale, 'away')));
+      else if (working && away) label.append(el('small', '', t(locale, 'away')));
       return entry;
     }));
   }

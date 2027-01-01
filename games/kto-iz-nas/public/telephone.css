@@ -46,11 +46,12 @@
 #telephonePeople { display:grid; flex:1; min-width:0; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:1vh 1.5vw; list-style:none; }
 #telephonePeople li { display:flex; align-items:center; gap:.7vw; min-width:0; color:var(--muted); font-size:max(22px, 2.6vh); font-weight:700; line-height:1.1; }
 #telephonePeople li > :nth-child(2) { min-width:0; overflow-wrap:anywhere; }
+.telephone-name { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
 #telephonePeople .player-avatar { width:5.5vh; }
 #telephonePeople .is-ready { color:var(--text); }
 #telephonePeople .is-ready .player-avatar { outline:.45vh solid var(--accent); }
 #telephonePeople .is-away .player-avatar { opacity:.5; }
-#telephonePeople small { font-size:1em; }
+#telephonePeople small { display:block; font-size:1em; }
 #telephonePeople li { position:relative; }
 #telephonePeople .icon { position:absolute; left:0; top:50%; padding:.12em; border-radius:50%; background:var(--accent); color:var(--action-ink); font-size:max(18px, 2.6vh); translate:-25% 15%; }
 
