@@ -17,19 +17,32 @@ const STROKES_MAX = 250, POINTS_MAX = 1000;
 
 // корни ищем только с начала слова, иначе пострадают «хлебать» и «оскорблять»
 const RUDE = [
-  '(?:на|по|о|а|ни|до|за)?ху(?:й|е|я|ю|и)\\p{L}*',
-  '(?:от|вы|за|на|у|до|с|раз|об|под|при|про|пере|по)?[ъь]?еб(?:а|у|л|н|ет|ешь|и)\\p{L}*',
+  '(?:на|по|о|а|ни|до|за)?ху(?:й|е|я|ю|и)\\p{L}*', '(?:на|по)?хер(?:а|у|ом|ня|ни|ню|ово)?',
+  // «с» только с твёрдым знаком: «себет» и «Себастьян» ни при чём
+  '(?:(?:от|вы|за|на|у|до|раз|об|под|при|про|пере|по)[ъь]?|с[ъь])?еб(?:а|у|л|н|ет|ешь|и)\\p{L}*',
   'бля(?:[дт]\\p{L}*)?', '\\p{L}*пизд\\p{L}*', 'муда[кч]\\p{L}*', 'мудил\\p{L}*', 'залуп\\p{L}*',
   'пид[оа]р\\p{L}*', 'гандон\\p{L}*', 'шлюх\\p{L}*', '(?:на|по|за|от)?дроч\\p{L}*', 'порн(?:о|ух)\\p{L}*',
-  'ниггер\\p{L}*', 'жид(?:ы|а|ов|у)?', 'хач(?:и|а|ей|у)?',
+  'ниггер\\p{L}*', 'сук(?:а|и|ой)', 'говн(?:о|а|у|ом|е)', 'жид(?:ы|а|ов|у)?', 'хач(?:и|а|ей|у)?',
   '(?:mother)?fuck\\p{L}*', '(?:bull)?shit(?:s|ty|head)?', 'cunts?', 'bitch(?:es|y)?', 'whores?', 'sluts?', 'assholes?',
-  'dickheads?', 'cocksuckers?', 'wank(?:er|ers|ing)?', 'pussy', 'nigg(?:er|a)s?', 'fagg?ots?', 'porn\\p{L}*',
+  '(?<!moby )dicks?', 'dickheads?', 'cocks?', 'cocksuckers?', 'wank(?:er|ers|ing)?', 'pussy', 'nigg(?:er|a)s?', 'fagg?ots?', 'porn\\p{L}*',
   '[кқ]ота[кқ]\\p{L}*', 'көт(?:ің|і|ім|ке)?', 'сіг(?:у|ем|ей|іп|іс)\\p{L}*', 'жәлеп\\p{L}*',
 ];
 const RUDE_WORD = new RegExp(`(?<!\\p{L})(?:${RUDE.join('|')})(?!\\p{L})`, 'u');
 
-const words = text => text.toLowerCase().replaceAll('ё', 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const isRude = text => RUDE_WORD.test(words(text));
+// буквы двух алфавитов, одинаковые на вид
+const LATIN = 'aeopcxykmth', CYRILLIC = 'аеорсхукмтн';
+const swap = (word, from, to) => [...word].map(letter => to[from.indexOf(letter)] ?? letter).join('');
+
+const words = text => text.normalize('NFKC').toLowerCase().replaceAll('ё', 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function isRude(text) {
+  // «х у й» собираем в слово, перед ним может стоять обычное «я» или «и»
+  const plain = words(text).replace(/(?<!\p{L})\p{L}(?: \p{L}(?!\p{L})){2,}/gu, run => {
+    const letters = run.replaceAll(' ', '');
+    return [...letters].map((_, index) => letters.slice(index)).join(' ');
+  });
+  const mixed = (from, to) => plain.replace(/\p{L}+/gu, word => /[a-z]/.test(word) && /[а-я]/.test(word) ? swap(word, from, to) : word);
+  return [plain, mixed(LATIN, CYRILLIC), mixed(CYRILLIC, LATIN)].some(variant => RUDE_WORD.test(variant));
+}
 function clean(text) {
   if (typeof text !== 'string') return null;
   const value = text.replace(/[\p{C}\u2028\u2029]/gu, ' ').replace(/\s+/g, ' ').trim();
