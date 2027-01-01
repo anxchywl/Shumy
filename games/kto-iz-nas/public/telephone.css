@@ -46,7 +46,7 @@
 #telephonePeople { display:grid; flex:1; min-width:0; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:1vh 1.5vw; list-style:none; }
 #telephonePeople li { display:flex; align-items:center; gap:.7vw; min-width:0; color:var(--muted); font-size:max(22px, 2.6vh); font-weight:700; line-height:1.1; }
 #telephonePeople li > :nth-child(2) { min-width:0; overflow-wrap:anywhere; }
-.telephone-name { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+.telephone-name { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
 #telephonePeople .player-avatar { width:5.5vh; }
 #telephonePeople .is-ready { color:var(--text); }
 #telephonePeople .is-ready .player-avatar { outline:.45vh solid var(--accent); }
