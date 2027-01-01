@@ -706,13 +706,13 @@ function isRude(text) {
 // ---------- дубляж текстом: все пишут одну реплику, тв её произносит ----------
 // все секунды партии здесь, их поправит живой плейтест
 const SECONDS = {
-  scene: 12, clip: 8, write: 30, pick: 15, first: 10, next: 7, nextSilent: 5, hold: 3, laugh: 2, vote: 15, replay: 7, author: 3, authorLong: 5,
+  scene: 12, clip: 8, write: 30, pick: 15, first: 10, next: 7, nextSilent: 5, nextSilentLong: 6, hold: 3, laugh: 2, vote: 15, replay: 7, author: 3, authorLong: 5, authorTie: 7,
   podium: 12, chorus: 8,
   grace: 1, // последний черновик успевает дойти после нуля на часах
   settle: 1, // последний ответ ещё можно поправить
   screen: 3, // столько обновляется страница тв
 };
-const ROUNDS = 3, LINE_MAX = 60, LINE_LONG = 40, GAP_MAX_MS = 4000, GAP_MIN_MS = 1000;
+const ROUNDS = 3, LINE_MAX = 60, LINE_LONG = 40, TIE_BIG = 4, GAP_MAX_MS = 4000, GAP_MIN_MS = 1000;
 const SOLO_MAX = 8, TEAM_MIN = 3, TEAMS_MAX = 6, PICK_MAX = 4, VERSIONS_MIN = 3, HINTS = 3, SPARES = 2;
 const LANGS = ['ru', 'en', 'kk'];
 const TONES = ['important', 'sleepy'];
@@ -968,7 +968,8 @@ function createTextDub({ players, changed, gaps = GAPS, clips = SCENES }) {
     const first = game.index < 0;
     game.index = index;
     game.leadMs = first ? game.gap.excerpt.gapMs - game.gap.excerpt.startMs : GAP_MIN_MS;
-    enter('premiere', first ? SECONDS.first : silent || !voice ? SECONDS.nextSilent : SECONDS.next, showNext);
+    const unheard = game.versions[index].text.length > LINE_LONG ? SECONDS.nextSilentLong : SECONDS.nextSilent;
+    enter('premiere', first ? SECONDS.first : silent || !voice ? unheard : SECONDS.next, showNext);
   }
 
   // ---------- голосование и итог ----------
@@ -1004,7 +1005,7 @@ function createTextDub({ players, changed, gaps = GAPS, clips = SCENES }) {
   function toAuthor() {
     const { winners } = game.result;
     const slow = winners.length > 1 || winners.some(({ text }) => text.length > LINE_LONG);
-    enter('author', slow ? SECONDS.authorLong : SECONDS.author, () => game.number < ROUNDS && alive().length > 1 ? toScene() : toFinal());
+    enter('author', winners.length >= TIE_BIG ? SECONDS.authorTie : slow ? SECONDS.authorLong : SECONDS.author, () => game.number < ROUNDS && alive().length > 1 ? toScene() : toFinal());
   }
 
   // ---------- финал ----------

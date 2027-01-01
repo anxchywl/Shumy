@@ -163,6 +163,8 @@
 
 #s-dubline #dublineWinner footer { grid-column:1 / -1; color:var(--muted); font-size:clamp(1rem, min(4vh, 2.8vw), 5.4rem); font-weight:700; line-height:1.15; }
 #s-dubline #dublineWinner footer:empty { display:none; }
+/* имя и очки переходят на новую строку вместе */
+#s-dubline bdi { display:inline-block; max-width:100%; }
 #s-dubline #dublineVoted { align-self:center; margin-left:auto; font-size:clamp(1.1rem, 4vh, 5.4rem); font-weight:750; }
 #s-dubline #dublineFinal { display:flex; flex-direction:column; gap:2vh; }
 #s-dubline #dublinePodium { flex:1; width:100%; min-height:0; margin:0; }
@@ -219,10 +221,12 @@
 #dubline #dublineGuess { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:.4rem; margin-top:.9rem; }
 #dubline #dublineGuess p { grid-column:1 / -1; font-weight:750; line-height:1.2; }
 #dubline #dublineGuess button { min-height:44px; padding:.3rem; border:2px solid var(--edge); background:var(--surface); color:var(--text); }
+/* слова на наших кнопках целые, рвать можно только чужой текст */
+#dubline button:not([data-pick],[data-version]) { overflow-wrap:normal; }
 #dubline .dubline-quiet { border:2px solid var(--edge); background:var(--surface); color:var(--text); }
 
 #dubline #dublineOptions { display:grid; gap:.45rem; margin-top:.3rem; }
-#dubline #dublineOptions > div { display:grid; grid-template-columns:minmax(0, 1fr) 4.9rem; gap:.4rem; }
+#dubline #dublineOptions > div { display:grid; grid-template-columns:minmax(0, 1fr) minmax(4.9rem, min-content); gap:.4rem; }
 #dubline #dublineOptions button { display:flex; align-items:center; gap:.5rem; min-height:44px; padding:.35rem .6rem; border:2px solid var(--edge); background:var(--surface); color:var(--text); font-size:1rem; line-height:1.15; text-align:left; }
 #dubline #dublineOptions .dubline-quiet { justify-content:center; padding:.2rem; color:var(--muted); font-size:.875rem; text-align:center; }
 #dubline #dublineOptions b { flex:none; min-width:1.1em; color:var(--accent); font-size:1.15rem; }
@@ -272,7 +276,6 @@ html[data-player-screen="dubline"] main { justify-content:flex-start; }
   #dubline #dublineGuess { grid-template-columns:minmax(0, 2fr) repeat(4, minmax(0, 1fr)); align-items:center; margin-top:.5rem; }
   #dubline #dublineGuess p { grid-column:auto; }
   #dubline[data-view="write"] #dublineTrouble:empty { display:none; }
-  #dubline #dublineOptions { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   #dubline:is([data-view="final"],[data-view="author"],[data-view="replay"],[data-view="paused"],[data-view="seat"],[data-view="nopick"],[data-view="other"]) #dublineHeading { margin-top:4vh; font-size:2.2rem; }
 }
 /* открыта клавиатура: остаются задание строкой, поле и кнопки */
@@ -287,3 +290,6 @@ html[data-dubline-short]:has(#dubline[data-view="write"]) header { display:none;
 [data-dubline-short] #dubline #dublineText { min-height:0; height:5.4rem; padding-block:.3rem; font-size:1.05rem; line-height:1.25; }
 [data-dubline-short] #dubline .dubline-actions button { min-height:44px; padding-block:.3rem; }
 [data-dubline-short] #dubline #dublineTrouble { margin-top:.2rem; }
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px) {
+  #dubline #dublineOptions { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}

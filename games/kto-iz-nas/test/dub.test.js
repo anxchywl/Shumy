@@ -713,3 +713,20 @@ test('a teammate learns only on the own phone whether the line of the team is th
   }
   assert.ok(!('mine' in game.state()));
 });
+
+test('a long line on a silent tv and a tie of four stay longer', t => {
+  const game = setup(t, 4);
+  game.host('dubScreen', { voice: false });
+  game.dub.start();
+  const texts = game.ids.map((_, index) => `длинная строка ${index} ${'слово '.repeat(5)}конец`);
+  assert.ok(texts[0].length > 40);
+  game.ids.forEach((id, index) => game.write(id, texts[index]));
+  game.until('premiere');
+  game.tick(SECONDS.first);
+  assert.equal(game.state().deadlineInMs, SECONDS.nextSilentLong * 1000);
+  game.until('vote');
+  game.ids.forEach((id, index) => vote(game, id, texts[(index + 1) % 4]));
+  game.until('author');
+  assert.equal(game.state().result.winners.length, 4);
+  assert.equal(game.state().deadlineInMs, SECONDS.authorTie * 1000);
+});

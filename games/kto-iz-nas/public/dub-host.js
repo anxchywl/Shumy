@@ -446,20 +446,20 @@ const DubTextHost = (() => {
   }
 
   // ---------- экран ----------
-  const few = (list, most) => list.slice(0, most).join(', ') + (list.length > most ? ` ${t('more', { count: list.length - most })}` : '');
-  function names(unit) {
-    const people = unit.people.map(({ name }) => name);
-    return unit.team ? `${short(unit)}: ${few(people, 3)}` : people.join(', ');
-  }
-  // при большой ничьей на командные списки нет места
-  const short = unit => unit.team ? t('team', { number: unit.team }) : names(unit);
+  // имена и счёт отдаём разметкой: bdi переносится целиком вместе со своей запятой
+  const whole = text => `<bdi>${esc(text)}</bdi>`;
+  const row = (parts, mark = ',') => parts.map((part, index) => index < parts.length - 1 ? part.replace(/<\/bdi>$/, `${mark}</bdi>`) : part).join(' ');
+  const few = (list, most) => row(list.slice(0, most).map(whole)) + (list.length > most ? ` ${whole(t('more', { count: list.length - most }))}` : '');
+  const people = unit => unit.people.map(({ name }) => name);
+  const short = unit => unit.team ? t('team', { number: unit.team }) : people(unit).join(', ');
+  const listed = (unit, most) => unit.team ? `${whole(`${short(unit)}:`)} ${few(people(unit), most)}` : whole(short(unit));
+  const names = unit => listed(unit, 3);
   // имён столько, сколько влезает под ступень, остальные числом
-  function crew(unit, room) {
-    if (!unit.team) return '';
-    const people = unit.people.map(({ name }) => name);
+  function fits(unit, room) {
+    const list = people(unit);
     let shown = 1;
-    while (shown < people.length && people.slice(0, shown + 1).join(', ').length <= room) shown += 1;
-    return few(people, shown);
+    while (shown < list.length && list.slice(0, shown + 1).join(', ').length <= room) shown += 1;
+    return shown;
   }
   function score(units, most) {
     if (!units.some(({ points }) => points)) return '';
@@ -513,10 +513,10 @@ const DubTextHost = (() => {
     $('dublineWinner').dataset.count = winners.length;
     if (phase === 'author') {
       fill($('dublineWinner'), winners.map(({ text, spare, by }) => `<article><strong>${text === null ? esc(t('hidden')) : esc(t('quote', { text }))}</strong>
-        <p>${by.length === 1 ? face(by[0]) : ''}<span>${esc(spare ? t('scriptBy') : by.map(winners.length > 2 ? short : names).join(', '))}</span></p></article>`).join('')
+        <p>${by.length === 1 ? face(by[0]) : ''}<span>${spare ? esc(t('scriptBy')) : row(by.map(unit => winners.length > 2 ? whole(short(unit)) : names(unit)))}</span></p></article>`).join('')
         + (S.result.reason ? `<strong>${esc(t(S.result.reason))}</strong>` : '')
         + (winners.length && winners.length < 5 ? `<em>${esc(t('votes', { count: S.result.votes }))}</em>` : '')
-        + `<footer>${esc(score(S.result.score, winners.length > 6 ? 2 : winners.length > 4 ? 3 : winners.length > 2 ? 4 : 8))}</footer>`);
+        + `<footer>${score(S.result.score, winners.length > 6 ? 2 : winners.length > 4 ? 3 : winners.length > 1 ? 4 : 8)}</footer>`);
     }
 
     const podium = phase === 'podium' || phase === 'end';
@@ -528,10 +528,10 @@ const DubTextHost = (() => {
       $('dublinePodium').hidden = !top.length;
       $('dublinePodium').dataset.count = top.length;
       fill($('dublinePodium'), order.map(unit => `<div class="step place-${unit.place}" role="listitem"><div class="step-player">${face(unit)}
-        <strong>${esc(short(unit))}</strong><span>${esc(t('points', { count: unit.points }))}</span>${unit.team ? `<small>${esc(crew(unit, 30))}</small>` : ''}</div>
+        <strong>${esc(short(unit))}</strong><span>${esc(t('points', { count: unit.points }))}</span>${unit.team ? `<small>${few(people(unit), fits(unit, 30))}</small>` : ''}</div>
         <div class="block"><span class="rank">${unit.place}</span><span class="rank-label">${esc(t('place'))}</span></div></div>`).join(''));
-      const rest = places.slice(top.length).map(unit => unit.team ? `${short(unit)}: ${crew(unit, 20)}` : short(unit));
-      put($('dublineRest'), top.length ? rest.join(' · ') : t('noPoints'));
+      const rest = places.slice(top.length).map(unit => listed(unit, fits(unit, 20)));
+      fill($('dublineRest'), top.length ? row(rest, ' ·') : esc(t('noPoints')));
     }
     const { best } = S.final ?? {};
     $('dublineChorus').hidden = phase !== 'chorus';
@@ -539,7 +539,7 @@ const DubTextHost = (() => {
       const [line, text, by] = $('dublineChorus').children;
       put(line, `${say(best.line.role)}: ${say(best.line.text)}`);
       put(text, best.text);
-      put(by, best.spare ? t('scriptBy') : best.by.map(names).join(', '));
+      fill(by, best.spare ? esc(t('scriptBy')) : row(best.by.map(names)));
     }
 
     $('dublineAgain').hidden = !FINAL.includes(phase);
