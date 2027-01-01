@@ -772,6 +772,7 @@ test('the screens speak all three languages without long dashes or empty lines',
     for (const [key, text] of Object.entries(impostor.copy[locale])) assert.deepEqual(marks(text), marks(impostor.copy.ru[key]), `${locale} ${key}`);
   }
   for (const [locale, lines] of Object.entries(impostor.copy)) {
+    assert.ok(lines.game, 'the shared header shows the game name');
     for (const [key, text] of Object.entries(lines)) {
       assert.ok(text.trim(), `${locale} ${key}`);
       assert.doesNotMatch(text, /[—\p{Extended_Pictographic}]/u, `${locale} ${key}`);

@@ -34,7 +34,7 @@ GameModes.impostor = (() => {
 
   const copy = {
     ru: {
-      requirement: 'Нужно 4 игрока. Больше 12: лишние смотрят и входят в следующий раунд',
+      game: 'Самозванец', requirement: 'Нужно 4 игрока. Больше 12: лишние смотрят и входят в следующий раунд',
       trial: 'Проба', round: 'Раунд {number} из {total}', time: '{seconds} с', lobby: 'В лобби', shumi: 'Шуми',
       trialTitle: 'Тема: {topic}', trialRule: 'Подскажи тему в 1–3 словах, но не называй её', ready: 'Готово: {done} из {total}', readyMark: 'готово',
       themeTitle: 'У одного тема другая. Возможно, у тебя', themeTitle2: 'У двоих тема другая. Возможно, у тебя', themeRule: 'Подскажи свою тему, но не называй её. Потом найдём лишнего', seen: 'Тему посмотрели: {done} из {total}',
@@ -62,7 +62,7 @@ GameModes.impostor = (() => {
       err_empty: 'Напиши подсказку', err_rude: 'Напиши без грубых слов', err_topic: 'Не называй тему', err_repeat: 'Такая уже была', err_late: 'Не успели, этот шаг закончился', offline: 'Нет связи. Отправим, когда она вернётся',
     },
     en: {
-      requirement: 'Needs 4 players. Above 12, the rest watch and join the next round',
+      game: 'The Impostor', requirement: 'Needs 4 players. Above 12, the rest watch and join the next round',
       trial: 'Practice', round: 'Round {number} of {total}', time: '{seconds} s', lobby: 'Back to lobby', shumi: 'Shumi',
       trialTitle: 'Topic: {topic}', trialRule: 'Hint at the topic in 1–3 words without naming it', ready: 'Ready: {done} of {total}', readyMark: 'ready',
       themeTitle: 'One topic is different. It may be yours', themeTitle2: 'Two players have a different topic. One may be you', themeRule: 'Hint at your topic without naming it. Then we find the odd one out', seen: 'Checked their topic: {done} of {total}',
@@ -90,7 +90,7 @@ GameModes.impostor = (() => {
       err_empty: 'Write a clue', err_rude: 'No swearing, please', err_topic: 'Do not name your topic', err_repeat: 'That clue was already used', err_late: 'Too late, this step is over', offline: 'No connection. We will send it when you are back',
     },
     kk: {
-      requirement: '4 ойыншы керек. 12-ден асса, қалғаны қарап отырып, келесі раундта ойнайды',
+      game: 'Жалған ойыншы', requirement: '4 ойыншы керек. 12-ден асса, қалғаны қарап отырып, келесі раундта ойнайды',
       trial: 'Сынақ', round: '{number}-раунд, барлығы {total}', time: '{seconds} с', lobby: 'Бөлмеге оралу', shumi: 'Шуми',
       trialTitle: 'Тақырып: {topic}', trialRule: 'Тақырыпты атамай, 1–3 сөзбен ишара жаса', ready: 'Дайын: {done}/{total}', readyMark: 'дайын',
       themeTitle: 'Бір адамның тақырыбы басқа. Бәлкім, ол сенсің', themeTitle2: 'Екі адамның тақырыбы басқа. Бәлкім, бірі сенсің', themeRule: 'Тақырыбыңды атамай, ишара жаса. Сосын бөтенді іздейміз', seen: 'Тақырыбын көрді: {done}/{total}',
