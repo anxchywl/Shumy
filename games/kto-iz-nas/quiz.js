@@ -4,7 +4,7 @@ const { QUESTIONS } = require('./quiz-questions');
 // все секунды партии здесь, их поправит живой плейтест
 const SECONDS = {
   intro: 8, answer: 25, number: 25, bet: 20, close: 4, suspense: 3, result: 8, table: 8,
-  final: 20, finalStep: 3, tvWait: 120,
+  final: 20, finalStep: 3, tvWait: 120, tvBack: 5,
 };
 const PARTY = ['choice', 'choice', 'choice', 'number', 'choice', 'choice', 'choice', 'number'];
 const TABLE_AFTER = 4;
@@ -131,6 +131,7 @@ function createQuiz({ players, changed, toFinal }) {
     const outcomes = new Map();
     const sure = { total: 0, right: 0 };
     for (const [id, before] of game.scores) {
+      if (game.late.has(id)) continue;
       const pick = picks.get(id);
       const correct = pick ? right.includes(pick.answer) : null;
       let score = before;
@@ -202,7 +203,11 @@ function createQuiz({ players, changed, toFinal }) {
     tvSeen = true;
     if (game?.paused === 'tv') {
       game.paused = null;
-      arm(0, proceed);
+      // вернувшийся экран сначала показывает раскрытие, рассылать прямо отсюда нельзя: снимок ещё собирается
+      arm(0, () => {
+        arm(SECONDS.tvBack, afterResult);
+        changed();
+      });
     }
     return null;
   }
@@ -254,7 +259,7 @@ function createQuiz({ players, changed, toFinal }) {
     return game.places.filter(({ place }) => all || open.includes(place));
   }
 
-  const submissions = () => game.phase === 'bet' ? game.bets : game.answers;
+  const submissions = () => game.phase === 'bet' || (game.phase === 'result' && game.question.kind === 'number') ? game.bets : game.answers;
   const complete = id => {
     const entry = submissions().get(id);
     return Boolean(entry) && (game.phase === 'number' || entry.confidence !== null);
@@ -306,12 +311,13 @@ function createQuiz({ players, changed, toFinal }) {
     },
   };
 
+  // второе нажатие опоздало за сменой экрана, ошибки для ведущего тут нет
   const stale = body => !game || body.round !== game.id || body.v !== game.version;
   const revealed = () => game.phase === 'result' && game.result !== null;
   const hostActions = {
     quizAdvance(body) {
-      if (stale(body)) return error('Экран устарел');
-      if (game.closing || game.phase === 'over' || (game.phase === 'result' && !game.result)) return error('Сейчас переход недоступен');
+      if (stale(body)) return { ok: true };
+      if (game.closing || game.phase === 'over' || (game.phase === 'result' && !game.result)) return { ok: true };
       if (game.phase === 'result') proceed();
       else if (game.phase === 'table') ask();
       else if (game.phase !== 'final') game.next();
@@ -323,7 +329,7 @@ function createQuiz({ players, changed, toFinal }) {
       return { ok: true };
     },
     quizPause(body) {
-      if (stale(body)) return error('Экран устарел');
+      if (stale(body)) return { ok: true };
       if (!revealed() && game.phase !== 'table') return error('Пауза доступна после ответа');
       if (body.paused === true && !game.paused) {
         game.left = Math.max(0, game.endsAt - Date.now()) / 1000;
@@ -338,8 +344,9 @@ function createQuiz({ players, changed, toFinal }) {
       return { ok: true };
     },
     quizVoid(body) {
-      if (stale(body)) return error('Экран устарел');
-      if (!revealed() || game.result.voided) return error('Снять вопрос можно после ответа');
+      if (stale(body)) return { ok: true };
+      if (!revealed()) return error('Снять вопрос можно после ответа');
+      if (game.result.voided) return { ok: true };
       const entry = game.past.at(-1);
       const lowest = Math.min(...[...entry.outcomes.values()].map(({ before }) => before));
       for (const id of game.scores.keys()) setScore(id, entry.outcomes.get(id)?.before ?? lowest);
@@ -360,13 +367,14 @@ function createQuiz({ players, changed, toFinal }) {
     const { phase, question, result } = game;
     const open = ASKING.includes(phase) || phase === 'result';
     const places = revealedPlaces();
+    const connected = open ? online() : [];
     return {
       id: game.id, version: game.version, phase, number: game.index, total: PARTY.length,
       question: open ? { kind: question.kind, text: question.text, options: question.options ?? null, unit: question.unit ?? null } : null,
       numbers: ['bet', 'result'].includes(phase) ? game.numbers : null,
       stakes: stakes(), bonus: AUTHOR_BONUS,
       deadlineInMs: game.paused ? 0 : Math.max(0, game.endsAt - Date.now()), paused: game.paused, closing: game.closing,
-      answered: open ? submissions().size : 0, eligible: open ? online().length : 0,
+      answered: connected.filter(id => submissions().has(id)).length, eligible: connected.length,
       result: phase === 'result' ? result : null,
       table: phase === 'table' ? ranking().slice(0, 5) : null,
       final: places && {
@@ -401,14 +409,14 @@ function createQuiz({ players, changed, toFinal }) {
     const { phase } = game;
     const own = ASKING.includes(phase) || phase === 'result';
     return {
-      joined: game.scores.has(id), score: phase === 'final' && !revealedPlaces().some(entry => entry.id === id) ? null : game.scores.get(id) ?? null,
+      joined: game.scores.has(id), late: game.late.has(id), score: phase === 'final' && !revealedPlaces().some(entry => entry.id === id) ? null : game.scores.get(id) ?? null,
       submission: own ? submissions().get(id) ?? null : null,
       own: own && game.question.kind === 'number' ? game.answers.get(id)?.answer ?? null : null,
       guess: ASKING.includes(phase) ? game.guesses[phase].get(id) ?? null : null,
-      outcome: revealed() ? outcomeFor(id, game.past.at(-1)) : null,
+      outcome: revealed() && !game.late.has(id) ? outcomeFor(id, game.past.at(-1)) : null,
       place: phase === 'table' ? ranking().find(entry => entry.id === id)?.place ?? null
         : phase === 'final' ? revealedPlaces().find(entry => entry.id === id)?.place ?? null : null,
-      history: phase === 'final' && game.scores.has(id) ? game.past.map(entry => ({
+      history: phase === 'final' && game.scores.has(id) ? game.past.filter(entry => entry.outcomes.has(id)).map(entry => ({
         kind: entry.question.kind, text: entry.question.text, options: entry.question.options ?? null, unit: entry.question.unit ?? null,
         right: entry.question.answer, ...outcomeFor(id, entry),
       })) : null,
