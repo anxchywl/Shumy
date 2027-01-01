@@ -105,6 +105,19 @@ html[data-player-screen="sketch"][data-draw-keyboard] #sketch { animation:none; 
 [data-game-mode="draw"] #s-final .podium:has(~ .rest .pill:nth-child(8)) .podium-avatar { width:5vh; margin-bottom:.2vh; }
 [data-game-mode="draw"] #s-final .rest:has(.pill:nth-child(8)) { gap:.5vh .8vw; width:100%; }
 [data-game-mode="draw"] #s-final .rest:has(.pill:nth-child(8)) .pill { padding:.5vh 1vw; font-size:clamp(.8rem, 2.05vh, 1.5rem); }
+@media (min-width:100rem) and (min-height:55rem) {
+  [data-game-mode="draw"] #s-final .podium:has(~ .rest .pill:nth-child(8)) { width:min(100%, 88rem); }
+  [data-game-mode="draw"] #s-final .podium:has(~ .rest .pill:nth-child(8)) .podium-avatar { width:6vh; }
+  [data-game-mode="draw"] #s-final .podium:has(~ .rest .pill:nth-child(8)) .n { font-size:3.2vh; }
+  [data-game-mode="draw"] #s-final .podium:has(~ .rest .pill:nth-child(8)) .s { font-size:2.1vh; }
+  [data-game-mode="draw"] #s-final .podium:has(~ .rest .pill:nth-child(8)) .rank { font-size:7vh; }
+  [data-game-mode="draw"] #s-final .podium:has(~ .rest .pill:nth-child(8)) .rank-label { font-size:2.05vh; }
+  [data-game-mode="draw"] #s-final .podium:has(~ .rest .pill:nth-child(8)) .block { padding-block:1.4vh; }
+  [data-game-mode="draw"] #s-final .podium:has(~ .rest .pill:nth-child(8)) .place-1 .block { padding-block:3.4vh; }
+  [data-game-mode="draw"] #s-final .rest:has(.pill:nth-child(8)) { gap:.7vh .8vw; }
+  [data-game-mode="draw"] #s-final .rest:has(.pill:nth-child(8)) .pill { padding:.6vh 1vw; font-size:2.35vh; }
+  [data-game-mode="draw"] #s-final .rest:has(.pill:nth-child(8)) ~ .title { width:min(100%, 88rem); font-size:2.2vh; }
+}
 [data-game-mode="draw"] #s-lobby .theme-switcher button { min-width:44px; min-height:44px; }
 [data-game-mode="draw"] #s-lobby .invite-link { font-size:clamp(1rem, 2.1vh, 1.5rem); }
 [data-game-mode="draw"] #s-lobby .more-games .game-tile-name,

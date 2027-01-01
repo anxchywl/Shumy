@@ -477,7 +477,7 @@ GameModes.draw = (() => {
       : '';
     const artists = pair ? [] : turn.boards.map(board => ({ id: board.artist, name: board.name }));
     const scored = points ? [...artists, ...turn.solved].filter(({ id }) => turn.gained[id]) : drawing ? turn.solved : [];
-    const visible = pair ? 3 : 6;
+    const visible = !pair ? 6 : points ? 2 : 3;
     $('sketchSolvers').innerHTML = scored.slice(0, visible).map(({ id, name }) => {
       const player = byId(id);
       return `<span>${player ? avatar(player) : ''}<strong>${esc(name)}</strong>${points ? `<b>+${turn.gained[id]}</b>` : ''}</span>`;
