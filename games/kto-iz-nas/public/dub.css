@@ -153,7 +153,12 @@
 #s-dubline #dublineWinner:not([data-count="0"],[data-count="1"]) { gap:1.6vh; }
 #s-dubline #dublineWinner:not([data-count="0"],[data-count="1"]) article { gap:.3vh; }
 #s-dubline #dublineWinner:not([data-count="0"],[data-count="1"]) :is(strong,p,em) { font-size:clamp(1.15rem, min(4.2vh, 2.9vw), 5.7rem); line-height:1.1; letter-spacing:-.02em; }
-#s-dubline #dublineWinner:not([data-count="0"],[data-count="1"],[data-count="2"]) { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); align-content:center; gap:1.4vh 3vw; }
+#s-dubline #dublineWinner:not([data-count="0"],[data-count="1"],[data-count="2"]) { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); align-content:center; gap:1.1vh 3vw; }
+#s-dubline #dublineWinner:is([data-count="5"],[data-count="6"],[data-count="7"],[data-count="8"]) :is(strong,p,em) { font-size:clamp(1rem, min(4vh, 2.75vw), 5.4rem); line-height:1.03; }
+#s-dubline #dublineWinner:is([data-count="7"],[data-count="8"]) :is(strong,p,em) { font-size:clamp(1rem, min(3.85vh, 2.7vw), 5.2rem); }
+#s-dubline #dublineWinner[data-count="2"] { gap:3vh; }
+#s-dubline #dublineWinner[data-count="2"] :is(strong,p,em) { font-size:clamp(1.3rem, min(6vh, 4vw), 8rem); }
+#s-dubline #dublineWinner em { grid-column:1 / -1; }
 #s-dubline #dublineWinner:not([data-count="0"],[data-count="1"]) .podium-avatar { display:none; }
 
 #s-dubline #dublineFinal { display:flex; flex-direction:column; gap:2vh; }
@@ -172,6 +177,7 @@
 [data-theme="dark"] #s-dubline #dublinePodium :is(.rank,.rank-label) { color:var(--text); }
 #s-dubline #dublineRest { flex:none; font-size:clamp(1.1rem, min(4vh, 2.8vw), 5.4rem); font-weight:700; line-height:1.2; text-align:center; }
 #s-dubline #dublineRest:empty { display:none; }
+#s-dubline #dublinePodium[hidden] + #dublineRest { margin:auto; font-size:clamp(1.8rem, min(10vh, 6.6vw), 14rem); font-weight:850; line-height:1.06; }
 
 #s-dubline #dublineChorus { display:flex; flex-direction:column; justify-content:center; gap:3vh; text-align:center; }
 #s-dubline #dublineChorus :is(p,small) { color:var(--muted); font-size:clamp(1.3rem, min(5vh, 3.6vw), 6.8rem); font-weight:700; line-height:1.15; }
@@ -238,6 +244,10 @@ html[data-player-screen="dubline"] main { justify-content:flex-start; }
   #dubline #dublineOptions:is([data-count="6"],[data-count="7"],[data-count="8"]) { gap:.2rem; }
   #dubline #dublineOptions:is([data-count="6"],[data-count="7"],[data-count="8"]) button { gap:.25rem; padding:.05rem .3rem; border-radius:.5rem; font-size:.875rem; line-height:1.06; letter-spacing:-.02em; }
   #dubline[data-view="vote"] .dubline-head { display:none; }
+  #dubline[data-view="pick"] #dublineHeading { font-size:1.25rem; }
+  #dubline[data-view="pick"] #dublineOptions { gap:.3rem; }
+  #dubline[data-view="pick"] #dublineOptions button { padding:.2rem .45rem; font-size:.875rem; line-height:1.1; }
+  #dubline[data-view="pick"] #dublineTrouble { min-height:0; margin-top:.25rem; }
   html[data-player-screen="dubline"]:has(#dubline[data-view="vote"]) header { margin-bottom:.15rem; }
   html[data-player-screen="dubline"] main { padding-block:.6rem; }
   html[data-player-screen="dubline"] header { padding-bottom:.35rem; margin-bottom:.5rem; }

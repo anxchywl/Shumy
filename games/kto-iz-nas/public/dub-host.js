@@ -432,6 +432,8 @@ const DubTextHost = (() => {
     const shown = unit.team && people.length > 3 ? [...people.slice(0, 3), t('more', { count: people.length - 3 })] : people;
     return unit.team ? `${t('team', { number: unit.team })}: ${shown.join(', ')}` : shown.join(', ');
   }
+  // при большой ничьей на командные списки нет места
+  const short = unit => unit.team ? t('team', { number: unit.team }) : names(unit);
   const face = unit => unit.people[0]?.avatar ? `<span class="podium-avatar" aria-hidden="true">${AvatarArt.avatarSvg(unit.people[0].avatar)}</span>` : '';
   const esc = value => String(value).replace(/[&<>"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]));
   function fill(element, html) {
@@ -446,7 +448,7 @@ const DubTextHost = (() => {
     if (phase === 'pick') return t('picking');
     if (phase === 'vote') return t(dropping ? 'dropWhich' : 'vote');
     if (phase === 'replay') return t('replay', show);
-    if (phase === 'author') return result.reason ? t(result.reason) : result.winners.length > 1 ? t('tie') : t(result.winners[0].spare ? 'script' : 'won');
+    if (phase === 'author') return result.reason ? t('scene', { number, total }) : result.winners.length > 1 ? t('tie') : t(result.winners[0].spare ? 'script' : 'won');
     if (FINAL.includes(phase)) return t(phase);
     return t('scene', { number, total });
   }
@@ -480,7 +482,8 @@ const DubTextHost = (() => {
     $('dublineWinner').dataset.count = winners.length;
     if (phase === 'author') {
       fill($('dublineWinner'), winners.map(({ text, spare, by }) => `<article><strong>${text === null ? esc(t('hidden')) : esc(t('quote', { text }))}</strong>
-        <p>${by.length === 1 ? face(by[0]) : ''}<span>${esc(spare ? t('scriptBy') : by.map(names).join(', '))}</span></p></article>`).join('')
+        <p>${by.length === 1 ? face(by[0]) : ''}<span>${esc(spare ? t('scriptBy') : by.map(winners.length > 2 ? short : names).join(', '))}</span></p></article>`).join('')
+        + (S.result.reason ? `<strong>${esc(t(S.result.reason))}</strong>` : '')
         + (winners.length ? `<em>${esc(t('votes', { count: S.result.votes }))}</em>` : ''));
     }
 
@@ -493,9 +496,9 @@ const DubTextHost = (() => {
       $('dublinePodium').hidden = !top.length;
       $('dublinePodium').dataset.count = top.length;
       fill($('dublinePodium'), order.map(unit => `<div class="step place-${unit.place}" role="listitem"><div class="step-player">${face(unit)}
-        <strong>${esc(unit.team ? t('team', { number: unit.team }) : names(unit))}</strong><span>${esc(t('points', { count: unit.points }))}</span></div>
+        <strong>${esc(short(unit))}</strong><span>${esc(t('points', { count: unit.points }))}</span></div>
         <div class="block"><span class="rank">${unit.place}</span><span class="rank-label">${esc(t('place'))}</span></div></div>`).join(''));
-      const rest = places.slice(top.length).map(unit => unit.team ? t('team', { number: unit.team }) : names(unit));
+      const rest = places.slice(top.length).map(short);
       put($('dublineRest'), top.length ? rest.join(' · ') : t('noPoints'));
     }
     const { best } = S.final ?? {};
