@@ -109,6 +109,7 @@ GameModes.draw = (() => {
       sketchFavorite: 'Любимый ход',
       sketchFavorites: 'Любимые ходы',
       sketchFavoriteNote: 'Любимый ход: {turns}',
+      sketchFavoritesNote: 'Любимые ходы: {turns}',
       sketchWait: 'Ждём ещё одного игрока',
       sketchWaitNote: 'Если никто не вернётся, покажем итоги',
     },
@@ -142,6 +143,7 @@ GameModes.draw = (() => {
       sketchFavorite: 'Favorite turn',
       sketchFavorites: 'Favorite turns',
       sketchFavoriteNote: 'Favorite turn: {turns}',
+      sketchFavoritesNote: 'Favorite turns: {turns}',
       sketchWait: 'Waiting for one more player',
       sketchWaitNote: 'If nobody comes back, we’ll show the results',
     },
@@ -175,6 +177,7 @@ GameModes.draw = (() => {
       sketchFavorite: 'Ең ұнаған кезек',
       sketchFavorites: 'Ең ұнаған кезектер',
       sketchFavoriteNote: 'Ең ұнаған кезек: {turns}',
+      sketchFavoritesNote: 'Ең ұнаған кезектер: {turns}',
       sketchWait: 'Тағы бір ойыншыны күтіп тұрмыз',
       sketchWaitNote: 'Ешкім оралмаса, қорытындыны көрсетеміз',
     },
@@ -214,7 +217,7 @@ GameModes.draw = (() => {
       drawGalleryRule: 'Свой ход отметить нельзя.',
       drawGalleryPair: 'Рисунки партии',
       drawVoted: 'Выбор принят, его можно поменять.',
-      drawMine: 'Твой ход',
+      drawMine: 'Твой рисунок',
       drawFavorite: 'Любимый ход',
       drawFavorites: 'Любимые ходы',
       drawFull: 'Холст заполнен. Отмени линию или очисти его.',
@@ -260,7 +263,7 @@ GameModes.draw = (() => {
       drawGalleryRule: 'You can’t pick your own.',
       drawGalleryPair: 'Drawings of the game',
       drawVoted: 'Got it. You can still change your pick.',
-      drawMine: 'Your turn',
+      drawMine: 'Your drawing',
       drawFavorite: 'Favorite turn',
       drawFavorites: 'Favorite turns',
       drawFull: 'The canvas is full. Undo a line or clear it.',
@@ -306,7 +309,7 @@ GameModes.draw = (() => {
       drawGalleryRule: 'Өз кезегіңді белгілеуге болмайды.',
       drawGalleryPair: 'Ойындағы суреттер',
       drawVoted: 'Таңдауың қабылданды, оны өзгертуге болады.',
-      drawMine: 'Сенің кезегің',
+      drawMine: 'Сенің суретің',
       drawFavorite: 'Ең ұнаған кезек',
       drawFavorites: 'Ең ұнаған кезектер',
       drawFull: 'Парақ толды. Бір сызықты қайтар немесе парақты тазала.',
@@ -353,8 +356,7 @@ GameModes.draw = (() => {
       if (caption.textContent !== text) caption.textContent = text;
       caption.hidden = !text;
     }
-    const longest = Math.max(0, ...boards.map(board => board.caption?.length ?? 0));
-    container.dataset.captions = longest > 24 / boards.length ? 'long' : longest ? 'short' : 'none';
+    container.toggleAttribute('data-captions', boards.some(board => board.caption));
   }
 
   const loading = new Set();
@@ -454,12 +456,12 @@ GameModes.draw = (() => {
     $('sketchPapers').hidden = !shown.length;
     showPapers($('sketchPapers'), shown.map(board => ({
       id: board.id,
-      caption: pair && status(board) ? status(board)
-        : pair && points && turn.gained[board.artist] ? `${board.name} +${turn.gained[board.artist]}`
+      caption: pair && points && turn.gained[board.artist] ? `+${turn.gained[board.artist]} ${board.name}`
         : pair || is('gallery') ? board.name : '',
     })), events, t('roundDrawing'));
     $('sketchWall').hidden = !wall.length;
     $('sketchWall').dataset.count = String(wall.length);
+    $('sketchWall').classList.toggle('pairs', wall.some(page => page.boards.length > 1));
     loadPages([...turn.pages, ...turn.favorites], events, room);
     showPages($('sketchWall'), wall, wallTile, (tile, page) => {
       showPapers(tile.querySelector('.sketch-papers'), page.boards.map(board => ({ id: board.id })), events, page.word[locale]);
@@ -475,15 +477,16 @@ GameModes.draw = (() => {
       : '';
     const artists = pair ? [] : turn.boards.map(board => ({ id: board.artist, name: board.name }));
     const scored = points ? [...artists, ...turn.solved].filter(({ id }) => turn.gained[id]) : drawing ? turn.solved : [];
-    const visible = pair ? 4 : 6;
+    const visible = pair ? 3 : 6;
     $('sketchSolvers').innerHTML = scored.slice(0, visible).map(({ id, name }) => {
       const player = byId(id);
-      return `<span>${player ? avatar(player) : ''}<strong>${esc(points ? `${name} +${turn.gained[id]}` : name)}</strong></span>`;
+      return `<span>${player ? avatar(player) : ''}<strong>${esc(name)}</strong>${points ? `<b>+${turn.gained[id]}</b>` : ''}</span>`;
     }).join('') + (scored.length > visible ? `<span>${esc(t('sketchMore', { count: scored.length - visible }))}</span>` : '');
     const reactions = drawing ? turn.reactions.map((count, index) => ({ count, text: REACTIONS[locale][index] })).filter(({ count }) => count) : [];
     $('sketchReactions').innerHTML = reactions.map(({ count, text }) => `<li>${esc(text)}${count > 1 ? ` ×${count}` : ''}</li>`).join('');
-    // next to a single canvas the news goes aside, a caption would resize the drawing
-    $('sketchNext').textContent = drawing && !pair ? status(turn.boards[0]) : !points ? '' : turn.next
+    // the news never goes under a canvas, a longer caption would resize the drawing
+    const quiet = turn.boards.find(board => away.includes(board)) ?? turn.boards.find(board => status(board));
+    $('sketchNext').textContent = drawing ? quiet && (!pair || away.includes(quiet) || !turn.solved.length) ? status(quiet) : '' : !points ? '' : turn.next
       ? t(turn.next.length > 1 ? 'sketchNextPair' : 'sketchNext', { name: joinNames(turn.next, locale) }) : t('sketchToGallery');
 
     $('sketchAdvance').hidden = !canAdvance(S);
@@ -504,7 +507,7 @@ GameModes.draw = (() => {
   function finalNote(S) {
     const favorites = S.drawing?.favorites ?? [];
     if (!favorites.length) return '';
-    return host.t('sketchFavoriteNote', { turns: favorites.map(({ word, boards }) => `${quoted(word[host.locale], host.locale)}, ${listNames(boards, host.locale)}`).join(' · ') });
+    return host.t(favorites.length > 1 ? 'sketchFavoritesNote' : 'sketchFavoriteNote', { turns: favorites.map(({ word, boards }) => `${quoted(word[host.locale], host.locale)}, ${listNames(boards, host.locale)}`).join(' · ') });
   }
 
   function initHost(options) {
@@ -560,6 +563,7 @@ GameModes.draw = (() => {
     const compact = (viewport?.height ?? innerHeight) < 440 ||
       document.documentElement.clientHeight - (viewport?.height ?? innerHeight) > 100;
     document.documentElement.toggleAttribute('data-draw-keyboard', guessing && compact);
+    document.documentElement.style.setProperty('--draw-height', `${Math.round(viewport?.height ?? innerHeight)}px`);
   }
 
   async function send(action, payload) {
@@ -684,6 +688,7 @@ GameModes.draw = (() => {
 
     loadPages(pages, updates, room);
     $('drawPages').hidden = !pages.length;
+    $('drawPages').classList.toggle('pairs', pages.some(page => page.boards.length > 1));
     $('drawPages').classList.toggle('single', is('favorite') && pages.length === 1);
     showPages($('drawPages'), pages, pageButton, (button, page) => {
       const ownPage = page.boards.some(board => board.artist === me.id);
