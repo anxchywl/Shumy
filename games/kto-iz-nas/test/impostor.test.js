@@ -6,7 +6,7 @@ const { createRequire } = require('node:module');
 const { join } = require('node:path');
 const { test } = require('node:test');
 const { runInNewContext } = require('node:vm');
-const { clean, isRude, makeRiddle, namesTopic, RIDDLE_WORDS, SECONDS, TRIAL } = require('../impostor.js');
+const { clean, isRude, makeRiddles, namesTopic, RIDDLE_WORDS, SECONDS, TRIAL } = require('../impostor.js');
 const { PAIRS } = require('../impostor-pairs.js');
 
 const root = join(__dirname, '..');
@@ -643,11 +643,12 @@ test('riddles are new inside a round, same for everyone and keep other topics sa
   const topics = new Set(PAIRS.flatMap(({ a, b }) => LOCALES.flatMap(locale => [a[locale], b[locale]])));
   const keys = new Set();
   for (let number = 0; number < 60; number++) {
-    const before = one.snapshots.length;
     const riddle = number ? one.last : one.mine().riddle;
     assert.equal(riddle.number, number);
     for (const option of riddle.options) for (const locale of LOCALES) assert.ok(!topics.has(option[locale]));
     keys.add(riddle.options.map(({ ru }) => ru).sort().join());
+    game.tick(.3);
+    const before = one.snapshots.length;
     const answer = game.act('impostorRiddle', one, { number, choice: 0 });
     assert.ok(answer.answer >= 0 && answer.answer < 4);
     assert.equal(one.snapshots.length, before, 'a riddle stays private');
@@ -658,7 +659,42 @@ test('riddles are new inside a round, same for everyone and keep other topics sa
   assert.equal(two.mine().riddle.number, 0);
   assert.equal(RIDDLE_WORDS.length, 17);
   assert.ok(RIDDLE_WORDS.every(({ words }) => words.length > 2));
-  assert.equal(makeRiddle(new Set()).options.length, 4);
+  assert.equal(makeRiddles().length, 60);
+});
+
+test('a thousand riddle answers in a row stay quick and bounded', t => {
+  const game = setup(t, 4);
+  toRound(game);
+  const [one] = game.guests;
+  const round = game.round().id;
+  const ask = number => game.room.actions.impostorRiddle({ pid: one.pid, round, number, choice: 1 });
+  const from = performance.now();
+  for (let index = 0; index < 1000; index++) assert.equal(ask(index).ok, true);
+  assert.equal(game.guests[0].mine().riddle.number, 0);
+  let number = 1;
+  const seen = new Set();
+  for (let index = 0; index < 1000 && game.round().number === 1; index++) {
+    t.mock.timers.setTime(Date.now() + 300);
+    const answer = ask(number);
+    assert.ok(Number.isInteger(answer.answer));
+    seen.add(JSON.stringify(answer.riddle.options));
+    number = answer.riddle.number;
+    assert.deepEqual(ask(number), { ok: true, answer: null, riddle: answer.riddle });
+  }
+  assert.ok(seen.size > 60 - 1 && seen.size <= 60);
+  for (const wrong of ['1', 1.5, -1, null, 1e9, undefined]) assert.equal(ask(wrong).answer, null);
+  assert.ok(performance.now() - from < 2000);
+  while (game.host.state().phase === 'impostor') game.advance();
+  assert.equal(ask(0).code, 'late');
+  assert.equal(one.mine().riddle, null);
+});
+
+test('riddles never use the false topics of their round', () => {
+  for (const { decoys } of PAIRS) {
+    const riddles = makeRiddles(decoys);
+    assert.ok(riddles.length === 60);
+    for (const { options } of riddles) for (const { ru } of options) assert.ok(!decoys.some(word => word.ru === ru), ru);
+  }
 });
 
 test('suspicion marks only shown clues of others', t => {

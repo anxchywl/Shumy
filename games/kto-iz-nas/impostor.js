@@ -13,6 +13,7 @@ const SECONDS = {
 };
 const MIN = 4, MAX = 12, ROUNDS = 3, TEXT_MAX = 40, MANY = 8, PAIR_FROM = 9;
 const POINTS = { named: 100, escaped: 200, guessed: 100 };
+const RIDDLES = 60, RIDDLE_GAP = 300;
 const LOCALES = ['ru', 'en', 'kk'];
 
 // проба: тема открыта всем, лишнюю подсказку даёт Шуми
@@ -135,18 +136,23 @@ const RIDDLE_WORDS = (() => {
   const usable = word => word && !LOCALES.some(locale => topics.has(word[locale]));
   return KINDS.flatMap((realm, index) => realm.map(names => ({ realm: index, words: names.map(name => decoys.get(name)).filter(usable) })));
 })();
-function makeRiddle(taken) {
-  for (;;) {
-    const [kind, ...others] = shuffle([...RIDDLE_WORDS]);
-    const other = others.find(({ realm }) => realm !== kind.realm).words;
+// один набор на раунд для всех; слова из вариантов этого раунда подсказали бы разгадку
+function makeRiddles(banned = []) {
+  const skip = new Set(banned.map(word => word.ru));
+  const kinds = RIDDLE_WORDS.map(({ realm, words }) => ({ realm, words: words.filter(word => !skip.has(word.ru)) })).filter(({ words }) => words.length);
+  const full = kinds.filter(({ words }) => words.length > 2);
+  const riddles = new Map();
+  for (let attempt = 0; attempt < RIDDLES * 20 && riddles.size < RIDDLES; attempt++) {
+    const kind = full[Math.floor(Math.random() * full.length)];
+    const others = kinds.filter(({ realm }) => realm !== kind.realm);
+    const other = others[Math.floor(Math.random() * others.length)].words;
     const three = shuffle([...kind.words]).slice(0, 3);
     const odd = other[Math.floor(Math.random() * other.length)];
-    const key = [...three.map(word => word.ru).sort(), odd.ru].join();
-    if (taken.has(key)) continue;
-    taken.add(key);
     const options = shuffle([...three, odd]);
-    return { options, answer: options.indexOf(odd) };
+    const key = [...three.map(word => word.ru).sort(), odd.ru].join();
+    if (!riddles.has(key)) riddles.set(key, { options, answer: options.indexOf(odd) });
   }
+  return [...riddles.values()];
 }
 
 function createImpostor({ players, changed, toFinal }) {
@@ -198,7 +204,7 @@ function createImpostor({ players, changed, toFinal }) {
       id: randomUUID(), version: 0, phase: '', round: 0, circle: 0, people: [], impostors: [], pair: null, repeated: false,
       party: new Set(), clues: new Map(), drafts: new Map(), done: new Set(), cards: [], card: 0, tasks: new Map(), checks: new Map(),
       marks: new Map(), votes: new Map(), tally: null, solvers: [], options: new Map(), guesses: new Map(), bets: new Map(), points: new Map(),
-      riddles: [], riddleKeys: new Set(), solved: new Map(), closing: false, half: false, grace: 0, next: null, timer: null, poll: null, endsAt: 0,
+      riddles: [], solved: new Map(), answered: new Map(), closing: false, half: false, grace: 0, next: null, timer: null, poll: null, endsAt: 0,
     };
     for (const player of players.values()) player.score = 0;
     if (trialDone) startRound();
@@ -213,12 +219,13 @@ function createImpostor({ players, changed, toFinal }) {
     Object.assign(game, {
       people: shuffle(chosen).map(id => ({ id, name: players.get(id).name })), impostors: [], pair: null,
       clues: new Map(chosen.map(id => [id, []])), drafts: new Map(), tasks: new Map(), checks: new Map(), marks: new Map(), votes: new Map(), tally: null,
-      solvers: [], options: new Map(), guesses: new Map(), bets: new Map(), points: new Map(), riddles: [], riddleKeys: new Set(), solved: new Map(),
+      solvers: [], options: new Map(), guesses: new Map(), bets: new Map(), points: new Map(), riddles: [], solved: new Map(), answered: new Map(),
     });
   }
   function startTrial() {
     deal();
     game.circle = 0;
+    game.riddles = makeRiddles();
     enter('trial', SECONDS.trial, toReview);
   }
   function startRound() {
@@ -232,6 +239,7 @@ function createImpostor({ players, changed, toFinal }) {
     const { a, b } = item.pair;
     game.repeated = item.used;
     game.pair = item.flip ? { common: b, other: a, decoys: item.pair.decoys } : { common: a, other: b, decoys: item.pair.decoys };
+    game.riddles = makeRiddles(item.pair.decoys);
     Object.assign(item, { used: true, flip: !item.flip });
     game.impostors = shuffle(game.people.map(person => person.id)).slice(0, game.people.length < PAIR_FROM ? 1 : 2);
     for (const { id } of game.people) {
@@ -486,20 +494,20 @@ function createImpostor({ players, changed, toFinal }) {
     },
     // ответ на загадку никому больше не интересен, общий снимок не рассылаем
     impostorRiddle(id, body) {
-      const early = check(id, { ...body, v: game?.version }, game ? [game.phase] : []);
+      const early = check(id, { ...body, v: game?.version }, game && game.phase !== 'over' ? [game.phase] : []);
       if (early) return early;
       const number = game.solved.get(id) ?? 0;
-      if (body.number !== number || !Number.isInteger(body.choice) || body.choice < 0 || body.choice > 3) return { ok: true, answer: null, riddle: riddleFor(id) };
+      const tooSoon = Date.now() - (game.answered.get(id) ?? -Infinity) < RIDDLE_GAP;
+      if (tooSoon || body.number !== number || ![0, 1, 2, 3].includes(body.choice)) return { ok: true, answer: null, riddle: riddleFor(id) };
       const { answer } = riddleAt(number);
+      game.answered.set(id, Date.now());
       game.solved.set(id, number + 1);
       return { ok: true, answer, riddle: riddleFor(id) };
     },
   };
-  function riddleAt(number) {
-    while (game.riddles.length <= number) game.riddles.push(makeRiddle(game.riddleKeys));
-    return game.riddles[number];
-  }
+  const riddleAt = number => game.riddles[number % game.riddles.length];
   function riddleFor(id) {
+    if (game.phase === 'over' || !game.riddles.length) return null;
     const number = game.solved.get(id) ?? 0;
     return { number, options: riddleAt(number).options };
   }
@@ -582,4 +590,4 @@ function createImpostor({ players, changed, toFinal }) {
     played: id => Boolean(game?.party.has(id)),
   };
 }
-module.exports = { createImpostor, clean, isRude, namesTopic, makeRiddle, SECONDS, RIDDLE_WORDS, TRIAL };
+module.exports = { createImpostor, clean, isRude, namesTopic, makeRiddles, SECONDS, RIDDLE_WORDS, TRIAL };
