@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { randomUUID } = require('crypto');
+const { randomBytes, randomUUID } = require('crypto');
 
 const MEDIA_TYPES = { '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
 const LOCALES = ['ru', 'en'];
@@ -152,13 +152,15 @@ const CONFIG = {
   playLeadMs: 1500,
   roomBytes: 2 * 1024 * 1024,
 };
-const SCENES = loadScenes(require('./dub-scenes'), path.join(__dirname, 'public'));
+const DECK = require('./dub-scenes');
+const SCENES = loadScenes(DECK.CLIPS, path.join(__dirname, 'public'));
 for (const scene of SCENES) {
   if (scene.problems.length) console.error(`\n  Сцена «${scene.id}» не пройдёт в игру:\n   - ${scene.problems.join('\n   - ')}`);
 }
 const SCENE_FILES = SCENES.filter(scene => !scene.problems.length).map(scene => scene.asset);
 
-function createDub({ players, changed, toLobby, scenes = SCENES, config = CONFIG }) {
+// запись с микрофона по одной реплике, включается настройкой dubMic
+function createVoiceDub({ players, changed, toLobby, scenes = SCENES, config = CONFIG }) {
   let chosenScene = null;
   let round = null;
   let roundNumber = 0;
@@ -552,6 +554,7 @@ function createDub({ players, changed, toLobby, scenes = SCENES, config = CONFIG
     const shown = ['play', 'vote', 'result'].includes(round.phase);
     const now = Date.now();
     return {
+      kind: 'voice',
       id: round.id,
       number: round.number,
       version: round.version,
@@ -648,4 +651,681 @@ function createDub({ players, changed, toLobby, scenes = SCENES, config = CONFIG
   };
 }
 
-module.exports = { loadScenes, validateScene, parseWav, cleanText, createDub, SCENE_FILES, TAKE_MAX_BYTES };
+// ---------- фильтр грубых слов, копия из telephone.js ----------
+// корни ищем только с начала слова, иначе пострадают «хлебать» и «оскорблять»
+const RUDE = [
+  '(?:на|по|о|а|ни|до|за)?ху(?:й|е|я|ю|и)\\p{L}*', '(?:на|по)?хер(?:а|у|ом|ня|ни|ню|ово)?',
+  // «с» только с твёрдым знаком: «себет» и «Себастьян» ни при чём
+  '(?:(?:от|вы|за|на|у|до|раз|об|под|при|про|пере|по)[ъь]?|[св][ъь])?еб(?:а|у|л|н|ет|ешь|и)\\p{L}*',
+  '(?:до|за|въ|подъ|разъ)?еб', 'долбоеб\\p{L}*', 'сцук(?:а|и|у|ой)', 'suka', 'blyat\\p{L}*', 'pizd\\p{L}*', 'ass(?:es)?',
+  'бля(?:[дт]\\p{L}*)?', '\\p{L}*пизд\\p{L}*', 'муда[кч]\\p{L}*', 'мудил\\p{L}*', 'залуп\\p{L}*',
+  'пид[оа]р\\p{L}*', 'шлюх\\p{L}*', '(?:на|по|за|от)?дроч\\p{L}*', 'порн(?:о|ух)\\p{L}*',
+  'ниггер\\p{L}*', 'сук(?:а|и|у|ой)', 'сучк(?:а|у|ой)', 'говн(?:о|а|у|ом|е|ян)\\p{L}*', 'говнюк\\p{L}*', 'жоп(?:а|ы|у|е|ой)', 'жид(?:ы|а|ов|у)?', 'хач(?:и|а|ей|у)?',
+  '(?:mother)?fuck\\p{L}*', '(?:bull)?shit(?:s|ty|head)?', 'cunts?', 'bitch(?:es|y)?', 'whores?', 'sluts?', 'assholes?',
+  '(?<!moby )dicks?(?! tracy)', 'dickheads?', 'cocks?', 'cocksuckers?', 'wank(?:er|ers|ing)?', 'pussy(?! willow)', 'nigg(?:er|a)s?', 'fagg?ots?', 'porn\\p{L}*',
+  '[кқ]ота[кқ]\\p{L}*', 'көт(?:ің|і|ім|ке)?', 'сіг(?:у|ем|ей|іп|іс)\\p{L}*', 'жәлеп\\p{L}*', 'с[иі]кт[иі]р\\p{L}*',
+  'г[ао]ндон\\p{L}*', '(?:у|вы|за)ебо\\p{L}*', 'мудозвон\\p{L}*', 'манд(?:а|ы|у|ой)', 'сучар\\p{L}*', 'сукин\\p{L}*', '(?:за|от|вы|по)?трах(?:а|н)\\p{L}*', 'дерьм\\p{L}*',
+  'боқ(?:тан|ты)?', 'сік(?:ей\\p{L}*)?', 'амың(?:ды)?', 'көтіңді', 'шешеңді(?! \\p{L})',
+];
+const RUDE_WORD = new RegExp(`(?<!\\p{L})(?:${RUDE.join('|')})(?!\\p{L})`, 'u');
+
+// буквы, спрятанные за звёздочкой: «х*й», «f*ck»
+const STARRED = /(?<!\p{L})(?:х[*#@]+[йяею]|бл[*#@]+[тд]ь|п[*#@]+зд|с[*#@]+ка(?!\p{L})|f[*#@]+ck|sh[*#@]+t(?!\p{L}))/iu;
+
+// буквы, которыми подменяют друг друга, и цифры вместо букв
+const LATIN = 'aeopcxykmthudbzsl', CYRILLIC = 'аеорсхукмтнудбзсл';
+const DIGITS = '01346', DIGITS_CYRILLIC = 'оізчб', DIGITS_LATIN = 'oieab';
+const swap = (word, from, to) => [...word].map(letter => to[from.indexOf(letter)] ?? letter).join('');
+
+const words = text => text.normalize('NFKC').toLowerCase().replaceAll('ё', 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+// «х у й» и «ху й» дописываем в конец слитно; «сук и ветка» не трогаем, «и» само слово
+function joined(text) {
+  const list = text.split(' ');
+  const extra = (text.match(/(?<!\p{L})\p{L}(?: \p{L}(?!\p{L})){2,}/gu) ?? []).flatMap(run => {
+    const letters = run.replaceAll(' ', '');
+    return [...letters].map((_, index) => letters.slice(index));
+  });
+  list.forEach((word, index) => {
+    if (!/^\p{L}$/u.test(word) || 'аеиоуювксяaiou'.includes(word)) return;
+    extra.push((list[index - 1] ?? '') + word, word + (list[index + 1] ?? ''));
+  });
+  return [text, ...extra].join(' ');
+}
+function isRude(text) {
+  if (STARRED.test(text)) return true;
+  const plain = words(text.replace(/['’ʼ`]/g, ''));
+  const digits = to => plain.replace(/[\p{L}\p{N}]+/gu, word => /\p{L}/u.test(word) ? swap(word, DIGITS, to) : word);
+  return [plain, digits(DIGITS_CYRILLIC), digits(DIGITS_LATIN)].map(joined).some(line => {
+    const mixed = (from, to) => line.replace(/\p{L}+/gu, word => /[a-z]/.test(word) && /[а-я]/.test(word) ? swap(word, from, to) : word);
+    return [line, mixed(LATIN, CYRILLIC), mixed(CYRILLIC, LATIN)].some(variant =>
+      RUDE_WORD.test(variant) || RUDE_WORD.test(variant.replace(/(\p{L})\1+/gu, '$1')));
+  });
+}
+
+// ---------- дубляж текстом: все пишут одну реплику, тв её произносит ----------
+// все секунды партии здесь, их поправит живой плейтест
+const SECONDS = {
+  scene: 12, clip: 8, write: 30, pick: 15, first: 10, next: 7, hold: 3, laugh: 2, vote: 15, replay: 7, author: 3,
+  podium: 12, chorus: 8,
+  grace: 1, // последний черновик успевает дойти после нуля на часах
+  settle: 1, // последний ответ ещё можно поправить
+  screen: 3, // столько обновляется страница тв
+};
+const ROUNDS = 3, LINE_MAX = 60, GAP_MAX_MS = 4000, GAP_MIN_MS = 1000;
+const SOLO_MAX = 8, TEAM_MIN = 3, TEAMS_MAX = 6, PICK_MAX = 4, VERSIONS_MIN = 3, HINTS = 3, SPARES = 2;
+const LANGS = ['ru', 'en', 'kk'];
+const TONES = ['important', 'sleepy'];
+const ENDING = ['podium', 'chorus', 'end'];
+
+const spoken = text => words(text) || text;
+const everywhere = value => Boolean(value) && typeof value === 'object' && LANGS.every(lang => typeof value[lang] === 'string' && value[lang].trim());
+
+function validateGap(gap, clips) {
+  if (!gap || typeof gap !== 'object') return ['сцена не описана'];
+  const problems = [];
+  const fail = message => problems.push(message);
+  const check = (value, label, max) => {
+    if (!everywhere(value)) return fail(`${label}: нет текста на ru, en и kk`);
+    for (const lang of LANGS) {
+      if (max && value[lang].length > max) fail(`${label}: ${lang} длиннее ${max} знаков`);
+      if (isRude(value[lang])) fail(`${label}: ${lang} не проходит фильтр грубых слов`);
+    }
+  };
+  if (typeof gap.id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(gap.id)) fail('нет корректного id');
+  const clip = clips.find(({ id }) => id === gap.clip);
+  if (!clip) fail(`нет ролика ${gap.clip}`);
+  else if (clip.problems.length) fail(`ролик ${clip.id} не готов: ${clip.problems[0]}`);
+  const { startMs, gapMs, endMs } = gap.excerpt ?? {};
+  if (![startMs, gapMs, endMs].every(Number.isInteger)) fail('отрывок: нужны целые startMs, gapMs и endMs');
+  else {
+    for (const [label, length] of [['готовая реплика', gapMs - startMs], ['пропуск', endMs - gapMs]]) {
+      if (length < GAP_MIN_MS || length > GAP_MAX_MS) fail(`${label}: длина должна быть от 1 до 4 секунд`);
+    }
+    if (startMs < 0 || (clip && endMs > clip.asset?.durationMs)) fail('отрывок выходит за пределы ролика');
+  }
+  check(gap.line?.role, 'кто говорит');
+  check(gap.line?.text, 'готовая реплика', LINE_MAX);
+  check(gap.line?.alt, 'кадр готовой реплики');
+  check(gap.gap?.role, 'кто отвечает');
+  check(gap.gap?.task, 'задание', LINE_MAX);
+  check(gap.gap?.alt, 'кадр пропуска');
+  for (const [list, size, label] of [[gap.hints, HINTS, 'подсказка'], [gap.spares, SPARES, 'запасная версия']]) {
+    if (!Array.isArray(list) || list.length !== size) fail(`${label}: нужно ровно ${size}`);
+    else list.forEach((value, index) => check(value, `${label} ${index + 1}`, size === HINTS ? LINE_MAX / 2 : LINE_MAX));
+  }
+  return problems;
+}
+
+function loadGaps(list, clips) {
+  const seen = new Set();
+  return list.map(gap => {
+    const problems = validateGap(gap, clips);
+    if (seen.has(gap?.id)) problems.push('id сцены повторяется');
+    seen.add(gap?.id);
+    return { ...gap, problems };
+  });
+}
+
+const GAPS = loadGaps(DECK.GAPS, SCENES);
+for (const gap of GAPS) {
+  if (gap.problems.length) console.error(`\n  Пропуск «${gap.id}» не пройдёт в игру:\n   - ${gap.problems.join('\n   - ')}`);
+}
+
+// пустая строка это честный пустой черновик, null значит негодный ответ
+function tidy(value) {
+  if (typeof value !== 'string' || value.length > LINE_MAX * 4) return null;
+  const text = value.replace(/[\p{C}\u2028\u2029]/gu, ' ').replace(/\s+/g, ' ').trim();
+  return text.length <= LINE_MAX ? text : null;
+}
+
+function createTextDub({ players, changed, gaps = GAPS, clips = SCENES }) {
+  const shown = new Map(); // id сцены -> номер показа, живёт, пока открыта комната
+  const screens = new Set();
+  const deck = gaps.filter(gap => !gap.problems.length);
+  let shows = 0;
+  let game = null;
+  let lang = 'ru';
+  let silent = false;
+  let lostScreen = null;
+
+  const refuse = (error, code, status = 400) => ({ error, code, status });
+  const stale = () => ({ ...refuse('Этот шаг уже закончился', 'late', 409), stale: true });
+  const late = () => ({ ok: true, late: true });
+  const newId = () => randomBytes(5).toString('hex');
+  const online = () => [...players.values()].filter(player => player.online);
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+
+  // ---------- таймеры ----------
+  function stop() {
+    clearTimeout(lostScreen);
+    lostScreen = null;
+    if (!game) return;
+    clearTimeout(game.timer);
+    clearTimeout(game.soon);
+    game = null;
+  }
+  function later(ms, callback) {
+    const current = game;
+    const { version } = game;
+    return setTimeout(() => { if (game === current && game.version === version && !game.paused) callback(); }, Math.max(0, ms));
+  }
+  function arm(endsAt) {
+    clearTimeout(game.timer);
+    game.endsAt = endsAt;
+    game.timer = later(endsAt - Date.now() + game.step.grace * 1000, game.step.next);
+  }
+  function run(step) {
+    clearTimeout(game.soon);
+    Object.assign(game, { step, hold: null, startedAt: Date.now() });
+    arm(game.startedAt + step.seconds * 1000);
+  }
+  function enter(phase, seconds, next, grace = 0) {
+    game.phase = phase;
+    game.version += 1;
+    // письмо начинается ещё во время сцены, черновик оттуда не опоздал
+    if (phase !== 'write') game.since = game.version;
+    run({ seconds, next, grace });
+    changed();
+  }
+
+  // ---------- места ----------
+  const unitOf = id => game.units.find(unit => unit.people.has(id));
+  const members = unit => [...unit.people.keys()].filter(id => players.has(id));
+  const alive = () => game.units.filter(unit => members(unit).length);
+  const holdsSeat = unit => members(unit).length || [...unit.people.keys()].some(id => game.texts.has(id));
+  const card = player => ({ name: player.name, avatar: player.avatar });
+  function addUnit(list) {
+    game.units.push({ number: game.units.length + 1, people: new Map(list.map(player => [player.id, card(player)])), points: 0 });
+  }
+  // вход в комнату доходит до режима только вместе со снимком, поэтому новых сажаем перед ним
+  function admit() {
+    for (const player of players.values()) {
+      const unit = unitOf(player.id);
+      if (unit) unit.people.set(player.id, card(player));
+      else if (!player.online || ENDING.includes(game.phase)) continue;
+      else if (game.teams) {
+        const least = Math.min(...game.units.map(team => members(team).length));
+        game.units.find(team => members(team).length === least).people.set(player.id, card(player));
+      } else if (game.units.filter(holdsSeat).length < SOLO_MAX) addUnit([player]);
+    }
+  }
+
+  function start() {
+    if (!deck.length) return refuse('Нет сцены, которую можно запустить', 'deck', 409);
+    const present = shuffle(online());
+    if (present.length < 2) return { ...refuse('Нужно 2+ игрока на связи', 'players', 409), reason: 'playersNeed', missing: 2 - present.length };
+    stop();
+    game = {
+      id: randomUUID(), version: 0, since: 0, phase: 'scene', number: 0, teams: present.length > SOLO_MAX, units: [],
+      used: new Set(), history: [], texts: new Map(), versions: [], votes: new Map(), marks: new Map(), budget: new Map(),
+      timer: null, soon: null, paused: false,
+    };
+    if (game.teams) {
+      const count = Math.min(TEAMS_MAX, Math.floor(present.length / TEAM_MIN));
+      for (let index = 0; index < count; index++) addUnit(present.filter((_, order) => order % count === index));
+    } else present.forEach(player => addUnit([player]));
+    toScene();
+    return { ok: true };
+  }
+
+  // ---------- сцена и письмо ----------
+  function nextGap() {
+    const fresh = deck.filter(gap => !shown.has(gap.id));
+    const newClip = fresh.filter(gap => !game.used.has(gap.clip));
+    if (fresh.length) return pick(newClip.length ? newClip : fresh);
+    return deck.reduce((oldest, gap) => shown.get(gap.id) < shown.get(oldest.id) ? gap : oldest);
+  }
+  function toScene() {
+    const gap = nextGap();
+    game.repeated = shown.has(gap.id);
+    shown.set(gap.id, ++shows);
+    game.used.add(gap.clip);
+    Object.assign(game, { gap, clip: clips.find(({ id }) => id === gap.clip), number: game.number + 1,
+      texts: new Map(), versions: [], votes: new Map(), marks: new Map(), picking: null, index: -1, result: null });
+    enter('scene', SECONDS.scene, () => writersReady() ? finishWriting() : enter('write', SECONDS.write, finishWriting, SECONDS.grace));
+  }
+  const writers = () => online().filter(player => unitOf(player.id));
+  const writersReady = () => writers().length > 0 && writers().every(player => game.texts.get(player.id)?.ready);
+  const bareHint = text => game.gap.hints.some(hint => LANGS.some(key => words(hint[key]) === words(text) && words(text)));
+  const speakable = text => /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(text) && !bareHint(text);
+  const live = id => {
+    const text = game.texts.get(id)?.text;
+    return text && speakable(text) && !isRude(text) ? text : null;
+  };
+
+  function finishWriting() {
+    if (!game.teams) return toPremiere(game.units.flatMap(unit => {
+      const text = live([...unit.people.keys()][0]);
+      return text ? [{ text, unit, tone: TONES[0] }] : [];
+    }));
+    const teams = new Map(game.units.map(unit => {
+      const lines = [];
+      for (const id of unit.people.keys()) {
+        const text = live(id);
+        if (!text) continue;
+        const same = lines.find(line => spoken(line.text) === spoken(text));
+        if (same) same.authors.add(id);
+        else lines.push({ id: newId(), text, authors: new Set([id]), blocked: false });
+      }
+      return [unit, shuffle(lines)];
+    }));
+    game.picking = { teams, lists: new Map(), choices: new Map(), tones: new Map() };
+    if (pickers().length) enter('pick', SECONDS.pick, finishPick);
+    else finishPick();
+  }
+
+  // ---------- выбор команды ----------
+  // каждый видит до четырёх чужих реплик, сдвиг по кругу показывает все
+  function optionsOf(id) {
+    const unit = unitOf(id);
+    if (!unit || !game.picking) return [];
+    const { teams, lists } = game.picking;
+    if (!lists.has(id)) {
+      const others = teams.get(unit).filter(line => !line.authors.has(id));
+      const from = [...unit.people.keys()].indexOf(id);
+      lists.set(id, others.map((_, index) => others[(from + index) % others.length]).slice(0, PICK_MAX));
+    }
+    return lists.get(id).filter(line => !line.blocked);
+  }
+  const pickers = () => online().filter(player => optionsOf(player.id).length);
+  const picked = id => optionsOf(id).some(line => line.id === game.picking.choices.get(id)) && game.picking.tones.has(id);
+  const pickDone = () => online().length > 0 && pickers().every(player => picked(player.id));
+  function finishPick() {
+    const { teams, choices, tones } = game.picking;
+    toPremiere(game.units.flatMap(unit => {
+      const open = teams.get(unit).filter(line => !line.blocked);
+      if (!open.length) return [];
+      const ids = members(unit);
+      const count = line => ids.filter(id => choices.get(id) === line.id).length;
+      const most = Math.max(...open.map(count));
+      const tone = value => ids.filter(id => tones.get(id) === value).length;
+      return [{ text: pick(open.filter(line => count(line) === most)).text, unit, tone: TONES[Number(tone('sleepy') > tone('important'))] }];
+    }));
+  }
+
+  // ---------- премьера ----------
+  function toPremiere(entries) {
+    const versions = [];
+    for (const { text, unit, tone } of entries) {
+      const same = versions.find(version => spoken(version.text) === spoken(text));
+      if (same) same.units.add(unit);
+      else versions.push({ id: newId(), text, units: new Set([unit]), tone, spare: false, dropped: false, votes: 0 });
+    }
+    const need = versions.length ? VERSIONS_MIN - versions.length : 1;
+    const spares = shuffle(game.gap.spares.map(spare => spare[lang])).filter(text => !versions.some(version => spoken(version.text) === spoken(text)));
+    for (const text of spares.slice(0, Math.max(0, need))) {
+      versions.push({ id: newId(), text, units: new Set(), tone: TONES[0], spare: true, dropped: false, votes: 0 });
+    }
+    game.versions = shuffle(versions);
+    game.versions.forEach((version, index) => { version.number = index + 1; });
+    showNext();
+  }
+  function showNext() {
+    const index = game.versions.findIndex((version, at) => at > game.index && !version.dropped);
+    if (index < 0) return toVote();
+    const first = game.index < 0;
+    game.index = index;
+    game.leadMs = first ? game.gap.excerpt.gapMs - game.gap.excerpt.startMs : GAP_MIN_MS;
+    enter('premiere', first ? SECONDS.first : SECONDS.next, showNext);
+  }
+
+  // ---------- голосование и итог ----------
+  const open = () => game.versions.filter(version => !version.dropped);
+  const own = (id, version) => version.units.has(unitOf(id));
+  const votable = () => open().length > 1 && open().some(version => version.units.size);
+  const voters = () => online().filter(player => open().some(version => !own(player.id, version)));
+  const voteDone = () => voters().length > 0 && voters().every(player => game.votes.has(player.id));
+  function toVote() {
+    if (votable()) enter('vote', SECONDS.vote, toResult);
+    else toResult();
+  }
+  function toResult() {
+    if (!votable()) game.votes.clear();
+    for (const [id, target] of game.votes) {
+      const version = open().find(candidate => candidate.id === target);
+      if (!version || own(id, version)) continue;
+      version.votes += 1;
+      for (const unit of version.units) unit.points += 1;
+    }
+    const top = Math.max(0, ...open().map(version => version.votes));
+    game.result = {
+      winners: top ? open().filter(version => version.votes === top) : [], votes: top,
+      reason: top ? null : votable() ? 'noVotes' : game.versions.some(version => version.units.size) ? 'noChoice' : 'noLines',
+    };
+    game.history.push({ gap: game.gap, versions: game.versions });
+    game.leadMs = GAP_MIN_MS;
+    if (top) enter('replay', SECONDS.replay, toAuthor);
+    else toAuthor();
+  }
+  function toAuthor() {
+    enter('author', SECONDS.author, () => game.number < ROUNDS && alive().length > 1 ? toScene() : toFinal());
+  }
+
+  // ---------- финал ----------
+  function bestLine() {
+    const all = game.history.flatMap(({ gap, versions }) => versions.filter(version => !version.dropped).map(version => ({ gap, version })));
+    const most = Math.max(0, ...all.map(({ version }) => version.votes));
+    if (!most) return all.at(-1) ?? null;
+    const top = all.filter(({ version }) => version.votes === most);
+    return top.find(({ version }) => !version.spare) ?? top[0];
+  }
+  function toFinal() {
+    const units = alive().sort((a, b) => b.points - a.points);
+    game.places = units.map(unit => ({ unit, place: unit.points ? 1 + units.filter(other => other.points > unit.points).length : null }));
+    const finish = () => {
+      enter('end', 0, () => {});
+      clearTimeout(game.timer);
+    };
+    enter('podium', SECONDS.podium, () => bestLine() ? enter('chorus', SECONDS.chorus, finish) : finish());
+  }
+
+  // ---------- ранний конец шага ----------
+  const DONE = { scene: writersReady, write: writersReady, pick: pickDone, vote: voteDone };
+  function settle() {
+    if (!game || game.paused || !DONE[game.phase]?.()) return;
+    clearTimeout(game.soon);
+    const clip = game.phase === 'scene' ? game.startedAt + SECONDS.clip * 1000 - Date.now() : 0;
+    game.soon = later(Math.max(clip, SECONDS.settle * 1000), () => { if (DONE[game.phase]()) game.step.next(); });
+  }
+  function presenceChanged() {
+    if (!game || game.paused) return;
+    if (['scene', 'write', 'pick'].includes(game.phase) && alive().length < 2) return toFinal();
+    settle();
+  }
+
+  // ---------- экран тв ----------
+  // сервер зовёт hostState только для экранов ведущего, так режим узнаёт об их соединениях
+  function hostState(connection) {
+    const res = connection?.res;
+    if (!res || typeof res.once !== 'function' || screens.has(res)) return null;
+    screens.add(res);
+    res.once('close', () => {
+      screens.delete(res);
+      if (screens.size || !game) return;
+      clearTimeout(lostScreen);
+      lostScreen = setTimeout(pause, SECONDS.screen * 1000);
+    });
+    clearTimeout(lostScreen);
+    lostScreen = null;
+    // мы внутри рассылки снимка, новая рассылка ждёт её конца
+    if (game?.paused) lostScreen = setTimeout(resume, 0);
+    return null;
+  }
+  function pause() {
+    if (!game || game.paused || screens.size || game.phase === 'end') return;
+    clearTimeout(game.timer);
+    clearTimeout(game.soon);
+    game.paused = true;
+    changed();
+  }
+  function resume() {
+    if (!game?.paused) return;
+    game.paused = false;
+    game.version += 1;
+    run(game.step);
+    changed();
+    presenceChanged();
+  }
+
+  // ---------- команды игрока ----------
+  // ведро на двадцать запросов, четыре в секунду: быстрый набор проходит, поток нет
+  function spend(id, cost) {
+    const now = Date.now();
+    const last = game.budget.get(id) ?? { left: 20, at: now };
+    const left = Math.min(20, last.left + (now - last.at) / 250) - cost;
+    game.budget.set(id, { left: Math.max(0, left), at: now });
+    return left >= 0;
+  }
+  function guard(id, body, phases, cost = 1) {
+    if (!game) return stale();
+    if (typeof id !== 'string' || !players.has(id)) return refuse('Сначала войди в игру', 'join', 403);
+    if (!spend(id, cost)) return refuse('Слишком часто. Подожди секунду', 'fast', 429);
+    if (body?.round !== game.id || !Number.isInteger(body.v) || body.v < game.since || body.v > game.version || !phases.includes(game.phase)) return stale();
+    return null;
+  }
+
+  const playerActions = {
+    dubWrite(id, body) {
+      const early = guard(id, body, ['scene', 'write']);
+      if (early) return early;
+      admit();
+      if (!unitOf(id)) return refuse('В этой партии ты голосуешь', 'seat', 403);
+      const text = tidy(body.text);
+      if (text === null || typeof body.ready !== 'boolean') return refuse(`Реплика до ${LINE_MAX} знаков`, 'text');
+      const before = game.texts.get(id)?.ready ?? false;
+      const empty = body.ready && !speakable(text);
+      const rude = body.ready && !empty && isRude(text);
+      const ready = body.ready && !empty && !rude;
+      game.texts.set(id, { text, ready });
+      if (ready !== before) changed();
+      settle();
+      if (empty) return refuse('Напиши реплику', 'empty');
+      if (rude) return refuse('Эту не покажем, напиши другую', 'rude', 422);
+      return { ok: true };
+    },
+    dubPick(id, body) {
+      const early = guard(id, body, ['pick'], 2);
+      if (early) return early;
+      const { line, tone, block } = body;
+      const mine = optionsOf(id);
+      if (block !== undefined) {
+        const target = mine.find(option => option.id === block);
+        if (!target) return stale();
+        target.blocked = true;
+      } else if (tone !== undefined) {
+        if (!TONES.includes(tone) || !mine.length) return refuse('Нет такого тона', 'choice');
+        game.picking.tones.set(id, tone);
+      } else {
+        if (!mine.some(option => option.id === line)) return refuse('Этой реплики уже нет', 'choice');
+        game.picking.choices.set(id, line);
+      }
+      changed();
+      settle();
+      return { ok: true };
+    },
+    // личная отметка: никому не рассылается, даже самому игроку придёт со следующим снимком
+    dubRemember(id, body) {
+      const early = guard(id, body, ['premiere']);
+      if (early) return early;
+      const version = game.versions[game.index];
+      if (body.version !== version.id || typeof body.on !== 'boolean') return refuse('Этой версии сейчас нет', 'choice');
+      const marks = game.marks.get(id) ?? new Set();
+      if (body.on) marks.add(version.id);
+      else marks.delete(version.id);
+      game.marks.set(id, marks);
+      return { ok: true };
+    },
+    dubChoose(id, body) {
+      const early = guard(id, body, ['vote'], 2);
+      if (early) return early;
+      const version = open().find(candidate => candidate.id === body.version);
+      if (!version) return refuse('Этой версии уже нет', 'choice');
+      if (own(id, version)) return refuse('За свою голосовать нельзя', 'own');
+      if (game.votes.get(id) !== version.id) {
+        game.votes.set(id, version.id);
+        changed();
+      }
+      settle();
+      return { ok: true };
+    },
+  };
+
+  // ---------- команды ведущего ----------
+  // нажатие, опоздавшее к своему шагу, для ведущего не ошибка
+  const hostActions = {
+    // на каком языке говорит тв и слышно ли его, помним, пока открыта комната
+    dubScreen(body) {
+      const next = { lang: body?.lang ?? lang, silent: body?.silent ?? silent };
+      if (!LANGS.includes(next.lang) || typeof next.silent !== 'boolean') return refuse('Неверная настройка экрана', 'screen');
+      if (next.lang === lang && next.silent === silent) return { ok: true };
+      ({ lang, silent } = next);
+      changed();
+      return { ok: true };
+    },
+    // голос не уложился: один раз за показ держим кадр, done отпускает его раньше
+    dubHold(body) {
+      if (!game || body?.round !== game.id || body.v !== game.version || game.paused || !['premiere', 'replay'].includes(game.phase)) return late();
+      if (body.done === true) {
+        if (!game.hold || game.hold.done) return late();
+        game.hold.done = true;
+        arm(Math.min(game.endsAt, Math.max(game.hold.from, Date.now() + SECONDS.laugh * 1000)));
+      } else {
+        if (game.hold) return late();
+        game.hold = { from: game.endsAt, done: false };
+        arm(game.endsAt + SECONDS.hold * 1000);
+      }
+      changed();
+      return { ok: true };
+    },
+    dubDrop(body) {
+      if (!game || body?.round !== game.id || !['premiere', 'vote', 'replay', 'author'].includes(game.phase)) return late();
+      const at = game.versions.findIndex(version => version.id === body.version);
+      const version = game.versions[at];
+      // ещё не звучавшую версию тв не показывал, скрывать там нечего
+      if (!version || version.dropped || (game.phase === 'premiere' && at > game.index)) return late();
+      version.dropped = true;
+      for (const [id, target] of game.votes) if (target === version.id) game.votes.delete(id);
+      if (!game.paused && game.phase === 'premiere' && at === game.index) showNext();
+      else if (!game.paused && game.phase === 'vote' && !votable()) toResult();
+      else if (!game.paused && game.phase === 'replay' && version === game.result.winners[0]) toAuthor();
+      else {
+        changed();
+        settle();
+      }
+      return { ok: true };
+    },
+    dubAgain(body) {
+      if (!game || body?.round !== game.id || !ENDING.includes(game.phase)) return late();
+      return start();
+    },
+  };
+
+  // ---------- снимки ----------
+  const label = unit => ({ team: game.teams ? unit.number : null, people: [...unit.people].filter(([id]) => players.has(id) || !members(unit).length).map(([, person]) => person) });
+  const clockPhase = () => !['end'].includes(game.phase);
+  const shownText = version => version.dropped ? null : version.text;
+  function showOf(version) {
+    return { id: version.id, number: version.number, total: game.versions.length, text: shownText(version), tone: version.tone, leadMs: game.leadMs };
+  }
+  function excerpt() {
+    const { gap, clip } = game;
+    const { startMs, gapMs, endMs } = gap.excerpt;
+    return {
+      id: gap.id, startMs, gapMs, endMs, durationMs: clip.asset.durationMs, asset: `./${clip.asset.file}`, assetType: clip.asset.type,
+      credit: clip.asset.credit, sourceUrl: clip.asset.sourceUrl, licenseUrl: clip.asset.licenseUrl,
+      segments: clip.segments.filter(segment => segment.endMs > startMs && segment.startMs < endMs)
+        .map(({ startMs: from, endMs: to, frame }) => ({ startMs: from, endMs: to, frame, alt: (from + to) / 2 < gapMs ? gap.line.alt : gap.gap.alt })),
+      line: { role: gap.line.role, text: gap.line.text }, gap: { role: gap.gap.role, task: gap.gap.task },
+    };
+  }
+
+  function publicState() {
+    if (!game) return null;
+    admit();
+    const { phase, result } = game;
+    const now = Date.now();
+    const count = (list, done) => ({ count: list.filter(({ id }) => done(id)).length, total: list.length });
+    const state = {
+      kind: 'text', id: game.id, version: game.version, phase, number: game.number, total: ROUNDS, teams: game.teams, paused: game.paused, silent,
+      deadlineInMs: clockPhase() && !game.paused ? Math.max(0, game.endsAt - now) : 0, elapsedMs: now - game.startedAt,
+      scene: excerpt(), repeated: game.repeated,
+      ready: ['scene', 'write'].includes(phase) ? count(writers(), id => game.texts.get(id)?.ready) : null,
+      picked: phase === 'pick' ? count(pickers(), picked) : null,
+      show: phase === 'premiere' ? showOf(game.versions[game.index]) : phase === 'replay' ? showOf(result.winners[0]) : null,
+      versions: phase === 'vote' ? open().map(({ id, number, text }) => ({ id, number, text })) : null,
+      voted: phase === 'vote' ? count(voters(), id => game.votes.has(id)) : null,
+      result: null, final: null,
+    };
+    if (phase === 'author') {
+      state.result = {
+        reason: result.reason, votes: result.votes,
+        winners: result.winners.map(version => ({ id: version.id, number: version.number, text: shownText(version), spare: version.spare, by: [...version.units].map(label) })),
+      };
+    }
+    if (ENDING.includes(phase)) {
+      const best = bestLine();
+      state.final = {
+        places: game.places.map(({ unit, place }) => ({ place, points: unit.points, ...label(unit) })),
+        best: best && { text: best.version.text, spare: best.version.spare, by: [...best.version.units].map(label),
+          role: best.gap.gap.role, line: { role: best.gap.line.role, text: best.gap.line.text } },
+      };
+    }
+    return state;
+  }
+
+  function privateState(id) {
+    if (!game || !id || !players.has(id)) return null;
+    const { phase } = game;
+    const unit = unitOf(id);
+    const mine = { seated: Boolean(unit), team: unit && game.teams ? { number: unit.number, size: members(unit).length } : null };
+    if (['scene', 'write'].includes(phase) && unit) {
+      const { text = '', ready = false } = game.texts.get(id) ?? {};
+      Object.assign(mine, { text, ready, hints: game.gap.hints });
+    }
+    if (phase === 'pick') {
+      Object.assign(mine, { options: optionsOf(id).map(({ id: line, text }) => ({ id: line, text })), choice: game.picking.choices.get(id) ?? null, tone: game.picking.tones.get(id) ?? null });
+    }
+    if (phase === 'premiere') mine.remembered = Boolean(game.marks.get(id)?.has(game.versions[game.index].id));
+    if (phase === 'vote') {
+      Object.assign(mine, { closed: open().filter(version => own(id, version)).map(version => version.id), vote: game.votes.get(id) ?? null,
+        marks: open().filter(version => game.marks.get(id)?.has(version.id)).map(version => version.id) });
+    }
+    if (phase === 'author') {
+      const version = game.versions.find(candidate => own(id, candidate));
+      Object.assign(mine, { line: version?.dropped ? null : version?.text ?? null, votes: version?.votes ?? 0, points: unit?.points ?? 0, won: game.result.winners.includes(version) });
+    }
+    if (ENDING.includes(phase)) {
+      const entry = game.places.find(place => place.unit === unit);
+      Object.assign(mine, { place: entry?.place ?? null, points: unit?.points ?? 0, inBest: Boolean(unit && bestLine()?.version.units.has(unit)) });
+    }
+    return mine;
+  }
+
+  return { start, stop, hostState, presenceChanged, publicState, privateState, playerActions, hostActions,
+    unavailable: () => deck.length ? null : 'scenesUnavailable', active: () => Boolean(game) };
+}
+
+// вид партии выбирает настройка на старте, в каждый момент идёт только один
+function createDub(options) {
+  const voice = createVoiceDub(options);
+  const text = createTextDub(options);
+  let microphone = false;
+  const current = () => voice.active() ? voice : text;
+  const next = () => microphone ? voice : text;
+  function stop() {
+    voice.stop();
+    text.stop();
+  }
+  return {
+    limits: { min: 2 }, stop,
+    unavailable: () => next().unavailable(),
+    start() {
+      stop();
+      return next().start();
+    },
+    configure(settings) {
+      if (settings.dubMic !== undefined && typeof settings.dubMic !== 'boolean') return { error: 'Неверная настройка микрофона' };
+      const refusal = voice.configure(settings);
+      if (refusal) return refusal;
+      microphone = settings.dubMic ?? microphone;
+      return null;
+    },
+    rootState: room => ({ ...voice.rootState({ inLobby: room.inLobby && microphone }), dubMic: microphone }),
+    playerActions: { ...voice.playerActions, ...text.playerActions },
+    hostActions: { ...voice.hostActions, ...text.hostActions },
+    presenceChanged(leftId) {
+      voice.presenceChanged(leftId);
+      text.presenceChanged();
+    },
+    publicState: () => current().publicState(),
+    privateState: playerId => current().privateState(playerId),
+    hostState(connection) {
+      text.hostState(connection);
+      return voice.hostState();
+    },
+    submitTake: voice.submitTake, takeFor: voice.takeFor, usage: voice.usage,
+    active: () => current().active(),
+  };
+}
+
+module.exports = { loadScenes, validateScene, loadGaps, validateGap, parseWav, cleanText, isRude, createDub, SCENES, SECONDS, SCENE_FILES, TAKE_MAX_BYTES };

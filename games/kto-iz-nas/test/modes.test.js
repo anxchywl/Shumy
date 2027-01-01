@@ -23,7 +23,7 @@ const { createRoom, newRoom, MODE_IDS } = runInNewContext(readFileSync(serverFil
 const HOST_ACTIONS = {
   vote: [],
   draw: [],
-  dub: ['dubAdvance', 'dubExtend', 'dubFinish', 'dubReopen', 'dubCancel', 'dubPlay', 'dubHide', 'dubNext'],
+  dub: ['dubAdvance', 'dubExtend', 'dubFinish', 'dubReopen', 'dubCancel', 'dubPlay', 'dubHide', 'dubNext', 'dubScreen', 'dubHold', 'dubDrop', 'dubAgain'],
   crowd: ['crowdAdvance', 'crowdNext'],
   quiz: ['quizAdvance', 'quizNext'],
   duel: ['duelAdvance', 'duelHide', 'duelNext'],
