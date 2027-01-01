@@ -299,7 +299,7 @@ function createVote({ players, changed }) {
     const connected = online();
     return {
       id: game.id, version: game.version, phase, number: game.number, total: ROUNDS,
-      question: asking ? question.text : null, names: ['question', 'vote'].includes(phase) ? game.names : null,
+      question: asking ? question.text : null, names: asking ? game.names : null,
       canSwap: phase === 'question' && game.swaps < SWAPS_PER_ROUND, swapped: phase === 'question' && game.swaps > 0,
       swapInMs: phase === 'question' ? Math.max(0, game.askedAt + SECONDS.swapDelay * 1000 - Date.now()) : 0,
       deadlineInMs: finished() ? 0 : Math.max(0, game.endsAt - Date.now()),
