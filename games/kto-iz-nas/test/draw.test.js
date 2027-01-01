@@ -125,20 +125,20 @@ test('snapshots keep the word, the queue and the guesses private', t => {
   const word = game.look(chooser).mine.word;
   assert.deepEqual(word, choices[1].text);
   const [first, second, third] = game.guessers();
-  game.guess(first, 'зелёный диван');
+  game.guess(first, 'зелёный шкаф');
   assert.equal(game.guess(second).correct, true);
   for (const id of [undefined, first, third]) {
     const state = game.look(id);
     hidden(state, [word]);
-    assert.ok(!JSON.stringify(state).includes('зелёный диван'));
+    assert.ok(!JSON.stringify(state).includes('зелёный шкаф'));
     assert.ok(!(state.mine?.inkSession || state.mine?.misses));
   }
   hidden(game.look(second), [word]);
-  assert.deepEqual(game.look(chooser).mine.misses, ['зелёный диван']);
-  assert.deepEqual(game.look(second).mine.misses.map(miss => miss.text), ['зелёный диван']);
+  assert.deepEqual(game.look(chooser).mine.misses, ['зелёный шкаф']);
+  assert.deepEqual(game.look(second).mine.misses.map(miss => miss.text), ['зелёный шкаф']);
 
   game.draw.advance({ phase: 'draw', turnId: game.look().id });
-  assert.equal(game.look().miss, 'зелёный диван');
+  assert.equal(game.look().miss, 'зелёный шкаф');
   hidden(game.look(first), [word]);
   assert.equal(game.look().gained, null);
   assert.equal(game.score(chooser), 0);
@@ -201,12 +201,12 @@ test('a guess counts once and equal misses are shown once', t => {
   assert.deepEqual([game.guess(first, word).gain, game.guess(first, word).gain], [300, 300]);
   assert.equal(game.score(first), 300);
   for (const text of ['', '  ', '?!', 'я'.repeat(81), 5, null]) assert.ok(game.guess(second, text).error);
-  assert.equal(game.guess(second, ' Синий   чайник ').correct, false);
+  assert.equal(game.guess(second, ' Синий   кувшин ').correct, false);
   assert.ok(game.guess(second, 'другое').error);
-  game.guess(third, 'синий чайник!');
+  game.guess(third, 'синий кувшин!');
   game.guess(last, 'зелёный забор');
   const { misses } = game.look(first).mine;
-  assert.deepEqual(misses.map(miss => miss.text), ['Синий чайник', 'зелёный забор']);
+  assert.deepEqual(misses.map(miss => miss.text), ['Синий кувшин', 'зелёный забор']);
 
   assert.ok(game.act('drawMark', second, { miss: misses[1].id }).error);
   assert.deepEqual(game.act('drawMark', first, { miss: misses[1].id }), { ok: true });
@@ -223,19 +223,19 @@ test('without marks the most frequent miss is shown, then the latest', t => {
   const game = setup(t, 5);
   game.toDraw();
   const [first, second, third] = game.guessers();
-  game.guess(first, 'синий чайник');
+  game.guess(first, 'синий кувшин');
   game.seconds(1);
-  game.guess(second, 'синий чайник');
+  game.guess(second, 'синий кувшин');
   game.guess(third, 'зелёный забор');
   game.draw.advance({ phase: 'draw', turnId: game.look().id });
-  assert.equal(game.look().miss, 'синий чайник');
+  assert.equal(game.look().miss, 'синий кувшин');
   game.nextDraw();
   const [one, two] = game.guessers();
   game.guess(one, 'зелёный забор');
   game.seconds(1);
-  game.guess(two, 'синий чайник');
+  game.guess(two, 'синий кувшин');
   game.draw.advance({ phase: 'draw', turnId: game.look().id });
-  assert.equal(game.look().miss, 'синий чайник');
+  assert.equal(game.look().miss, 'синий кувшин');
 });
 
 test('a close guess is told to its author only and never reaches the tv', t => {
@@ -266,8 +266,8 @@ test('rude guesses are never repeated and the host can hide all misses', t => {
   const [first, second] = game.guessers();
   assert.deepEqual(game.guess(first, 'сука'), { correct: false, close: false });
   assert.deepEqual(game.look(artist).mine.misses, []);
-  game.guess(second, 'синий чайник');
-  assert.deepEqual(game.look(artist).mine.misses, ['синий чайник']);
+  game.guess(second, 'синий кувшин');
+  assert.deepEqual(game.look(artist).mine.misses, ['синий кувшин']);
   assert.ok(game.draw.hostActions.drawMisses({}).error);
   assert.deepEqual(game.draw.hostActions.drawMisses({ off: true }), { ok: true });
   assert.deepEqual(game.look(artist).mine.misses, []);
