@@ -209,6 +209,48 @@ test('everyone ready closes the step in four seconds and a choice can still chan
   assert.deepEqual(['p0', 'p1'].map(game.score), [150, 300]);
 });
 
+test('a guess sent by the ready button closes the step', t => {
+  const game = setup(t, 2);
+  game.quiz.start();
+  for (const number of [1, 4]) {
+    game.ask(number);
+    if (number === 4) {
+      game.submit('p0', 1);
+      game.submit('p1', 2);
+      game.toBet();
+    }
+    game.submit('p0', 0, SURE);
+    game.submit('p1', 0);
+    assert.equal(game.state().closing, false);
+    game.submit('p1', 0, GUESS);
+    assert.equal(game.state().closing, true);
+  }
+});
+
+test('the answer counter and its total count the same players', t => {
+  const game = setup(t, 3);
+  game.quiz.start();
+  game.ask(1);
+  for (const id of ['p0', 'p1']) {
+    game.submit(id, 0, GUESS);
+    game.players.get(id).online = false;
+  }
+  assert.deepEqual([game.state().answered, game.state().eligible], [0, 1]);
+  game.players.get('p1').online = true;
+  assert.deepEqual([game.state().answered, game.state().eligible], [1, 2]);
+});
+
+test('a second press on the old screen is silent and moves nothing', t => {
+  const game = setup(t, 2);
+  game.quiz.start();
+  game.ask(1);
+  const old = { round: game.state().id, v: game.state().version };
+  for (let press = 0; press < 2; press++) assert.deepEqual(game.quiz.hostActions.quizAdvance(old), { ok: true });
+  assert.equal(game.state().result, null);
+  assert.deepEqual(game.host('quizAdvance'), { ok: true });
+  assert.equal(game.state().result, null);
+});
+
 test('a player who dropped out is not waited for and keeps the answer and the score', t => {
   const game = setup(t, 3);
   game.quiz.start();
@@ -306,7 +348,8 @@ test('a cancelled question returns scores, forecasts and instinct', t => {
   assert.equal(game.score('p0'), 0);
   assert.equal(game.host('quizVoid').ok, true);
   assert.equal(game.score('p0'), 200);
-  assert.ok(game.host('quizVoid').error);
+  assert.equal(game.host('quizVoid').ok, true);
+  assert.equal(game.score('p0'), 200);
   game.ask(4);
   game.submit('p1', game.question().answer);
   game.send('quizGuess', 'p1', { guess: 1 });
@@ -333,16 +376,32 @@ test('a latecomer starts from the lowest score, practises, then plays', t => {
   assert.equal(game.score('late'), 150);
   assert.ok(game.mine('late').practice);
   assert.notDeepEqual(game.mine('late').practice.text, current);
+  assert.deepEqual([game.mine('late').late, game.mine('late').outcome], [true, null]);
   assert.equal(game.mine('p0').practice, null);
   game.ask(3);
   assert.equal(game.mine('late').practice, null);
   assert.equal(game.submit('late', 0, GUESS).ok, true);
   while (game.state().phase !== 'final') game.tick(1);
+  assert.equal(game.mine('late').history.length, 6);
   game.join('last');
   game.state();
   assert.equal(game.mine('last').joined, false);
   assert.ok(game.mine('last').practice);
   assert.equal(game.quiz.played('last'), false);
+});
+
+test('a guest who came between the close and the reveal gets no outcome', t => {
+  const game = setup(t, 2);
+  game.quiz.start();
+  game.ask(1);
+  game.tick(SECONDS.answer);
+  game.join('late');
+  game.state();
+  game.reveal();
+  assert.deepEqual([game.mine('late').late, game.mine('late').outcome, game.mine('late').practice], [true, null, null]);
+  assert.equal(game.mine('p0').outcome.points, 0);
+  assert.equal(game.host('quizVoid').ok, true);
+  assert.equal(game.score('late'), 200);
 });
 
 test('one player left finishes the question and goes to the podium', t => {
@@ -384,6 +443,11 @@ test('the party waits for a lost tv after the answer, a reload does not hold it'
   game.room.tv = true;
   game.quiz.hostState(TV);
   game.tick(0);
+  assert.equal(game.state().paused, null);
+  assert.ok(game.state().result);
+  game.tick(SECONDS.tvBack - 1);
+  assert.equal(game.state().number, 1);
+  game.tick(1);
   assert.equal(game.state().number, 2);
 
   game.room.tv = false;
