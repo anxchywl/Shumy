@@ -134,7 +134,10 @@ test('exit waits for every guesser or for its timer', t => {
   game.send('showReady', game.phones[0]);
   assert.equal(game.show().phase, 'exit');
   assert.equal(game.send('showReady', game.phones[2]).status, 403);
-  game.tick(SECONDS.exit);
+  assert.equal(game.show().deadlineInMs, SECONDS.ready * 1000);
+  game.tick(1);
+  game.send('showReady', game.phones[0]);
+  game.tick(SECONDS.ready - 1);
   assert.equal(game.show().phase, 'act');
 });
 
@@ -189,6 +192,12 @@ test('the only guesser leaves and comes back into the same role', t => {
   game.tick(5);
   assert.equal(game.show().phase, 'act');
   assert.equal(mentions(first.raw, word), false);
+  game.guess(first, 'мимо');
+  assert.equal(game.tv.state().showHost.attempt.text, 'мимо');
+  first.close();
+  assert.deepEqual([game.show().waiting, game.tv.state().showHost.attempt], [true, null]);
+  Object.assign(first, game.connect(first.pid));
+  assert.equal(game.tv.state().showHost.attempt.text, 'мимо');
   assert.equal(game.guess(first, word.text.kk), 'correct');
 });
 
@@ -266,15 +275,49 @@ test('the result keeps three last different misses, hidden ones are not replaced
   assert.equal(game.show().result.words.length, 1);
 });
 
-test('rude words stay off the tv and the whole deck passes the filter', t => {
-  for (const { text, answers } of WORDS) {
-    for (const value of [...Object.values(text), ...Object.values(answers).flat()]) assert.equal(isRude(value), false, value);
+test('the stop list catches swearing and spares ordinary words', () => {
+  for (const word of ['хлебать', 'оскорблять', 'барсук', 'сук дерева', 'рубля', 'корабля', 'употреблять', 'учёба', 'хлеб', 'небо', 'погреб', 'требовать', 'застрахуй', 'психует', 'бляха', 'мудрец',
+    'похудеть', 'духи', 'хуже', 'жидкий', 'хачапури', 'Нигерия', 'бляшка', 'себе', 'тебя', 'дрожь', 'порнуть', 'команда', 'мандарин', 'сделать ребёнка счастливым', 'съел', 'гребец',
+    'Scunthorpe', 'shiitake', 'cocktail', 'grass', 'classic', 'assassin', 'Moby Dick', 'peacock', 'badger', 'therapist', 'button', 'title', 'analysis',
+    'көтеру', 'көтерді', 'борсық', 'себебі', 'еңбек', 'ебедейсіз', 'сөгу', 'ұрттау', 'қорлау', 'котёнок', 'сығу', 'сиыр', 'амыңа', 'жоппай', 'көтіңкі', 'боқша', 'веб', 'сучки на дереве', 'амбар', 'сіңлі', 'қотыр']) {
+    assert.equal(isRude(word), false, word);
   }
-  for (const { text } of WARMUPS) for (const value of Object.values(text)) assert.equal(isRude(value), false, value);
-  for (const value of ['себет', 'себу', 'Себастьян', 'жоппай', 'көтіңкі', 'көтеру', 'боқша', 'мандарин', 'учебник', 'зебра', 'небо', 'трахея', 'художник', 'петух', 'cocktail', 'shiitake', 'assassin', 'документ', 'скипидар', 'сукно', 'хлеб', 'команда']) {
-    assert.equal(isRude(value), false, value);
-  }
-  for (const value of ['Хуйня', 'ну и ебать', 'ПИЗДЕЦ!', 'блядь', 'shit', 'big fucking dog', 'қотақ', 'жопа']) assert.equal(isRude(value), true, value);
+  for (const word of ['Хуйня какая-то', 'ОХУЕТЬ', 'ёбаный кот', 'заебал', 'съебал', 'блять', 'распиздяй', 'мудак', 'fucking cat', 'Bullshit!', 'қотақ', 'сігейін',
+    'хер', 'Сука!', 'говно', 'dick', 'cock', 'х у й', 'это х у й', 'я х.у.й', 'б-л-я', 'f u c k', 'F.U.C.K', 'xуй', 'xyй', 'x у й', 'fuсk', 'cукa',
+    'суку', 'сучка', 'говнюк', 'говнюки', 'жопа', 'в жопу', 'жопе', 'жопой', 'сиктир', 'хууй', 'хуууууй', 'fuuuck', 'ху й', 'х уй', 'fuc k', 'пи3да', '3аебал', 'sh1t', 'd1ck', 'бляdь', 'сука х',
+    'долбоёб', 'долбоёбы', 'ёб', 'ебёт', 'доёб', 'въебал', 'подъеб', 'подъебал', 'ass', 'х*й', 'бл*ть', 'f*ck', 'сцука', 'suka', 'blyat', 'pizda', 'F*cking', 'ахуенно']) assert.equal(isRude(word), true, word);
+});
+
+test('the stop list spares every deck of the game and a hundred look-alikes', () => {
+  const decks = ['crowd-questions', 'draw-words', 'dub-scenes', 'impostor-pairs', 'questions', 'quiz-questions', 'show-words', 'vote-questions', 'telephone-prompts'];
+  const rude = [];
+  let total = 0;
+  const walk = value => {
+    if (typeof value === 'string') {
+      total += 1;
+      if (isRude(value)) rude.push(value);
+    } else if (value && typeof value === 'object') Object.values(value).forEach(walk);
+  };
+  for (const deck of decks) walk(require(`../${deck}.js`));
+  assert.ok(total > 5000);
+  const lookalikes = `
+    себет себетте себеттен себетке себеті себу себеді себіл себеп себебі Себастьян Себастьяна Себастопол ебелек еңбек көбелек себя себестоимость
+    хлеб хлебу хлебать небу небеса учеба учебник ребенок ребус требует потребует гребет погреб погребу жеребец стебель стебли мебель колебание
+    лебедь лебеди волшебник служебный целебный враждебный судебный зебу зебра щебет щебень дебаты дебют серебро теребить усугубить плебей хребет
+    худой худеть похудел художник хутор хурма хулиган хула худи духи духовка ухо уху уха воздухе кухня сухие сухой мухи муха петухи пастухи старухи
+    слухи чихуахуа страхуй застрахую психует кухарка шкатулка Хуан ухудшить похуже нахулиганить захудалый
+    рубля корабля употребля дубляж бляшка бляха бляшки ансамбля грабля сабля вопля оскорбляет вдохновляет республика публика
+    көтер көтеру көтеріп көтерме көтерілді көтерем көтен қотан қотару қотарып қотыр қотырлау қотарыс котлета котенок котята котик
+    ебонит класс ас масса bass pass assign asset насос вьюга подъезд разъезд въезд доед заезд
+    херес жопар сучок сучки сучке сучковатая сучья херсон херувим хересом шиллер сук сучок сукно суккулент сукно барсук рисунок мандарин команда скипидар
+    cocktail cockpit cockatoo peacock shuttlecock dickens dictionary scunthorpe shiitake therapist cookie
+  `.trim().split(/\s+/);
+  assert.ok(lookalikes.length > 100);
+  for (const word of [...lookalikes, 'а и б сидели на трубе', 'я и ты и он', 'у а о', 'План А и Б и В', 'vitamin A B C', 'T-shirt и кот', 'кота к врачу', 'Dick Tracy', 'pussy willow', 'Let’s hit the road', 'it\'s hit', 'сук и ветка', 'сук а на нём кот', '3 кота', '6 лет', '4 сыра', 'в 3D', 'MP3', 'R2D2', 'А4', 'план Б', 'группа Х']) if (isRude(word)) rude.push(word);
+  assert.deepEqual(rude, []);
+});
+
+test('a rude guess stays off the tv and the turn goes on', t => {
   const game = setup(t, 3);
   const [first] = game.phones;
   game.toAct(first);
@@ -346,6 +389,31 @@ test('fewer than three: the turn is played out, then the final', t => {
   assert.equal(game.guess(game.phones[0], game.word().text.ru), 'correct');
   game.tick(SECONDS.act + SECONDS.result);
   assert.deepEqual([game.show().phase, game.show().reason, game.show().score], ['final', 'few', 1]);
+});
+
+test('two left in a call end it in five seconds, a returned player restarts it', t => {
+  const game = setup(t, 3);
+  const [, , third] = game.phones;
+  third.close();
+  assert.deepEqual([game.show().waiting, game.show().deadlineInMs], [true, SECONDS.few * 1000]);
+  game.tick(SECONDS.few - 1);
+  const back = game.connect(third.pid);
+  assert.deepEqual([game.show().waiting, game.show().deadlineInMs], [false, SECONDS.call * 1000]);
+  game.tick(SECONDS.call - 3);
+  back.close();
+  assert.equal(game.show().deadlineInMs, 3000);
+  game.tick(3);
+  assert.deepEqual([game.show().phase, game.show().reason], ['empty', 'few']);
+});
+
+test('the result names the guessed words', t => {
+  const game = setup(t, 4);
+  game.toAct(game.phones[0]);
+  const { text } = game.word();
+  game.guess(game.phones[0], text.ru);
+  game.skip(game.phones[0]);
+  game.tick(SECONDS.act);
+  assert.deepEqual(game.show().result.guessed, [text]);
 });
 
 test('a late guest shows at once and may volunteer in an open call', t => {
