@@ -2,7 +2,7 @@
 // a scene is checked by validateScene in dub.js before it can be played
 const LICENSE = 'Оригинальная иллюстрация, создана для Shumy';
 
-module.exports = [
+const CLIPS = [
   {
     id: 'dull-razor',
     title: { ru: 'Бритва знает лучше', en: 'The razor knows best' },
@@ -149,3 +149,32 @@ module.exports = [
     ],
   },
 ];
+
+// пропуск в ролике: первая реплика готова, вторую пишут игроки, проверяет validateGap в dub.js
+const GAPS = [
+  {
+    id: 'alien-fridge', clip: 'alien',
+    excerpt: { startMs: 10600, gapMs: 14600, endMs: 18600 },
+    line: {
+      role: { ru: 'Пришелец', en: 'Alien', kk: 'Келімсек' },
+      text: { ru: 'Этот холодный шкаф — ваш вождь?', en: 'Is this cold cabinet your leader?', kk: 'Мына суық шкаф сендердің көсемдерің бе?' },
+      alt: { ru: 'Пришелец почтительно кланяется холодильнику.', en: 'The alien bows respectfully to the fridge.', kk: 'Келімсек тоңазытқышқа құрметпен иіледі.' },
+    },
+    gap: {
+      role: { ru: 'Холодильник', en: 'Fridge', kk: 'Тоңазытқыш' },
+      task: { ru: 'Ответь за холодильник', en: 'Answer for the fridge', kk: 'Тоңазытқыш болып жауап бер' },
+      alt: { ru: 'Холодильник удивлённо открывает рот.', en: 'The fridge opens its mouth in surprise.', kk: 'Тоңазытқыш таңғалып аузын ашады.' },
+    },
+    hints: [
+      { ru: 'Как вождь, приказываю…', en: 'As your leader, I order…', kk: 'Көсем ретінде бұйырамын…' },
+      { ru: 'Тише, у меня внутри…', en: 'Quiet, inside me there’s…', kk: 'Ақырын, менің ішімде…' },
+      { ru: 'Поклонился? Теперь…', en: 'You bowed? Now…', kk: 'Иілдің бе? Енді…' },
+    ],
+    spares: [
+      { ru: 'Да. Кто взял последний йогурт, выйди вперёд.', en: 'Yes. Whoever took the last yogurt, step forward.', kk: 'Иә. Соңғы йогуртты алған адам алға шықсын.' },
+      { ru: 'Вождь в отпуске. Я пока охраняю его суп.', en: 'The leader is on holiday. I am guarding the soup.', kk: 'Көсем демалыста. Мен оның сорпасын күзетіп тұрмын.' },
+    ],
+  },
+];
+
+module.exports = { CLIPS, GAPS };
