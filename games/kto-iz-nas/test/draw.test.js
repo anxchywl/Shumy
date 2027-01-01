@@ -255,11 +255,57 @@ test('a close guess is told to its author only and never reaches the tv', t => {
   assert.equal(game.look().miss, null);
 });
 
+test('the stop list catches swearing and spares ordinary words', () => {
+  for (const word of ['хлебать', 'оскорблять', 'барсук', 'сук дерева', 'рубля', 'корабля', 'употреблять', 'учёба', 'хлеб', 'небо', 'погреб', 'требовать', 'застрахуй', 'психует', 'бляха', 'мудрец',
+    'похудеть', 'духи', 'хуже', 'жидкий', 'хачапури', 'Нигерия', 'бляшка', 'себе', 'тебя', 'дрожь', 'порнуть', 'команда', 'мандарин', 'сделать ребёнка счастливым', 'съел', 'гребец',
+    'Scunthorpe', 'shiitake', 'cocktail', 'grass', 'classic', 'assassin', 'Moby Dick', 'peacock', 'badger', 'therapist', 'button', 'title', 'analysis',
+    'көтеру', 'көтерді', 'борсық', 'себебі', 'еңбек', 'ебедейсіз', 'сөгу', 'ұрттау', 'қорлау', 'котёнок', 'сығу', 'сиыр', 'амбар', 'сіңлі', 'қотыр']) {
+    assert.equal(isRude(word), false, word);
+  }
+  for (const word of ['Хуйня какая-то', 'ОХУЕТЬ', 'ёбаный кот', 'заебал', 'съебал', 'блять', 'распиздяй', 'мудак', 'fucking cat', 'Bullshit!', 'қотақ', 'сігейін',
+    'хер', 'Сука!', 'говно', 'dick', 'cock', 'х у й', 'это х у й', 'я х.у.й', 'б-л-я', 'f u c k', 'F.U.C.K', 'xуй', 'xyй', 'x у й', 'fuсk', 'cукa',
+    'суку', 'сучка', 'говнюк', 'говнюки', 'жопа', 'в жопу', 'жопе', 'жопой', 'сиктир', 'хууй', 'хуууууй', 'fuuuck', 'ху й', 'х уй', 'fuc k', 'пи3да', '3аебал', 'sh1t', 'd1ck', 'бляdь', 'сука х',
+    'гондон', 'уёбок', 'выебон', 'мудозвон', 'манда', 'сучара', 'сукин сын', 'трахать', 'дерьмо', 'боқ', 'сік', 'амың', 'көтіңді', 'шешеңді', 'говняный',
+    'долбоёб', 'долбоёбы', 'ёб', 'ебёт', 'доёб', 'въебал', 'подъеб', 'подъебал', 'ass', 'х*й', 'бл*ть', 'f*ck', 'сцука', 'suka', 'blyat', 'pizda']) assert.equal(isRude(word), true, word);
+  for (const word of ['бл*ть', 'еб*ть', 'п*зда', 'ахуеть', 'nahui', 'dolboeb', 'лох', 'лохи', 'чмо', 'чмошник', 'старый хер', 'нахер', 'хреновина хера', 'иди на xyй', 'ты дебил', 'идиот',
+    'урод', 'дурак', 'шалава', 'размудак', 'нехуй', 'распидор', 'охереть', 'pizdec', 'huy', 'pidor', 'penis', 'sexy', 'boobs', 'қаншық', 'амына', 'амыңа қой', 'сікті']) assert.equal(isRude(word), true, word);
+  for (const word of ['страх', 'сухарь', 'дуб', 'cockpit', 'class', 'забетонировать', 'сучки на дереве', 'ебонит', 'херес', 'херувим', 'Херсон', 'лохматый', 'лохмотья', 'чмок', 'чмокнуть', 'sukiyaki',
+    'амин', 'аман', 'членистоногое', 'природа', 'дуршлаг', 'дурман', 'мудрый', 'помудреть', 'похуже', 'grape', 'Sussex', 'therapy', 'huge']) assert.equal(isRude(word), false, word);
+});
+
+test('the stop list spares every deck of the game and a hundred look-alikes', () => {
+  const decks = ['crowd-questions', 'draw-words', 'dub-scenes', 'impostor-pairs', 'questions', 'quiz-questions', 'show-words', 'vote-questions'];
+  const rude = [];
+  let total = 0;
+  // another game may say «секс», a guess about a drawing may not
+  const walk = value => {
+    if (typeof value === 'string') {
+      total += 1;
+      if (isRude(value.replaceAll('секс', ''))) rude.push(value);
+    } else if (value && typeof value === 'object') Object.values(value).forEach(walk);
+  };
+  for (const deck of decks) walk(require(`../${deck}.js`));
+  assert.ok(total > 4500);
+  const lookalikes = `
+    себет себетте себеттен себетке себеті себу себеді себіл себеп себебі Себастьян Себастьяна Себастопол ебелек еңбек көбелек себя себестоимость
+    хлеб хлебу хлебать небу небеса учеба учебник ребенок ребус требует потребует гребет погреб погребу жеребец стебель стебли мебель колебание
+    лебедь лебеди волшебник служебный целебный враждебный судебный зебу зебра щебет щебень дебаты дебют серебро теребить усугубить плебей хребет
+    худой худеть похудел художник хутор хурма хулиган хула худи духи духовка ухо уху уха воздухе кухня сухие сухой мухи муха петухи пастухи старухи
+    слухи чихуахуа страхуй застрахую психует кухарка шкатулка Хуан ухудшить похуже нахулиганить захудалый
+    рубля корабля употребля дубляж бляшка бляха бляшки ансамбля грабля сабля вопля оскорбляет вдохновляет республика публика
+    көтер көтеру көтеріп көтерме көтерілді көтерем көтен қотан қотару қотарып қотыр қотырлау қотарыс котлета котенок котята котик
+    мандат мандала трахея страх страхи бокал бок боком шешең амыр
+    ебонит класс ас масса bass pass assign asset насос вьюга подъезд разъезд въезд доед заезд
+    херес жопар сучок сучки сучке сучковатая сучья херсон херувим хересом шиллер сук сучок сукно суккулент сукно барсук рисунок мандарин команда скипидар
+    cocktail cockpit cockatoo peacock shuttlecock dickens dictionary scunthorpe shiitake therapist cookie
+  `.trim().split(/\s+/);
+  assert.ok(lookalikes.length > 100);
+  for (const word of [...lookalikes, 'а и б сидели на трубе', 'я и ты и он', 'у а о', 'План А и Б и В', 'vitamin A B C', 'T-shirt и кот', 'кота к врачу', 'Dick Tracy', 'pussy willow', 'Let’s hit the road', 'it\'s hit', 'сук и ветка', 'сук а на нём кот', '3 кота', '6 лет', '4 сыра', 'в 3D', 'MP3', 'R2D2', 'А4', 'план Б', 'группа Х']) if (isRude(word)) rude.push(word);
+  assert.deepEqual(rude, []);
+});
+
 test('rude guesses are never repeated and the host can hide all misses', t => {
-  for (const text of ['сука', 'х у й', 'иди на xyй', 'fuuuck', 'қотақ', 'ты дебил', 'хер', 'старый хер', 'нахер', 'хреновина хера', 'лох', 'лохи', 'чмо', 'чмошник', 'suka', 'blyat', 'pizda', 'pizdec', 'амына', 'амыңа қой']) assert.ok(isRude(text), text);
-  for (const text of ['хлеб', 'страх', 'сухарь', 'дуб', 'небо', 'cockpit', 'class', 'көтерді', 'ребёнок', 'забетонировать', 'себет', 'Себастьян', 'херес', 'херувим', 'Херсон', 'лохматый', 'лохмотья', 'чмок', 'чмокнуть', 'sukiyaki', 'амин', 'аман']) assert.ok(!isRude(text), text);
-  for (const card of CARDS) for (const text of Object.values(card.text)) assert.ok(!isRude(text), text);
-  for (const key of CARDS.flatMap(card => card.keys)) for (const variant of Object.values(key).flat()) assert.ok(!isRude(variant), variant);
+  assert.ok(isRude('сука'));
 
   const game = setup(t, 4);
   game.toDraw();
@@ -624,6 +670,28 @@ test('the first screen hears at once that another one draws', t => {
   game.seconds(.5);
   assert.equal(game.room.snapshots, before + 1);
   assert.equal(game.draw.privateState(artist, first).inkSession, undefined);
+});
+
+test('the first screen draws again at once when the second is closed', t => {
+  const game = setup(t, 3);
+  game.toDraw();
+  const [artist] = game.artists();
+  const first = game.connections.get(artist);
+  const session = game.look(artist).mine.inkSession;
+  const second = {};
+  game.connections.set(artist, second);
+  game.look(artist);
+  game.seconds(5);
+  const quiet = game.room.snapshots;
+  game.seconds(5);
+  assert.equal(game.room.snapshots, quiet);
+  game.connections.set(artist, first);
+  game.seconds(.5);
+  assert.equal(game.room.snapshots, quiet + 1);
+  assert.equal(game.look(artist).mine.inkSession, session);
+  assert.equal(game.ink(artist).accepted, 2);
+  game.seconds(5);
+  assert.equal(game.room.snapshots, quiet + 1);
 });
 
 test('no votes and empty canvases need no extra screens', t => {

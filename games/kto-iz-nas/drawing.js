@@ -109,23 +109,57 @@ function createMatcher(cards) {
   return { matches, check };
 }
 
-// roots are matched from the start of a word, so «хлеба» or «страх» stay clean
+// roots are matched from the start of a word, so «хлебать» or «оскорблять» stay clean
 const RUDE = [
-  /^(на|по|за|от|вы|до|ни|не|о|об|раз|рас|пере|про|при|под|съ|у)?(ху[йеяию]|пизд|[её]б([алну]|ет|и(?!т))|бля|муд[аио]|пид[оа]р|гандон|залуп|дроч|шлюх|шалав)/,
-  /^(бля|сук[аиуе]|суко[йю]|сучк|говн|дерьм|жоп|трах|сиськ|секс|порно|минет|дебил|идиот|урод|дур(а|ы|у|ой|ак)$|дурац|член(а|ы|ом)?$)/,
-  /^(хер(а|у|ом|ы|ов|н[яю]|ово|ов(ый|ая|ое|ые))?|(на|по|ни|до|о)хер(а|у|ел[аио]?|еть)?|лох(а|у|ом|и|ов|ушк[аиу])?|чмо(шни.*)?)$/,
-  /^(suk[ai]$|bly[ay]|bliad|pizd|huy|huj|hui$|xuy|ebat|eban|yeb|pid[oa]r|mudak|gandon)/,
-  /^(қотақ|амы[нң][аы]|котак|сікт|сіге|жәлеп|қаншық|шешең|боқ$|көт(і|ің|ке)?$)/,
-  /^(mother)?(fuck|shit(?!a)|cunt|bitch|asshole|pussy|dicks?$|penis|vagina|slut|whore|nigg|fag|porn|sexy?$|tits|boobs|ass$|cocks?$|rape)/,
+  '(?:на|по|о|а|ни|до|за)?ху(?:й|е|я|ю|и)\\p{L}*', '(?:на|по)?хер(?:а|у|ом|ня|ни|ню|ово)?',
+  // «с» only with a hard sign: «себет» and «Себастьян» are fine
+  '(?:(?:от|вы|за|на|у|до|раз|об|под|при|про|пере|по)[ъь]?|[св][ъь])?еб(?:а|у|л|н|ет|ешь|и)\\p{L}*',
+  '(?:до|за|въ|подъ|разъ)?еб', 'долбоеб\\p{L}*', 'сцук(?:а|и|у|ой)', 'suka', 'blyat\\p{L}*', 'pizd\\p{L}*', 'ass(?:es)?',
+  'бля(?:[дт]\\p{L}*)?', '\\p{L}*пизд\\p{L}*', 'муда[кч]\\p{L}*', 'мудил\\p{L}*', 'залуп\\p{L}*',
+  'пид[оа]р\\p{L}*', 'шлюх\\p{L}*', '(?:на|по|за|от)?дроч\\p{L}*', 'порн(?:о|ух)\\p{L}*',
+  'ниггер\\p{L}*', 'сук(?:а|и|у|ой)', 'сучк(?:а|у|ой)', 'говн(?:о|а|у|ом|е|ян)\\p{L}*', 'говнюк\\p{L}*', 'жоп(?:а|ы|у|е|ой)', 'жид(?:ы|а|ов|у)?', 'хач(?:и|а|ей|у)?',
+  '(?:mother)?fuck\\p{L}*', '(?:bull)?shit(?:s|ty|head)?', 'cunts?', 'bitch(?:es|y)?', 'whores?', 'sluts?', 'assholes?',
+  '(?<!moby )dicks?(?! tracy)', 'dickheads?', 'cocks?', 'cocksuckers?', 'wank(?:er|ers|ing)?', 'pussy(?! willow)', 'nigg(?:er|a)s?', 'fagg?ots?', 'porn\\p{L}*',
+  '[кқ]ота[кқ]\\p{L}*', 'көт(?:ің|і|ім|ке)?', 'сіг(?:у|ем|ей|іп|іс)\\p{L}*', 'жәлеп\\p{L}*', 'с[иі]кт[иі]р\\p{L}*',
+  'г[ао]ндон\\p{L}*', '(?:у|вы|за)ебо\\p{L}*', 'мудозвон\\p{L}*', 'манд(?:а|ы|у|ой)', 'сучар\\p{L}*', 'сукин\\p{L}*', '(?:за|от|вы|по)?трах(?:а|н)\\p{L}*', 'дерьм\\p{L}*',
+  '(?:на|по|за|от|вы|до|ни|не|о|об|раз|рас|пере|про|при|под|съ|у)?(?:ху[йеяию]|бля(?![хш])|муд[аио]|пид[оа]р|гандон|залуп|дроч|шлюх|шалав)\\p{L}*',
+  '(?:ни|не|о|рас|съ)еб(?:а|у|л|н|ет|и)\\p{L}*', '(?:на|по|ни|до|о)?хер(?:а|ы|ов|ово|ов(?:ый|ая|ое|ые)|ел[аио]?|еть)?', 'лох(?:а|у|ом|и|ов|ушк[аиу])?', 'чмо(?:шни\\p{L}*)?',
+  'суке', 'сукою', 'говн\\p{L}*', 'жоп[кн]\\p{L}*', 'сиськ\\p{L}*', 'секс\\p{L}*', 'минет\\p{L}*', 'член(?:а|ы|ом)?', 'дебил\\p{L}*', 'идиот\\p{L}*', 'урод\\p{L}*', 'дур(?:а|ы|у|ой|ак)', 'дурац\\p{L}*',
+  'nahu[iyj]\\p{L}*', 'dolboeb\\p{L}*', 'suki', 'bl(?:ya|iad)\\p{L}*', 'hu[yj]\\p{L}*', 'hui', 'xuy\\p{L}*', '(?:eba[tn]|yeb)\\p{L}*', 'pid[oa]r\\p{L}*', 'mudak\\p{L}*', 'gandon\\p{L}*',
+  'sexy?', 'penis(?:es)?', 'vaginas?', 'fags?', 'tits', 'boobs', 'raped?', 'қаншық\\p{L}*', 'амы[нң]а', 'сік(?:ті|тім)', 'сіге',
+  'боқ(?:тан|ты)?', 'сік(?:ей\\p{L}*)?', 'амың(?:ды)?', 'көтіңді', 'шешеңді(?! \\p{L})',
 ];
-const LETTER_MASKS = { 0: 'о', 3: 'з', 4: 'ч', 6: 'б', a: 'а', b: 'в', c: 'с', e: 'е', h: 'н', k: 'к', m: 'м', o: 'о', p: 'р', t: 'т', x: 'х', y: 'у' };
+const RUDE_WORD = new RegExp(`(?<!\\p{L})(?:${RUDE.join('|')})(?!\\p{L})`, 'u');
 
+// letters hidden behind a star: «х*й», «f*ck»
+const STARRED = /(?<!\p{L})(?:х[*#@]+[йяею]|еб[*#@]+[тл]|бл[*#@]+[тд]ь|п[*#@]+зд|с[*#@]+ка(?!\p{L})|f[*#@]+ck|sh[*#@]+t(?!\p{L}))/iu;
+
+// letters that pass for each other and digits that stand for letters
+const LATIN = 'aeopcxykmthudbzsl', CYRILLIC = 'аеорсхукмтнудбзсл';
+const DIGITS = '01346', DIGITS_CYRILLIC = 'оізчб', DIGITS_LATIN = 'oieab';
+const swap = (word, from, to) => [...word].map(letter => to[from.indexOf(letter)] ?? letter).join('');
+
+// «х у й» and «ху й» are added at the end as one word; «сук и ветка» stays as it is, «и» is a word of its own
+function joined(text) {
+  const list = text.split(' ');
+  const extra = (text.match(/(?<!\p{L})\p{L}(?: \p{L}(?!\p{L})){2,}/gu) ?? []).flatMap(run => {
+    const letters = run.replaceAll(' ', '');
+    return [...letters].map((_, index) => letters.slice(index));
+  });
+  list.forEach((word, index) => {
+    if (!/^\p{L}$/u.test(word) || 'аеиоуювксяaiou'.includes(word)) return;
+    extra.push((list[index - 1] ?? '') + word, word + (list[index + 1] ?? ''));
+  });
+  return [text, ...extra].join(' ');
+}
 function isRude(text) {
-  let words = plainText(text).split(' ');
-  if (words.length > 2 && words.every(word => word.length === 1)) words = [words.join('')];
-  return words.some(word => {
-    const unmasked = word.replace(/[0346abcehkmoptxy]/g, letter => LETTER_MASKS[letter]);
-    return [word, unmasked].some(version => RUDE.some(root => root.test(version) || root.test(version.replace(/(.)\1+/gu, '$1'))));
+  if (STARRED.test(text)) return true;
+  const plain = plainText(text.replace(/['’ʼ`]/g, ''));
+  const digits = to => plain.replace(/[\p{L}\p{N}]+/gu, word => /\p{L}/u.test(word) ? swap(word, DIGITS, to) : word);
+  return [plain, digits(DIGITS_CYRILLIC), digits(DIGITS_LATIN)].map(joined).some(line => {
+    const mixed = (from, to) => line.replace(/\p{L}+/gu, word => /[a-z]/.test(word) && /[а-я]/.test(word) ? swap(word, from, to) : word);
+    return [line, mixed(LATIN, CYRILLIC), mixed(CYRILLIC, LATIN)].some(variant =>
+      RUDE_WORD.test(variant) || RUDE_WORD.test(variant.replace(/(\p{L})\1+/gu, '$1')));
   });
 }
 

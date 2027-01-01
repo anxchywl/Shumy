@@ -60,6 +60,7 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
   let endsAt = 0;
   let hintTimer = null;
   let watchTimer = null;
+  let screenTimer = null;
   const comebackTimers = new Map();
   // players who are away for longer than a page reload, the vote goes on without them
   const lost = new Set();
@@ -84,6 +85,7 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
     clearTimeout(timer);
     clearTimeout(hintTimer);
     clearTimeout(watchTimer);
+    clearTimeout(screenTimer);
     comebackTimers.forEach(clearTimeout);
     comebackTimers.clear();
   }
@@ -216,7 +218,20 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
     phase = 'draw';
     arm(DRAW_MS, () => { reveal(); changed(); });
     armHint();
+    watchScreens();
     presenceChanged();
+  }
+
+  // a closed screen is not reported while the artist has another one open, so the newest is looked up
+  function watchScreens() {
+    screenTimer = setTimeout(() => {
+      watchScreens();
+      const moved = turn.boards.some(board => {
+        const session = latestConnection(board.artist)?.inkSession;
+        return session && session !== board.inkSession;
+      });
+      if (moved) changed();
+    }, 500);
   }
 
   function armHint() {
@@ -642,6 +657,7 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
           watchTimer = setTimeout(changed, 0);
         }
         mine.inkSession = connection.inkSession;
+        turn.boards.find(board => board.artist === id).inkSession = connection.inkSession;
       }
       mine.misses = missesOff ? [] : [...turn.misses.values()].slice(-3).map(miss => miss.text);
     }
