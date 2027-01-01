@@ -534,8 +534,9 @@ function createImpostor({ players, changed, toFinal }) {
     return {
       id: game.id, version: game.version, phase, number: game.round, total: ROUNDS, circle: game.circle, repeated: game.repeated,
       remainingMs: Math.max(0, game.endsAt - game.grace - Date.now()), closing: game.closing, limit: game.round && game.people.length >= PAIR_FROM ? 2 : 1,
-      people: game.people.map(person => ({ ...person, ready: ['trial', 'clue', 'vote'].includes(phase) && game.done.has(person.id) })),
-      watchers: present.filter(id => !inRound(id)),
+      people: phase === 'waiting' ? present.map(id => ({ id, name: players.get(id).name, ready: false }))
+        : game.people.map(person => ({ ...person, ready: ['trial', 'clue', 'vote'].includes(phase) && game.done.has(person.id) })),
+      watchers: phase === 'waiting' ? [] : present.filter(id => !inRound(id)),
       count: people.length ? { done: people.filter(isDone).length, total: people.length } : null,
       missing: phase === 'waiting' ? Math.max(0, MIN - present.length) : 0,
       topic: game.round ? null : TRIAL.topic,
