@@ -39,64 +39,64 @@ GameModes.crowd = (() => {
     ru: {
       game: 'Угадай зал', description: 'Ответь и угадай, что выберет зал.', round: 'Вопрос {number} из {total}', finale: 'Последний вопрос', time: '{seconds} с', qr: 'QR-код для входа',
       rule: 'Ответь за себя и угадай, что выберет зал', repeated: 'Вопросы пошли по второму кругу', finaleRule: 'В этот раз можно рискнуть',
-      ready: 'Готовы {ready} из {eligible}', dropping: 'Выбывают два самых редких ответа', argue: 'Спорьте вслух. Решили {ready} из {eligible}', hidden: 'Кто из них первый?', votes: 'Голосов: {count}',
+      ready: 'Готовы {ready} из {eligible}', dropping: 'Выбывают два самых редких ответа', argue: 'Спорьте вслух. Решили {ready} из {eligible}', hidden: 'Сколько набрал первый?', votes: 'Голосов: {count}',
       one: '{option}: {share}%', all: 'Зал единогласен: {option}', tie: 'Два ответа поровну, по {share}%', split: 'Зал раскололся', splitText: 'Первых слишком много, очков нет',
       hits: 'Вариант угадали: {right}', closest: 'Ближе всех с процентом: {close}', single: 'По одному голосу: {options}',
       skip: 'Вопрос не засчитан', skipText: 'Ответили меньше двух. Сейчас будет запасной', wait: 'Ждём четвёртого', waitMany: 'Ждём игроков: {missing}', scan: 'Сканируй код и заходи',
       final: 'Лучше всех знает зал', noPodium: 'Сегодня без подиума', noPodiumText: 'Зал никто не разгадал', needMore: 'Для новой партии позови ещё: {missing}', more: 'и ещё {count}', score: 'Очков: {score}', rank: '{place}', place: 'место',
       closeAnswers: 'Закрыть ответы', show: 'Показать ответ', next: 'Дальше', finish: 'Завершить', showAll: 'Показать всех', again: 'Ещё партия', extend: 'Ещё 15 секунд', lobby: 'В лобби', other: 'Другая игра',
-      answer: 'Ответ', predict: 'Зал', percent: 'Процент', risk: 'Риск', risky: 'Рискую', safe: 'Без риска', askAnswer: 'Твой ответ', askPredict: 'Что выберет зал', askPercent: 'Сколько процентов у первого', askRisk: 'Рискнёшь?',
+      answer: 'Ответ', predict: 'Зал', percent: 'Процент', risk: 'Риск', risky: 'Рискую', safe: 'Без риска', askAnswer: 'Твой ответ', askPredict: 'А что выберет зал?', own: 'Ты: {option}', ownMark: 'твой', askPercent: 'Сколько процентов у первого?', askRisk: 'Рискнёшь?',
       percentNote: '50 очков делят те, кто ближе всех', riskNote: 'Сменишь прогноз и угадаешь: 50 очков',
       takeRisk: 'Рискнуть', noRisk: 'Не рисковать', takeRiskPrice: 'Угадаешь: 200. Ошибёшься: минус 100', noRiskPrice: 'Угадаешь: 100. Ошибёшься: 0',
       change: 'Нажми на строку, чтобы сменить', askEmpty: 'Сколько вариантов останется без голосов?', emptyNote: 'Без очков, знаешь только ты',
       look: 'Смотри на ТВ', out: 'Прогноз выбыл', outText: 'Сейчас выберешь из двух', holds: 'Прогноз держится', noGuess: 'Прогноза нет', stillIn: 'Твой прогноз: {option}',
-      keepOrChange: 'Оставить или сменить?', pickTwo: 'Выбери из двух', keep: 'Оставить', swap: 'Сменить', keepPrice: 'Оставишь и угадаешь: {points}. Сменишь: 50', fiftyPrice: 'Угадаешь: 50 очков', persuade: 'Уговаривай соседей, выбор можно сменить',
+      keepOrChange: 'Оставить или сменить?', pickTwo: 'Выбери из двух', keep: 'Оставить', swap: 'Сменить', keepPrice: 'Оставишь и угадаешь: {points}. Сменишь: 50', fiftyPrice: 'Угадаешь: 50 очков', talk: 'Говори вслух, убеждай соседей', persuade: 'Уговаривай соседей, выбор можно сменить',
       right: 'Прогноз верный', wrong: 'Прогноз мимо', noChoice: 'Прогноза не было', closeHit: 'Твой процент среди ближайших',
       yourPlace: 'Твоё место: {place}', noPlace: 'Пока без очков', finalNone: 'Сегодня без очков', finalNoneText: 'Этот зал полон сюрпризов', surprised: 'Удивил итог?', yes: 'Да', no: 'Нет', surpriseShare: 'Удивились: {percent}%',
-      name: 'Назвать себя', nameNote: 'На ТВ появятся имя и ответ', named: 'Ты на экране', full: 'На экране уже хватает имён', emptyHit: 'Без голосов: {count}. Ты знал', emptyMiss: 'Без голосов: {count}. Не угадано',
-      late: 'Ты в игре', lateText: 'Следующий вопрос уже с тобой', waitText: 'Покажи соседу код комнаты',
+      name: 'Назвать себя', nameNote: 'На ТВ появятся имя и ответ', named: 'Ты на экране', full: 'В этот раз без имени', emptyHit: 'Без голосов: {count}. Ты знал', emptyMiss: 'Без голосов: {count}. Не угадано',
+      late: 'Ты в игре', lateText: 'Следующий вопрос уже с тобой', lateLast: 'Этот вопрос последний, дальше подиум', waitText: 'Покажи соседу код комнаты',
       sending: 'Отправляем', offline: 'Нет связи. Отправим, когда вернётся', tooLate: 'Последний выбор не успел дойти',
     },
     en: {
       game: 'Guess the Crowd', description: 'Answer, then predict the crowd.', round: 'Question {number} of {total}', finale: 'Last question', time: '{seconds} s', qr: 'QR code to join',
       rule: 'Answer for yourself, then guess what the room will pick', repeated: 'You’ve seen every question, so they’re coming round again', finaleRule: 'This time you can take a risk',
-      ready: '{ready} of {eligible} ready', dropping: 'The two rarest answers drop out', argue: 'Argue out loud. {ready} of {eligible} decided', hidden: 'Which one is on top?', votes: 'Votes: {count}',
+      ready: '{ready} of {eligible} ready', dropping: 'The two rarest answers drop out', argue: 'Argue out loud. {ready} of {eligible} decided', hidden: 'How much did the top answer get?', votes: 'Votes: {count}',
       one: '{option}: {share}%', all: 'Everyone picked: {option}', tie: 'Two answers tied at {share}%', split: 'The room is split', splitText: 'Too many answers on top, so no points',
       hits: 'Guessed the answer: {right}', closest: 'Closest percent: {close}', single: 'Just one vote: {options}',
       skip: 'This one doesn’t count', skipText: 'Fewer than two people answered. Here comes a spare', wait: 'Waiting for a fourth', waitMany: 'Players needed: {missing}', scan: 'Scan the code to join',
-      final: 'Knows the room best', noPodium: 'No podium today', noPodiumText: 'Nobody cracked this room', needMore: 'Invite {missing} more to play again', more: 'and {count} more', score: 'Points: {score}', rank: '{nth}', place: 'place',
+      final: 'Who read the room best', noPodium: 'No podium today', noPodiumText: 'Nobody cracked this room', needMore: 'Invite {missing} more to play again', more: 'and {count} more', score: 'Points: {score}', rank: '{nth}', place: 'place',
       closeAnswers: 'Close answers', show: 'Show the answer', next: 'Next', finish: 'Finish', showAll: 'Show everyone', again: 'Play again', extend: '15 more seconds', lobby: 'Back to lobby', other: 'Another game',
-      answer: 'Answer', predict: 'Room', percent: 'Percent', risk: 'Risk', risky: 'Risking it', safe: 'Playing safe', askAnswer: 'Your answer', askPredict: 'What will the room pick?', askPercent: 'What percent will the top answer get?', askRisk: 'Take a risk?',
+      answer: 'Answer', predict: 'Room', percent: 'Percent', risk: 'Risk', risky: 'Risking it', safe: 'Playing safe', askAnswer: 'Your answer', askPredict: 'And what will the room pick?', own: 'You: {option}', ownMark: 'yours', askPercent: 'What percent will the top answer get?', askRisk: 'Take a risk?',
       percentNote: 'The closest guesses share 50 points', riskNote: 'Switch to the right answer later: 50 points',
       takeRisk: 'Take the risk', noRisk: 'Play it safe', takeRiskPrice: 'Right: 200. Wrong: minus 100', noRiskPrice: 'Right: 100. Wrong: 0',
       change: 'Tap a line to change it', askEmpty: 'How many answers will get no votes?', emptyNote: 'No points, only you see this',
       look: 'Look at the big screen', out: 'Your guess is out', outText: 'You’ll pick from the last two', holds: 'Your guess is still in', noGuess: 'No guess yet', stillIn: 'Your guess: {option}',
-      keepOrChange: 'Keep it or switch?', pickTwo: 'Pick one of the two', keep: 'Keep', swap: 'Switch', keepPrice: 'Keep it and be right: {points}. Switch: 50', fiftyPrice: 'Right: 50 points', persuade: 'Talk your neighbours round. You can still switch',
+      keepOrChange: 'Keep it or switch?', pickTwo: 'Pick one of the two', keep: 'Keep', swap: 'Switch', keepPrice: 'Keep it and be right: {points}. Switch: 50', fiftyPrice: 'Right: 50 points', talk: 'Say it out loud and win people over', persuade: 'Talk your neighbours round. You can still switch',
       right: 'You guessed it', wrong: 'Not this time', noChoice: 'You didn’t guess', closeHit: 'Your percent was among the closest',
       yourPlace: 'Your place: {nth}', noPlace: 'No points yet', finalNone: 'No points today', finalNoneText: 'This room is full of surprises', surprised: 'Surprised by the result?', yes: 'Yes', no: 'No', surpriseShare: 'Surprised: {percent}%',
-      name: 'Say it was me', nameNote: 'The big screen will show your name and answer', named: 'You’re on the big screen', full: 'There are enough names on the screen', emptyHit: 'No votes: {count}. You called it', emptyMiss: 'No votes: {count}. Not your guess',
-      late: 'You’re in', lateText: 'The next question includes you', waitText: 'Show the room code to someone nearby',
+      name: 'Show my name', nameNote: 'The big screen will show your name and answer', named: 'You’re on the big screen', full: 'No name this time', emptyHit: 'No votes: {count}. You called it', emptyMiss: 'No votes: {count}. Not your guess',
+      late: 'You’re in', lateText: 'The next question includes you', lateLast: 'This is the last question, the podium is next', waitText: 'Show the room code to someone nearby',
       sending: 'Sending', offline: 'No connection. We’ll send it when you’re back', tooLate: 'Your last pick didn’t arrive in time',
     },
     kk: {
       game: 'Көпшілікті тап', description: 'Жауап беріп, залдың таңдауын болжа.', round: '{number}-сұрақ, барлығы {total}', finale: 'Соңғы сұрақ', time: '{seconds} с', qr: 'Қосылуға арналған QR-код',
       rule: 'Өзің жауап бер де, зал нені таңдайтынын тап', repeated: 'Сұрақтар екінші айналымға кетті', finaleRule: 'Бұл жолы тәуекел етуге болады',
-      ready: 'Дайын: {ready}/{eligible}', dropping: 'Ең сирек екі жауап шығады', argue: 'Дауыстап таласыңдар. Шешкені: {ready}/{eligible}', hidden: 'Екеуінің қайсысы бірінші?', votes: 'Дауыс: {count}',
+      ready: 'Дайын: {ready}/{eligible}', dropping: 'Ең сирек екі жауап шығады', argue: 'Дауыстап ақылдасыңдар. Шешкені: {ready}/{eligible}', hidden: 'Бірінші жауап қанша алды?', votes: 'Дауыс: {count}',
       one: '{option}: {share}%', all: 'Бәрі бірауыздан: {option}', tie: 'Екі жауап тең түсті: {share}%', split: 'Зал бөлініп кетті', splitText: 'Бірінші тым көп, ұпай жоқ',
       hits: 'Жауапты тапқаны: {right}', closest: 'Пайызы ең жақыны: {close}', single: 'Бір-бір дауыс: {options}',
       skip: 'Бұл сұрақ есепке алынбайды', skipText: 'Екі адамнан аз жауап берді. Қазір қосымша сұрақ шығады', wait: 'Төртінші ойыншыны күтеміз', waitMany: 'Тағы {missing} ойыншы керек', scan: 'Кодты сканерлеп қосыл',
       final: 'Залды ең жақсы білетін', noPodium: 'Бүгін жеңімпаз жоқ', noPodiumText: 'Залды ешкім таба алмады', needMore: 'Жаңа ойынға тағы {missing} адам шақыр', more: 'және тағы {count}', score: 'Ұпай: {score}', rank: '{place}', place: 'орын',
       closeAnswers: 'Жауапты жабу', show: 'Жауапты көрсету', next: 'Әрі қарай', finish: 'Аяқтау', showAll: 'Бәрін көрсету', again: 'Қайта ойнау', extend: 'Тағы 15 секунд', lobby: 'Бөлмеге оралу', other: 'Басқа ойын',
-      answer: 'Жауап', predict: 'Зал', percent: 'Пайыз', risk: 'Тәуекел', risky: 'Тәуекел', safe: 'Тәуекелсіз', askAnswer: 'Сенің жауабың', askPredict: 'Зал нені таңдайды?', askPercent: 'Бірінші жауап неше пайыз алады?', askRisk: 'Тәуекел етесің бе?',
+      answer: 'Жауап', predict: 'Зал', percent: 'Пайыз', risk: 'Тәуекел', risky: 'Тәуекел', safe: 'Тәуекелсіз', askAnswer: 'Сенің жауабың', askPredict: 'Ал зал нені таңдайды?', own: 'Сен: {option}', ownMark: 'сенікі', askPercent: 'Бірінші жауап неше пайыз алады?', askRisk: 'Тәуекел етесің бе?',
       percentNote: '50 ұпайды ең жақын тапқандар бөліседі', riskNote: 'Болжамды ауыстырып тапсаң: 50 ұпай',
       takeRisk: 'Тәуекел ету', noRisk: 'Тәуекел етпеу', takeRiskPrice: 'Тапсаң: 200. Таппасаң: минус 100', noRiskPrice: 'Тапсаң: 100. Таппасаң: 0',
       change: 'Ауыстыру үшін жолды бас', askEmpty: 'Неше нұсқа дауыссыз қалады?', emptyNote: 'Ұпайсыз, тек өзің көресің',
       look: 'Экранға қара', out: 'Болжамың шығып қалды', outText: 'Қазір екеуінің бірін таңдайсың', holds: 'Болжамың әлі ойында', noGuess: 'Болжам жоқ', stillIn: 'Болжамың: {option}',
-      keepOrChange: 'Қалдырасың ба, ауыстырасың ба?', pickTwo: 'Екеуінің бірін таңда', keep: 'Қалдыру', swap: 'Ауыстыру', keepPrice: 'Қалдырып тапсаң: {points}. Ауыстырсаң: 50', fiftyPrice: 'Тапсаң: 50 ұпай', persuade: 'Көршіңді көндір, таңдауды ауыстыруға болады',
+      keepOrChange: 'Қалдырасың ба, ауыстырасың ба?', pickTwo: 'Екеуінің бірін таңда', keep: 'Қалдыру', swap: 'Ауыстыру', keepPrice: 'Қалдырып тапсаң: {points}. Ауыстырсаң: 50', fiftyPrice: 'Тапсаң: 50 ұпай', talk: 'Дауыстап айт, көршіңді көндір', persuade: 'Көршіңді көндір, таңдауды ауыстыруға болады',
       right: 'Болжамың дұрыс', wrong: 'Болжамың қате', noChoice: 'Болжам болмады', closeHit: 'Пайызың ең жақындардың бірі',
       yourPlace: 'Сенің орның: {place}', noPlace: 'Әзірге ұпай жоқ', finalNone: 'Бүгін ұпай жоқ', finalNoneText: 'Бұл зал таңғалдыра біледі', surprised: 'Нәтиже таңғалдырды ма?', yes: 'Иә', no: 'Жоқ', surpriseShare: 'Таңғалғандар: {percent}%',
-      name: 'Өзімді атау', nameNote: 'Экранда атың мен жауабың шығады', named: 'Атың экранда', full: 'Экранда есім жеткілікті', emptyHit: 'Дауыссыз: {count}. Таптың', emptyMiss: 'Дауыссыз: {count}. Таппадың',
-      late: 'Ойынға қосылдың', lateText: 'Келесі сұраққа қатысасың', waitText: 'Көршіңе бөлме кодын көрсет',
+      name: 'Атымды айту', nameNote: 'Экранда атың мен жауабың шығады', named: 'Атың экранда', full: 'Бұл жолы есімсіз', emptyHit: 'Дауыссыз: {count}. Таптың', emptyMiss: 'Дауыссыз: {count}. Таппадың',
+      late: 'Ойынға қосылдың', lateText: 'Келесі сұраққа қатысасың', lateLast: 'Бұл соңғы сұрақ, енді жеңімпаздар шығады', waitText: 'Көршіңе бөлме кодын көрсет',
       sending: 'Жіберіп жатырмыз', offline: 'Байланыс жоқ. Қосылған соң жібереміз', tooLate: 'Соңғы таңдауың уақытында жетпеді',
     },
   };
@@ -134,7 +134,7 @@ GameModes.crowd = (() => {
   let host = null;
 
   function initHost(options) {
-    host = { ...options, deadline: 0 };
+    host = { ...options, deadline: 0, shown: '', since: 0, names: 0, namedAt: 0 };
     const { $, api, state, locale, room, transition } = host;
     for (const action of ['crowdAdvance', 'crowdMore', 'crowdNext']) {
       $(action).onclick = () => {
@@ -146,7 +146,10 @@ GameModes.crowd = (() => {
     $('crowdQr').src = './qr.svg?' + new URLSearchParams({ room, lang: locale });
     $('crowdQr').alt = t(locale, 'qr');
     $('crowdCode').textContent = room;
-    setInterval(() => tick(host), 200);
+    setInterval(() => {
+      tick(host);
+      renderDetail();
+    }, 200);
   }
   const primary = () => [host.$('crowdAdvance'), host.$('crowdNext')].find(button => !button.hidden && !button.disabled)?.click();
 
@@ -163,9 +166,8 @@ GameModes.crowd = (() => {
     const view = hostView(round, say);
     show($('crowdLead'), view.lead);
     show($('crowdQuestion'), view.title);
-    show($('crowdStatus'), view.status);
+    if (phase !== 'result') show($('crowdStatus'), view.status);
     renderColumns(round, say);
-    $('crowdNames').hidden = !result?.names.length;
     if (result) rebuild($('crowdNames'), result.names, () => result.names.map(person => {
       const item = make('li');
       const text = make('div');
@@ -176,6 +178,8 @@ GameModes.crowd = (() => {
     }));
     $('crowdJoin').hidden = phase !== 'wait';
     renderBoard(round.board, say);
+    watchResult(round);
+    renderDetail();
     renderPodium(final, say);
 
     const advance = { answer: 'closeAnswers', second: 'show', result: 'next', skip: 'next', wait: 'finish', final: final?.done ? '' : 'showAll' }[phase];
@@ -201,8 +205,40 @@ GameModes.crowd = (() => {
     }
     const names = indexes => indexes.map(index => words(round.options[index], locale)).join(', ');
     const facts = result.kind === 'split' ? [say('splitText')] : [say('hits', result), !result.close ? '' : say('closest', result)];
-    if (result.kind !== 'split' && result.single.length && !result.names.length) facts.push(say('single', { options: names(result.single) }));
-    return { lead: question, title: say(result.kind, { option: names(result.leaders), share: result.share }), status: facts.filter(Boolean).join('\n') };
+    return {
+      lead: question, title: say(result.kind, { option: names(result.leaders), share: result.share }), status: facts.filter(Boolean).join('\n'),
+      single: result.kind !== 'split' && result.single.length ? say('single', { options: names(result.single) }) : '',
+    };
+  }
+
+  // под столбиками итога место одно: сначала числа, потом имена или одинокие голоса, потом тройка лидеров.
+  // «+15 секунд» оставляет последний вид, а новое имя ненадолго возвращает имена
+  const DETAIL = { facts: 2000, people: 2000, named: 2500 };
+  function watchResult(round) {
+    const key = `${round.id}:${round.version}`;
+    const count = round.result?.names.length ?? 0;
+    if (host.shown !== key) Object.assign(host, { shown: key, since: performance.now(), names: 0, namedAt: -Infinity });
+    if (count > host.names) host.namedAt = performance.now();
+    host.names = count;
+  }
+  function detailOf(hasPeople, hasBoard) {
+    const now = performance.now();
+    const spent = now - host.since;
+    if (spent < DETAIL.facts) return 'facts';
+    if (hasPeople && (!hasBoard || spent < DETAIL.facts + DETAIL.people || now - host.namedAt < DETAIL.named)) return 'people';
+    return hasBoard ? 'board' : 'facts';
+  }
+  function renderDetail() {
+    const round = host.state()?.crowd;
+    const { $, locale } = host;
+    $('crowdNames').hidden = true;
+    if (round?.phase !== 'result') return;
+    const view = hostView(round, (key, values) => t(locale, key, values));
+    const named = round.result.names.length > 0;
+    const detail = detailOf(named || Boolean(view.single), $('crowdBoard').childElementCount > 0 && round.board.top.length > 0);
+    show($('crowdStatus'), detail === 'facts' ? view.status : detail === 'people' && !named ? view.single : '');
+    $('crowdNames').hidden = detail !== 'people' || !named;
+    $('crowdBoard').hidden = detail !== 'board';
   }
 
   // столбик варианта закрыт и стоит во весь рост, а открывшись, опускается до своей доли зала
@@ -212,6 +248,7 @@ GameModes.crowd = (() => {
     const list = $('crowdOptions');
     list.hidden = !options || phase === 'skip';
     if (list.hidden) return;
+    list.classList.toggle('has-long', options.some(option => words(option, locale).split(/\s/).some(word => word.length > 9)));
     rebuild(list, options, () => options.map(option => {
       const item = make('li');
       const stage = make('div', undefined, 'crowd-stage');
@@ -283,15 +320,16 @@ GameModes.crowd = (() => {
   let phone = null;
   // второе касание двойного нажатия не должно попасть в следующий экран
   const TAP_GUARD_MS = 400;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   const requestId = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
 
   function initPhone(options) {
-    phone = { ...options, deadline: 0, key: '', phase: '', view: '', tapAt: 0, edit: null, local: {}, sending: new Map(), note: '' };
+    phone = { ...options, deadline: 0, key: '', phase: '', view: '', settling: 0, edit: null, local: {}, sending: new Map(), note: '' };
     const { $ } = phone;
     const guarded = action => event => {
       const button = event.target.closest('button');
-      if (button && !button.disabled && performance.now() >= phone.tapAt) action(button.dataset);
+      if (button && !button.disabled && !phone.settling) action(button.dataset);
     };
     $('crowdSteps').onclick = guarded(({ step }) => {
       phone.edit = step;
@@ -349,9 +387,24 @@ GameModes.crowd = (() => {
   function feedback(key) {
     phone.note = key;
     phone.$('crowdFeedback').textContent = key && t(phone.locale, key);
+    phone.$('crowdFeedback').classList.toggle('is-calm', key === 'sending');
+  }
+
+  // новый экран появляется с неактивными кнопками, чтобы раннее касание не терялось молча
+  function settle() {
+    clearTimeout(phone.settling);
+    phone.settling = setTimeout(() => {
+      phone.settling = 0;
+      phone.render();
+    }, TAP_GUARD_MS);
+    scrollTo(0, 0);
+    if (!calm.matches) phone.$('crowd').animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   }
 
   function leavePhone() {
+    clearTimeout(phone.settling);
+    phone.settling = 0;
+    phone.view = '';
     phone.key = '';
     phone.phase = '';
   }
@@ -377,20 +430,20 @@ GameModes.crowd = (() => {
     const shape = `${key}:${view.step ?? ''}:${Boolean(view.name)}`;
     if (phone.view !== shape) {
       phone.view = shape;
-      phone.tapAt = performance.now() + TAP_GUARD_MS;
-      scrollTo(0, 0);
+      settle();
     }
     $('crowd').dataset.crowdPhase = phase;
     $('crowd').dataset.crowdMood = view.mood ?? '';
     $('crowdRound').textContent = ['final', 'wait'].includes(phase) ? say('game') : round.finale ? say('finale') : say('round', round);
     $('crowdClock').hidden = !CLOCKED.includes(phase);
-    renderSteps(round, view, connected, say);
+    const active = connected && !phone.settling;
+    renderSteps(round, view, active, say);
     show($('crowdLead'), view.lead);
     show($('crowdQuestion'), view.title);
     show($('crowdPoints'), view.points);
     show($('crowdText'), view.text);
     show($('crowdAsk'), view.ask);
-    renderOptions(view, connected);
+    renderOptions(view, active);
     show($('crowdNote'), view.note);
     const me = state.players.find(({ id }) => id === state.selfId);
     $('crowdFace').hidden = Boolean(view.choices) || !me;
@@ -401,7 +454,7 @@ GameModes.crowd = (() => {
     });
     $('crowdName').hidden = !view.name;
     if (view.name) rebuild($('crowdName'), locale, () => [make('strong', say('name')), make('small', say('nameNote'))]);
-    $('crowdName').disabled = !connected || chosen('name') !== null;
+    $('crowdName').disabled = !active || chosen('name') !== null;
     tick(phone);
   }
 
@@ -410,7 +463,7 @@ GameModes.crowd = (() => {
     if (value === null) return '';
     return step === 'percent' ? `${value}%` : step === 'risk' ? say(value ? 'risky' : 'safe') : words(round.options[value], phone.locale);
   }
-  function renderSteps(round, view, connected, say) {
+  function renderSteps(round, view, active, say) {
     const { $ } = phone;
     $('crowdSteps').hidden = round.phase !== 'answer';
     if (round.phase !== 'answer') return;
@@ -429,10 +482,10 @@ GameModes.crowd = (() => {
       button.classList.toggle('is-done', Boolean(value));
       if (button.dataset.step === view.step) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
-      button.disabled = !connected;
+      button.disabled = !active;
     }
   }
-  function renderOptions(view, connected) {
+  function renderOptions(view, active) {
     const list = phone.$('crowdOptions');
     list.hidden = !view.choices;
     if (!view.choices) return;
@@ -450,7 +503,7 @@ GameModes.crowd = (() => {
     const value = JSON.stringify(chosen(view.step));
     for (const button of list.children) {
       button.setAttribute('aria-pressed', String(button.dataset.value === value));
-      button.disabled = !connected;
+      button.disabled = !active;
     }
   }
 
@@ -469,8 +522,8 @@ GameModes.crowd = (() => {
       const choices = round.finalists.map(index => ({ value: index, label: option(index), small: alive ? say(index === mine.predict ? 'keep' : 'swap') : '' }));
       const points = round.finale && mine.risk ? 200 : 100;
       return {
-        lead: question, title: say(alive ? 'keepOrChange' : 'pickTwo'), step: 'second', choices,
-        note: chosen('second') !== null ? say('persuade') : alive ? say('keepPrice', { points }) : say('fiftyPrice'),
+        lead: question, title: say(alive ? 'keepOrChange' : 'pickTwo'), text: say(chosen('second') !== null ? 'persuade' : 'talk'), step: 'second', choices,
+        note: alive ? say('keepPrice', { points }) : say('fiftyPrice'),
       };
     }
     if (phase === 'skip') return { title: say('skip'), text: say('skipText') };
@@ -481,30 +534,38 @@ GameModes.crowd = (() => {
     }
     const { outcome } = mine;
     if (phase === 'reveal') {
-      if (mine.late) return { title: say('late'), text: say('lateText') };
+      if (mine.late) return { title: say('late'), text: lateText(round, say) };
       const guess = mine.second ?? mine.predict;
       if (!outcome) return { title: say('look'), text: guess === null ? '' : say('stillIn', { option: option(guess) }) };
       return { ...verdict(outcome, say), points: signed(outcome.points) };
     }
     return resultView(round, mine, say);
   }
+  const lateText = (round, say) => say(round.finale ? 'lateLast' : 'lateText');
+  // дальше своего ответа крупным становится задание, а вопрос уходит в строку над ним
   function answerView(round, question, option, say) {
     const open = stepsOf(round).find(step => chosen(step) === null);
     const step = phone.edit ?? open ?? 'empty';
-    const view = { lead: '', title: question, step };
+    const own = chosen('answer');
     if (step === 'empty') {
       return {
         step, text: say('change'), ask: say('askEmpty'), choices: [0, 1, 2, 3].map(value => ({ value, label: String(value) })), note: say('emptyNote'),
       };
     }
-    if (step === 'percent') return { ...view, ask: say('askPercent'), choices: PERCENTS.map(value => ({ value, label: `${value}%` })), note: say('percentNote') };
+    if (step === 'percent') return { lead: question, title: say('askPercent'), step, choices: PERCENTS.map(value => ({ value, label: `${value}%` })), note: say('percentNote') };
     if (step === 'risk') {
       return {
-        ...view, ask: say('askRisk'), note: say('riskNote'),
+        lead: question, title: say('askRisk'), step, note: say('riskNote'),
         choices: [{ value: true, label: say('takeRisk'), small: say('takeRiskPrice') }, { value: false, label: say('noRisk'), small: say('noRiskPrice') }],
       };
     }
-    return { ...view, ask: say(step === 'answer' ? 'askAnswer' : 'askPredict'), choices: round.options.map((_, value) => ({ value, label: option(value) })) };
+    if (step === 'predict') {
+      return {
+        lead: question, title: say('askPredict'), text: own === null ? '' : say('own', { option: option(own) }), step,
+        choices: round.options.map((_, value) => ({ value, label: option(value), small: value === own ? say('ownMark') : '' })), mood: 'room',
+      };
+    }
+    return { title: question, step, ask: say('askAnswer'), choices: round.options.map((_, value) => ({ value, label: option(value) })) };
   }
   const signed = points => points > 0 ? `+${points}` : points < 0 ? `−${-points}` : '0';
   function verdict({ right, close }, say) {
@@ -516,7 +577,7 @@ GameModes.crowd = (() => {
     const naming = mine.naming === 'shown' ? say('named') : mine.naming === 'full' ? say('full') : '';
     return {
       title: mine.late ? say('late') : mine.place ? say('yourPlace', { place: mine.place, nth: nth(mine.place) }) : say('noPlace'),
-      text: mine.late ? say('lateText') : mine.emptyHit === null ? '' : say(mine.emptyHit ? 'emptyHit' : 'emptyMiss', { count: mine.emptyCount }),
+      text: mine.late ? lateText(round, say) : mine.emptyHit === null ? '' : say(mine.emptyHit ? 'emptyHit' : 'emptyMiss', { count: mine.emptyCount }),
       ask: answered ? say('surpriseShare', { percent: Math.round(surprise.yes / surprise.total * 100) }) : say('surprised'),
       step: 'surprise', choices: [{ value: true, label: say('yes') }, { value: false, label: say('no') }],
       name: mine.naming === 'can', note: naming,
