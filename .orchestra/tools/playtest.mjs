@@ -172,7 +172,8 @@ async function playMode(mode, port) {
         lastSpace = Date.now();
       }
       for (const phone of phones) {
-        const acted = await monkey(phone).catch(() => false);
+        const play = mode === 'impostor' ? playImpostor : monkey;
+        const acted = await play(phone, args.screens && !covered(seenPhase)).catch(() => false);
         phoneTicks++;
         if (!acted) idleTicks++;
       }
@@ -332,6 +333,34 @@ async function monkey(phone) {
   const choice = clicks[Math.floor(random() * Math.min(3, clicks.length))];
   phone.clicks.set(choice.sel, (phone.clicks.get(choice.sel) || 0) + 1);
   await page.locator(choice.sel).first().click({ timeout: 1500 });
+  return true;
+}
+
+// «Самозванец»: смотрит тему, пишет, проверяет и голосует; пока экран фазы не снят, фазу не закрывает
+async function playImpostor(phone, hold) {
+  const { page } = phone;
+  const form = await page.evaluate(() => {
+    const shown = id => document.getElementById(id)?.checkVisibility();
+    return { phase: document.getElementById('impostor')?.dataset.phase, topic: shown('impostorTopic'), write: shown('impostorForm'), riddle: shown('impostorRiddle') };
+  });
+  if (form.phase === 'theme' && form.topic && !form.riddle) {
+    if (!hold) await page.locator('#impostorTopic').click({ delay: 300, timeout: 1500 });
+    return true;
+  }
+  if (form.write) {
+    const word = () => WORDS[Math.floor(random() * WORDS.length)];
+    await page.locator('#impostorText').fill(args.long ? `${word()} холодильник переподготовка`.slice(0, 40) : `${word()} ${word()}`);
+    if (!hold && random() < 0.6) await page.locator('#impostorSubmit').click({ timeout: 1500 });
+    return true;
+  }
+  const choices = page.locator('#impostorBody button:visible:enabled:not([data-act=edit], [data-act=revote], [aria-pressed=true])');
+  const count = await choices.count();
+  if (count && !(form.phase === 'chance' && form.riddle)) {
+    if (!hold) await choices.nth(Math.floor(random() * count)).click({ timeout: 1500 });
+    return true;
+  }
+  if (!form.riddle) return false;
+  await page.locator('#impostorRiddleOptions button').nth(Math.floor(random() * 4)).click({ timeout: 1500 });
   return true;
 }
 
