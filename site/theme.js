@@ -30,7 +30,7 @@
     layer.style.height = `${Math.max(document.body.scrollHeight, innerHeight)}px`;
 
     const animationSources = [];
-    for (const selector of [".drifters", ".topbar", ".launcher"]) {
+    for (const selector of [".topbar", ".launcher"]) {
       const element = document.querySelector(selector);
       if (!element) continue;
       const preview = element.cloneNode(true);
@@ -62,15 +62,10 @@
       }
     }
 
-    const liveShapes = document.querySelector("body > .drifters")?.querySelectorAll("span") ?? [];
-    const previewShapes = layer.querySelectorAll(".drifters span");
     const liveMascot = document.querySelector(".mascot-badge");
     const previewMascot = layer.querySelector(".mascot-badge");
     let followFrame = 0;
     function followMotion() {
-      for (let index = 0; index < liveShapes.length; index++) {
-        previewShapes[index].style.transform = liveShapes[index].style.transform;
-      }
       if (liveMascot && previewMascot) {
         previewMascot.querySelector(".mascot-gaze").style.transform =
           liveMascot.querySelector(".mascot-gaze").style.transform;

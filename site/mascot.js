@@ -16,7 +16,6 @@
   const gaze = badge.querySelector(".mascot-gaze");
   const touchActions = ["fall", "bonk", "giggle", "spin", "sneeze"];
   const eyesBusy = ["giggle", "sleep", "sneeze", "bonk", "fall", "shy", "sing", "paint", "phone"];
-  let clicks = 0;
   let lastAction = "";
   let actionTimer = 0;
   let nextTimer = 0;
@@ -78,7 +77,7 @@
   function playSpecial() {
     const now = performance.now();
     // a long gag finishes before the next one starts
-    if (["fall", "bonk"].includes(badge.dataset.act) || now - lastSpecial < 2500) return;
+    if (["fall", "bonk"].includes(badge.dataset.act) || now - lastSpecial < 500) return;
     lastSpecial = now;
     const choices = specials === 0 ? ["fall"] : touchActions.filter(action => action !== lastAction);
     specials += 1;
@@ -86,13 +85,7 @@
     scheduleNext();
   }
 
-  // a mouse only has to pass over shumi, taps and the keyboard still work
-  badge.addEventListener("pointerenter", event => {
-    if (event.pointerType === "mouse") playSpecial();
-  });
-  badge.addEventListener("click", event => {
-    if (event.pointerType !== "mouse") playSpecial();
-  });
+  badge.addEventListener("click", playSpecial);
 
   // shumi watches the cursor and reacts when it comes close
   let wasNear = false;
@@ -102,7 +95,7 @@
     if (event.pointerType !== "mouse" || !canMove()) return;
     const box = badge.getBoundingClientRect();
     const eyesX = box.left + box.width / 2;
-    const eyesY = box.top + box.height * .15;
+    const eyesY = box.top + box.height * .52;
     const dx = event.clientX - eyesX;
     const dy = event.clientY - eyesY;
     const distance = Math.hypot(dx, dy);
@@ -111,7 +104,7 @@
 
     const now = performance.now();
     const idle = !badge.dataset.act;
-    const near = distance < box.width * 1.4;
+    const near = distance < box.width * .6;
     if (near && !wasNear && idle && now - lastNearReaction > 4000) {
       lastNearReaction = now;
       play(nearActions[Math.floor(Math.random() * nearActions.length)]);

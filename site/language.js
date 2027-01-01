@@ -3,7 +3,6 @@
     ru: {
       title: "Шуми. Игры для компании",
       description: "Шуми. Присоединяйся с телефона или открой игру на общем экране как ведущий.",
-      brand: "<span class=\"brand-syllable\">Шу<span class=\"brand-stress\" aria-hidden=\"true\">´</span></span><span>ми</span>",
       brandLabel: "Шуми",
       source: "Открытый код",
       language: "Язык",
@@ -17,9 +16,7 @@
       start: "Начать игру",
       format: "Ведущий открывает игру на телевизоре или ноутбуке. Игроки подключаются с телефонов по QR-коду или коду комнаты.",
       playerTitle: "Я игрок",
-      playerText: "Введи код комнаты и своё имя.",
       hostTitle: "Я ведущий",
-      hostText: "Открой комнату и выбери игру.",
       games: "Игры",
       chooseInRoom: "Игру выбирает ведущий в комнате.",
       moreGames: "Ещё игры",
@@ -57,7 +54,6 @@
     en: {
       title: "Shumy. Party games",
       description: "Shumy. Join from your phone or host a game on the shared screen.",
-      brand: "<span class=\"brand-syllable\">Shu<span class=\"brand-stress\" aria-hidden=\"true\">´</span></span><span>my</span>",
       brandLabel: "Shumy",
       source: "Open source",
       language: "Language",
@@ -71,9 +67,7 @@
       start: "Start a game",
       format: "The host opens the game on a TV or laptop. Players join on their phones with the QR code or room code.",
       playerTitle: "I’m a player",
-      playerText: "Enter the room code and your name.",
       hostTitle: "I’m the host",
-      hostText: "Open a room and choose a game.",
       games: "Games",
       chooseInRoom: "The host picks the game in the room.",
       moreGames: "More games",
@@ -111,7 +105,6 @@
     kk: {
       title: "Шуми. Компанияға арналған ойындар",
       description: "Шуми. Телефоннан қосыл немесе ортақ экранда жүргізуші бол.",
-      brand: "<span class=\"brand-syllable\">Шу<span class=\"brand-stress\" aria-hidden=\"true\">´</span></span><span>ми</span>",
       brandLabel: "Шуми",
       source: "Ашық код",
       language: "Тіл",
@@ -125,9 +118,7 @@
       start: "Ойынды бастау",
       format: "Жүргізуші ойынды теледидарда немесе ноутбукте ашады. Ойыншылар телефоннан QR код не бөлме коды арқылы қосылады.",
       playerTitle: "Мен ойыншымын",
-      playerText: "Бөлме кодын және атыңды енгіз.",
       hostTitle: "Мен жүргізушімін",
-      hostText: "Бөлме ашып, ойынды таңда.",
       games: "Ойындар",
       chooseInRoom: "Ойынды бөлмеде жүргізуші таңдайды.",
       moreGames: "Басқа ойындар",
@@ -183,9 +174,6 @@
       hostUrl.searchParams.set("shumyLang", language);
       hostLink.href = hostUrl.href;
     }
-    const brand = scope.querySelector(".brand-name");
-    brand.innerHTML = dictionary.brand;
-    brand.setAttribute("aria-label", dictionary.brandLabel);
     scope.querySelectorAll("[data-i18n]").forEach(element => { element.innerHTML = dictionary[element.dataset.i18n]; });
     scope.querySelectorAll("[data-i18n-label]").forEach(element => element.setAttribute("aria-label", dictionary[element.dataset.i18nLabel]));
     scope.querySelectorAll("[data-language]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.language === language)));
