@@ -11,8 +11,6 @@ const SECONDS = {
   tail: 5, // ответила половина: остальным остаётся не больше
 };
 const MIN = 3, MAX = 10, STEPS = 4, FINALISTS = 4, EXAMPLES = 10, EXAMPLE_CAPTIONS = 3;
-// сколько примеров можно показать к концу каждого шага: десяти хватает на раунд без повторов
-const EXAMPLES_BY_STEP = [3, 5, 8, EXAMPLES];
 const WIDTH = 600, HEIGHT = 400, TEXT_MAX = 60;
 // сервер рвёт запрос длиннее 10 000 знаков, самый большой рисунок обязан пройти целиком
 const STROKES_MAX = 250, POINTS_MAX = 1000;
@@ -135,7 +133,7 @@ function createTelephone({ players, changed }) {
     round = { id: randomUUID(), number: ++number, version: 0, phase: 'intro', step: -1, people, chains,
       tasks: new Map(), checks: new Map(), votes: new Map(), choices: new Map(), actions: new Map(),
       lost: new Map(), away: new Set(), shown: [], frame: null, claps: new Set(), winners: [], winner: 0,
-      example: null, examples: 0, exampleTimer: null, timer: null, endsAt: 0 };
+      example: null, exampleTimer: null, timer: null, endsAt: 0 };
     for (const id of people) watch(id);
     enter('intro', ms(SECONDS.intro), () => startStep(0));
     changed();
@@ -237,11 +235,10 @@ function createTelephone({ players, changed }) {
   function startExample() {
     clearTimeout(round.exampleTimer);
     const left = round.endsAt - Date.now();
-    // больше показывать нечего или некогда: на экране остаётся последний ответ
-    if (left < ms(SECONDS.example.min) || round.examples >= EXAMPLES_BY_STEP[round.step]) return;
-    round.examples += 1;
+    if (left < ms(SECONDS.example.min)) return;
     round.choices = new Map();
     round.example = { index: exampleIndex, phase: 'choice', endsAt: 0 };
+    // по кругу: повтор начинается с самого давнего
     exampleIndex = (exampleIndex + 1) % EXAMPLES;
     // пока все заняты, выбирать некому, и пример ждёт первого свободного
     armExample(idle().length ? choiceTime() : left - ms(SECONDS.example.answer), answerExample);
@@ -273,8 +270,10 @@ function createTelephone({ players, changed }) {
   }
   const idle = () => online().filter(({ id }) => !round.tasks.has(id) || round.tasks.get(id).ready);
   function hurryExample() {
-    if (round.choices.size * 2 < idle().length || round.example.endsAt - Date.now() <= ms(SECONDS.tail)) return;
-    armExample(ms(SECONDS.tail), answerExample);
+    const { tail, example } = SECONDS;
+    if (round.choices.size * 2 < idle().length || round.example.endsAt - Date.now() <= ms(tail)) return;
+    // последний пример шага не торопим: после него до конца шага смотреть нечего
+    if (round.endsAt - Date.now() - ms(tail + example.answer) >= ms(example.min)) armExample(ms(tail), answerExample);
   }
 
   // ---------- проверка последних подписей ----------
