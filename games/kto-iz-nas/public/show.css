@@ -18,9 +18,10 @@
 .show-small.is-quiet { background:var(--accent-soft); color:var(--text); }
 
 .show-screen #showPairs { padding:0; list-style:none; }
-.show-screen #showPairs li { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) auto; align-items:center; gap:2vw; padding-block:1.8vh; border-top:.3vh solid var(--edge); }
-.show-screen #showPairs strong { color:var(--accent); font-size:clamp(1.6rem, 6vh, 8rem); font-weight:850; line-height:1.05; }
-.show-screen #showPairs li > span { font-size:clamp(1.5rem, 5vh, 7rem); line-height:1.1; }
+.show-screen #showPairs li { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 3fr) auto; align-items:center; gap:2vw; padding-block:calc(1.8vh * var(--pair-scale, 1)); border-top:.3vh solid var(--edge); }
+.show-screen #showPairs strong { color:var(--accent); font-size:calc(clamp(1.6rem, 6vh, 8rem) * var(--pair-scale, 1)); font-weight:850; }
+.show-screen #showPairs li > span { font-size:calc(clamp(1.5rem, 5vh, 7rem) * var(--pair-scale, 1)); }
+.show-screen #showPairs :is(strong, li > span) { display:-webkit-box; overflow:hidden; line-height:1.22; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
 .show-screen #showPairs.is-words li { grid-template-columns:minmax(0, 1fr); }
 .show-screen .bar { display:flex; flex:none; flex-wrap:wrap; gap:.75rem; margin-top:1vh; }
 .show-screen .bar .btn.quiet { border:2px solid var(--edge); background:var(--surface); color:var(--text); }
@@ -40,7 +41,12 @@
 #show #showText { min-height:3.75rem; font-size:1.4rem; font-weight:750; }
 #show #showText::placeholder { color:var(--muted); opacity:1; }
 #show .show-quiet { margin-top:.6rem; border-color:var(--edge); background:transparent; color:var(--text); }
-#show #showFeedback { min-height:1.5em; margin-top:.8rem; font-size:1.1rem; font-weight:750; overflow-wrap:anywhere; }
+#show #showDetails { margin-top:1rem; font-size:1.2rem; font-weight:750; line-height:1.3; overflow-wrap:anywhere; }
+#show #showFeedback { margin-top:.6rem; color:var(--danger); font-size:1.15rem; font-weight:800; line-height:1.3; }
+#show #showFeedback.is-good { color:var(--accent); }
+#show #showFeedback:empty { display:none; }
+#show.is-guesser[data-show-phase="act"] #showFeedback { display:block; min-height:1.3em; }
+#show.is-guesser[data-show-phase="act"] #showForm { margin-top:.5rem; }
 @media (max-width:44rem) {
   .show-screen .top { flex-wrap:wrap; }
   .show-screen #showAttempt { flex-wrap:wrap; }
@@ -54,4 +60,12 @@
   #show #showMain { margin-top:.6rem; min-height:3.5rem; }
   #show .show-stage { min-height:9rem; margin-top:.5rem; padding-block:.5rem; }
   #show[data-show-phase="call"] .show-stage { min-height:4rem; }
+}
+/* открытая клавиатура и альбомный телефон: строка ответа, поле и кнопка стоят вместе */
+@media (max-height:30rem) {
+  #show.is-guesser[data-show-phase="act"] h1 { display:none; }
+  #show.is-guesser[data-show-phase="act"] #showFeedback { margin-top:.2rem; }
+  #show.is-guesser[data-show-phase="act"] #showForm { gap:.5rem; margin-top:.3rem; }
+  #show #showText { min-height:3.25rem; }
+  #show #showGuess { min-height:3rem; }
 }
