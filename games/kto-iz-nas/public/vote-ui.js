@@ -199,7 +199,7 @@ GameModes.vote = (() => {
     show($('voteLead'), ['question', 'vote'].includes(phase) ? say('lead') : heroes.length ? fullQuestion(round, locale) : '');
     $('voteTitle').textContent = phase === 'suspense' ? say('chose') : asked ? question
       : phase === 'skip' || phase === 'wait' ? say(phase) : phase === 'final' ? '' : say(result.kind);
-    $('voteTitle').classList.toggle('is-long', asked && question.length > 50);
+    $('voteTitle').classList.toggle('is-long', asked && question.length > 36);
     $('voteCount').hidden = phase !== 'vote';
     if (phase === 'vote') $('voteCount').textContent = say('answered', { count: round.answered, total: round.eligible });
     show($('voteStatus'), statusText(round, say));
