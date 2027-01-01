@@ -42,7 +42,7 @@ GameModes.crowd = (() => {
       ready: 'Готовы {ready} из {eligible}', dropping: 'Выбывают два самых редких ответа', argue: 'Спорьте вслух. Решили {ready} из {eligible}', hidden: 'Кто из них первый?', votes: 'Голосов: {count}',
       one: '{option}: {share}%', all: 'Зал единогласен: {option}', tie: 'Два ответа поровну, по {share}%', split: 'Зал раскололся', splitText: 'Первых слишком много, очков нет',
       hits: 'Вариант угадали: {right}', closest: 'Ближе всех с процентом: {close}', single: 'По одному голосу: {options}',
-      skip: 'Вопрос не засчитан', skipText: 'Ответили меньше двух. Сейчас будет запасной', wait: 'Ждём четвёртого', waitMany: 'Ждём игроков: {missing}', scan: 'Сканируй код и заходи', noScore: 'Очков пока нет ни у кого',
+      skip: 'Вопрос не засчитан', skipText: 'Ответили меньше двух. Сейчас будет запасной', wait: 'Ждём четвёртого', waitMany: 'Ждём игроков: {missing}', scan: 'Сканируй код и заходи',
       final: 'Лучше всех знает зал', noPodium: 'Сегодня без подиума', noPodiumText: 'Зал никто не разгадал', needMore: 'Для новой партии позови ещё: {missing}', more: 'и ещё {count}', score: 'Очков: {score}', rank: '{place}', place: 'место',
       closeAnswers: 'Закрыть ответы', show: 'Показать ответ', next: 'Дальше', finish: 'Завершить', showAll: 'Показать всех', again: 'Ещё партия', extend: 'Ещё 15 секунд', lobby: 'В лобби', other: 'Другая игра',
       answer: 'Ответ', predict: 'Зал', percent: 'Процент', risk: 'Риск', risky: 'Рискую', safe: 'Без риска', askAnswer: 'Твой ответ', askPredict: 'Что выберет зал', askPercent: 'Сколько процентов у первого', askRisk: 'Рискнёшь?',
@@ -63,7 +63,7 @@ GameModes.crowd = (() => {
       ready: '{ready} of {eligible} ready', dropping: 'The two rarest answers drop out', argue: 'Argue out loud. {ready} of {eligible} decided', hidden: 'Which one is on top?', votes: 'Votes: {count}',
       one: '{option}: {share}%', all: 'Everyone picked: {option}', tie: 'Two answers tied at {share}%', split: 'The room is split', splitText: 'Too many answers on top, so no points',
       hits: 'Guessed the answer: {right}', closest: 'Closest percent: {close}', single: 'Just one vote: {options}',
-      skip: 'This one doesn’t count', skipText: 'Fewer than two people answered. Here comes a spare', wait: 'Waiting for a fourth', waitMany: 'Players needed: {missing}', scan: 'Scan the code to join', noScore: 'Nobody has points yet',
+      skip: 'This one doesn’t count', skipText: 'Fewer than two people answered. Here comes a spare', wait: 'Waiting for a fourth', waitMany: 'Players needed: {missing}', scan: 'Scan the code to join',
       final: 'Knows the room best', noPodium: 'No podium today', noPodiumText: 'Nobody cracked this room', needMore: 'Invite {missing} more to play again', more: 'and {count} more', score: 'Points: {score}', rank: '{nth}', place: 'place',
       closeAnswers: 'Close answers', show: 'Show the answer', next: 'Next', finish: 'Finish', showAll: 'Show everyone', again: 'Play again', extend: '15 more seconds', lobby: 'Back to lobby', other: 'Another game',
       answer: 'Answer', predict: 'Room', percent: 'Percent', risk: 'Risk', risky: 'Risking it', safe: 'Playing safe', askAnswer: 'Your answer', askPredict: 'What will the room pick?', askPercent: 'What percent will the top answer get?', askRisk: 'Take a risk?',
@@ -84,7 +84,7 @@ GameModes.crowd = (() => {
       ready: 'Дайын: {ready}/{eligible}', dropping: 'Ең сирек екі жауап шығады', argue: 'Дауыстап таласыңдар. Шешкені: {ready}/{eligible}', hidden: 'Екеуінің қайсысы бірінші?', votes: 'Дауыс: {count}',
       one: '{option}: {share}%', all: 'Бәрі бірауыздан: {option}', tie: 'Екі жауап тең түсті: {share}%', split: 'Зал бөлініп кетті', splitText: 'Бірінші тым көп, ұпай жоқ',
       hits: 'Жауапты тапқаны: {right}', closest: 'Пайызы ең жақыны: {close}', single: 'Бір-бір дауыс: {options}',
-      skip: 'Бұл сұрақ есепке алынбайды', skipText: 'Екі адамнан аз жауап берді. Қазір қосымша сұрақ шығады', wait: 'Төртінші ойыншыны күтеміз', waitMany: 'Тағы {missing} ойыншы керек', scan: 'Кодты сканерлеп қосыл', noScore: 'Әзірге ешкімде ұпай жоқ',
+      skip: 'Бұл сұрақ есепке алынбайды', skipText: 'Екі адамнан аз жауап берді. Қазір қосымша сұрақ шығады', wait: 'Төртінші ойыншыны күтеміз', waitMany: 'Тағы {missing} ойыншы керек', scan: 'Кодты сканерлеп қосыл',
       final: 'Залды ең жақсы білетін', noPodium: 'Бүгін жеңімпаз жоқ', noPodiumText: 'Залды ешкім таба алмады', needMore: 'Жаңа ойынға тағы {missing} адам шақыр', more: 'және тағы {count}', score: 'Ұпай: {score}', rank: '{place}', place: 'орын',
       closeAnswers: 'Жауапты жабу', show: 'Жауапты көрсету', next: 'Әрі қарай', finish: 'Аяқтау', showAll: 'Бәрін көрсету', again: 'Қайта ойнау', extend: 'Тағы 15 секунд', lobby: 'Бөлмеге оралу', other: 'Басқа ойын',
       answer: 'Жауап', predict: 'Зал', percent: 'Пайыз', risk: 'Тәуекел', risky: 'Тәуекел', safe: 'Тәуекелсіз', askAnswer: 'Сенің жауабың', askPredict: 'Зал нені таңдайды?', askPercent: 'Бірінші жауап неше пайыз алады?', askRisk: 'Тәуекел етесің бе?',
@@ -194,7 +194,7 @@ GameModes.crowd = (() => {
     if (phase === 'second') return { title: question, status: say('argue', round) };
     if (phase === 'reveal') return { title: question, status: !round.leaders ? say('hidden') : round.leaders.length > 1 ? say('tie', round) : say('votes', { count: round.open[round.leaders[0]] }) };
     if (phase === 'skip') return { title: say('skip'), status: say('skipText') };
-    if (phase === 'wait') return { title: lineup.missing > 1 ? say('waitMany', lineup) : say('wait'), status: round.board.top.length ? '' : say('noScore') };
+    if (phase === 'wait') return { title: lineup.missing > 1 ? say('waitMany', lineup) : say('wait'), status: say('scan') };
     if (phase === 'final') {
       const empty = !final.steps.length;
       return { title: say(empty ? 'noPodium' : 'final'), status: final.done && lineup.missing ? say('needMore', lineup) : empty ? say('noPodiumText') : '' };
