@@ -101,7 +101,7 @@ for (const size of [2, 5, 12, 50]) for (const lang of LANGS) {
       game.tick(SECONDS.replay);
       assert.equal(game.state().phase, 'author');
       assert.match(game.state().result.winners[0].by[0].people[0].name, /^Гость/);
-      game.tick(SECONDS.author);
+      game.tick(game.state().deadlineInMs / 1000);
     }
     assert.equal(clips.size, 3);
     assert.equal(game.state().phase, 'podium');
@@ -630,14 +630,14 @@ test('the filter stops rude words and their disguises', () => {
   for (const word of ['хлебать', 'оскорблять', 'барсук', 'сук дерева', 'рубля', 'корабля', 'употреблять', 'учёба', 'хлеб', 'небо', 'погреб', 'требовать', 'застрахуй', 'психует', 'бляха', 'мудрец',
     'похудеть', 'духи', 'хуже', 'жидкий', 'хачапури', 'Нигерия', 'бляшка', 'себе', 'тебя', 'дрожь', 'порнуть', 'команда', 'мандарин', 'сделать ребёнка счастливым', 'съел', 'гребец',
     'Scunthorpe', 'shiitake', 'cocktail', 'grass', 'classic', 'assassin', 'Moby Dick', 'peacock', 'badger', 'therapist', 'button', 'title', 'analysis',
-    'көтеру', 'көтерді', 'борсық', 'себебі', 'еңбек', 'ебедейсіз', 'сөгу', 'ұрттау', 'қорлау', 'котёнок', 'сығу', 'сиыр', 'амбар', 'сіңлі', 'қотыр']) {
+    'ебитда', 'EBITDA', 'Ебитды', 'сразу', 'сравнить', 'сражение', 'страна', 'шешеңнің амандығы', 'қотан', 'көтеру', 'көтерді', 'борсық', 'себебі', 'еңбек', 'ебедейсіз', 'сөгу', 'ұрттау', 'қорлау', 'котёнок', 'сығу', 'сиыр', 'амбар', 'сіңлі', 'қотыр']) {
     assert.equal(isRude(word), false, word);
   }
   for (const word of ['Хуйня какая-то', 'ОХУЕТЬ', 'ёбаный кот', 'заебал', 'съебал', 'блять', 'распиздяй', 'мудак', 'fucking cat', 'Bullshit!', 'қотақ', 'сігейін',
     'хер', 'Сука!', 'говно', 'dick', 'cock', 'х у й', 'это х у й', 'я х.у.й', 'б-л-я', 'f u c k', 'F.U.C.K', 'xуй', 'xyй', 'x у й', 'fuсk', 'cукa',
     'суку', 'сучка', 'говнюк', 'говнюки', 'жопа', 'в жопу', 'жопе', 'жопой', 'сиктир', 'хууй', 'хуууууй', 'fuuuck', 'ху й', 'х уй', 'fuc k', 'пи3да', '3аебал', 'sh1t', 'd1ck', 'бляdь', 'сука х',
     'гондон', 'уёбок', 'выебон', 'мудозвон', 'манда', 'сучара', 'сукин сын', 'трахать', 'дерьмо', 'боқ', 'сік', 'амың', 'көтіңді', 'шешеңді', 'говняный',
-    'долбоёб', 'долбоёбы', 'ёб', 'ебёт', 'доёб', 'въебал', 'подъеб', 'подъебал', 'ass', 'х*й', 'бл*ть', 'f*ck', 'сцука', 'suka', 'blyat', 'pizda']) assert.equal(isRude(word), true, word);
+    'долбоёб', 'долбоёбы', 'ёб', 'ебёт', 'доёб', 'въебал', 'подъеб', 'подъебал', 'ass', 'х*й', 'бл*ть', 'f*ck', 'сцука', 'хер знает', 'cyka', 'nahui', 'насрал', 'обосрался', 'қотағым', 'шешеңнің амы', 'suka', 'blyat', 'pizda']) assert.equal(isRude(word), true, word);
 });
 
 test('the stop list spares every deck of the game and a hundred look-alikes', () => {
@@ -668,4 +668,48 @@ test('the stop list spares every deck of the game and a hundred look-alikes', ()
   assert.ok(lookalikes.length > 100);
   for (const word of [...lookalikes, 'а и б сидели на трубе', 'я и ты и он', 'у а о', 'План А и Б и В', 'vitamin A B C', 'T-shirt и кот', 'кота к врачу', 'Dick Tracy', 'pussy willow', 'Let’s hit the road', 'it\'s hit', 'сук и ветка', 'сук а на нём кот', '3 кота', '6 лет', '4 сыра', 'в 3D', 'MP3', 'R2D2', 'А4', 'план Б', 'группа Х']) if (isRude(word)) rude.push(word);
   assert.deepEqual(rude, []);
+});
+
+test('a silent tv moves the versions faster, a tie or a long line stays longer in the result', t => {
+  const game = setup(t, 3);
+  assert.equal(game.host('dubScreen', { voice: 'да' }).code, 'screen');
+  game.dub.start();
+  game.ids.forEach((id, index) => game.write(id, `строка ${index}`));
+  game.until('premiere');
+  assert.equal(game.state().deadlineInMs, SECONDS.first * 1000);
+  game.host('dubScreen', { voice: false });
+  game.tick(SECONDS.first);
+  assert.equal(game.state().deadlineInMs, SECONDS.nextSilent * 1000);
+  game.host('dubScreen', { voice: true });
+  game.tick(SECONDS.nextSilent);
+  assert.equal(game.state().deadlineInMs, SECONDS.next * 1000);
+  game.until('vote');
+  game.ids.forEach((id, index) => vote(game, id, `строка ${(index + 1) % 3}`));
+  game.until('replay');
+  assert.deepEqual(game.state().show.tie, [1, 2, 3]);
+  assert.ok(!/Гость/.test(JSON.stringify(game.state())));
+  game.until('author');
+  assert.equal(game.state().deadlineInMs, SECONDS.authorLong * 1000);
+  assert.deepEqual(game.state().result.score.map(({ points }) => points), [1, 1, 1]);
+  game.until('write');
+  game.ids.forEach((id, index) => game.write(id, `фраза ${index}`));
+  game.until('vote');
+  vote(game, game.ids[0], 'фраза 1');
+  game.until('replay');
+  assert.equal(game.state().show.tie, null);
+  game.until('author');
+  assert.equal(game.state().deadlineInMs, SECONDS.author * 1000);
+});
+
+test('a teammate learns only on the own phone whether the line of the team is theirs', t => {
+  const game = setup(t, 9);
+  game.dub.start();
+  game.ids.forEach((id, index) => game.write(id, `строка ${index}`));
+  game.until('vote');
+  for (const id of game.ids) {
+    const [closed] = game.mine(id).closed;
+    const { text } = game.state().versions.find(version => version.id === closed);
+    assert.equal(game.mine(id).mine, text === `строка ${game.ids.indexOf(id)}` ? closed : null);
+  }
+  assert.ok(!('mine' in game.state()));
 });

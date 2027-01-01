@@ -156,9 +156,9 @@ const GAPS = [
     id: 'alien-fridge', clip: 'alien',
     excerpt: { startMs: 10600, gapMs: 14600, endMs: 18600 },
     line: {
-      role: { ru: 'Пришелец', en: 'Alien', kk: 'Келімсек' },
+      role: { ru: 'Пришелец', en: 'Alien', kk: 'Бөгде ғаламшарлық' },
       text: { ru: 'Этот холодный шкаф — ваш вождь?', en: 'Is this cold cabinet your leader?', kk: 'Мына суық шкаф сендердің көсемдерің бе?' },
-      alt: { ru: 'Пришелец почтительно кланяется холодильнику.', en: 'The alien bows respectfully to the fridge.', kk: 'Келімсек тоңазытқышқа құрметпен иіледі.' },
+      alt: { ru: 'Пришелец почтительно кланяется холодильнику.', en: 'The alien bows respectfully to the fridge.', kk: 'Бөгде ғаламшарлық тоңазытқышқа құрметпен иіледі.' },
     },
     gap: {
       role: { ru: 'Холодильник', en: 'Fridge', kk: 'Тоңазытқыш' },

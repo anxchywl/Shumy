@@ -656,7 +656,7 @@ function createVoiceDub({ players, changed, toLobby, scenes = SCENES, config = C
 const RUDE = [
   '(?:на|по|о|а|ни|до|за)?ху(?:й|е|я|ю|и)\\p{L}*', '(?:на|по)?хер(?:а|у|ом|ня|ни|ню|ово)?',
   // «с» только с твёрдым знаком: «себет» и «Себастьян» ни при чём
-  '(?:(?:от|вы|за|на|у|до|раз|об|под|при|про|пере|по)[ъь]?|[св][ъь])?еб(?:а|у|л|н|ет|ешь|и)\\p{L}*',
+  '(?:(?:от|вы|за|на|у|до|раз|об|под|при|про|пере|по)[ъь]?|[св][ъь])?еб(?!итд)(?:а|у|л|н|ет|ешь|и)\\p{L}*',
   '(?:до|за|въ|подъ|разъ)?еб', 'долбоеб\\p{L}*', 'сцук(?:а|и|у|ой)', 'suka', 'blyat\\p{L}*', 'pizd\\p{L}*', 'ass(?:es)?',
   'бля(?:[дт]\\p{L}*)?', '\\p{L}*пизд\\p{L}*', 'муда[кч]\\p{L}*', 'мудил\\p{L}*', 'залуп\\p{L}*',
   'пид[оа]р\\p{L}*', 'шлюх\\p{L}*', '(?:на|по|за|от)?дроч\\p{L}*', 'порн(?:о|ух)\\p{L}*',
@@ -665,6 +665,7 @@ const RUDE = [
   '(?<!moby )dicks?(?! tracy)', 'dickheads?', 'cocks?', 'cocksuckers?', 'wank(?:er|ers|ing)?', 'pussy(?! willow)', 'nigg(?:er|a)s?', 'fagg?ots?', 'porn\\p{L}*',
   '[кқ]ота[кқ]\\p{L}*', 'көт(?:ің|і|ім|ке)?', 'сіг(?:у|ем|ей|іп|іс)\\p{L}*', 'жәлеп\\p{L}*', 'с[иі]кт[иі]р\\p{L}*',
   'г[ао]ндон\\p{L}*', '(?:у|вы|за)ебо\\p{L}*', 'мудозвон\\p{L}*', 'манд(?:а|ы|у|ой)', 'сучар\\p{L}*', 'сукин\\p{L}*', '(?:за|от|вы|по)?трах(?:а|н)\\p{L}*', 'дерьм\\p{L}*',
+  'cyka', 'nahu[iy]', '(?:на|об[оъ]?|по|за|у|про)?сра(?:л|т|н)\\p{L}*', '[кқ]отағ(?:ы|у)\\p{L}*', 'шешеңнің амы(?:н|ң|на)?',
   'боқ(?:тан|ты)?', 'сік(?:ей\\p{L}*)?', 'амың(?:ды)?', 'көтіңді', 'шешеңді(?! \\p{L})',
 ];
 const RUDE_WORD = new RegExp(`(?<!\\p{L})(?:${RUDE.join('|')})(?!\\p{L})`, 'u');
@@ -705,13 +706,13 @@ function isRude(text) {
 // ---------- дубляж текстом: все пишут одну реплику, тв её произносит ----------
 // все секунды партии здесь, их поправит живой плейтест
 const SECONDS = {
-  scene: 12, clip: 8, write: 30, pick: 15, first: 10, next: 7, hold: 3, laugh: 2, vote: 15, replay: 7, author: 3,
+  scene: 12, clip: 8, write: 30, pick: 15, first: 10, next: 7, nextSilent: 5, hold: 3, laugh: 2, vote: 15, replay: 7, author: 3, authorLong: 5,
   podium: 12, chorus: 8,
   grace: 1, // последний черновик успевает дойти после нуля на часах
   settle: 1, // последний ответ ещё можно поправить
   screen: 3, // столько обновляется страница тв
 };
-const ROUNDS = 3, LINE_MAX = 60, GAP_MAX_MS = 4000, GAP_MIN_MS = 1000;
+const ROUNDS = 3, LINE_MAX = 60, LINE_LONG = 40, GAP_MAX_MS = 4000, GAP_MIN_MS = 1000;
 const SOLO_MAX = 8, TEAM_MIN = 3, TEAMS_MAX = 6, PICK_MAX = 4, VERSIONS_MIN = 3, HINTS = 3, SPARES = 2;
 const LANGS = ['ru', 'en', 'kk'];
 const TONES = ['important', 'sleepy'];
@@ -786,6 +787,7 @@ function createTextDub({ players, changed, gaps = GAPS, clips = SCENES }) {
   let game = null;
   let lang = 'ru';
   let silent = false;
+  let voice = true; // есть ли у тв голос, скажет сам тв
   let lostScreen = null;
 
   const refuse = (error, code, status = 400) => ({ error, code, status });
@@ -966,12 +968,14 @@ function createTextDub({ players, changed, gaps = GAPS, clips = SCENES }) {
     const first = game.index < 0;
     game.index = index;
     game.leadMs = first ? game.gap.excerpt.gapMs - game.gap.excerpt.startMs : GAP_MIN_MS;
-    enter('premiere', first ? SECONDS.first : SECONDS.next, showNext);
+    enter('premiere', first ? SECONDS.first : silent || !voice ? SECONDS.nextSilent : SECONDS.next, showNext);
   }
 
   // ---------- голосование и итог ----------
   const open = () => game.versions.filter(version => !version.dropped);
   const own = (id, version) => version.units.has(unitOf(id));
+  // у команды на экране может звучать чужая реплика
+  const wrote = (id, version) => own(id, version) && spoken(game.texts.get(id)?.text ?? '') === spoken(version.text);
   const votable = () => open().length > 1 && open().some(version => version.units.size);
   const voters = () => online().filter(player => open().some(version => !own(player.id, version)));
   const voteDone = () => voters().length > 0 && voters().every(player => game.votes.has(player.id));
@@ -998,7 +1002,9 @@ function createTextDub({ players, changed, gaps = GAPS, clips = SCENES }) {
     else toAuthor();
   }
   function toAuthor() {
-    enter('author', SECONDS.author, () => game.number < ROUNDS && alive().length > 1 ? toScene() : toFinal());
+    const { winners } = game.result;
+    const slow = winners.length > 1 || winners.some(({ text }) => text.length > LINE_LONG);
+    enter('author', slow ? SECONDS.authorLong : SECONDS.author, () => game.number < ROUNDS && alive().length > 1 ? toScene() : toFinal());
   }
 
   // ---------- финал ----------
@@ -1155,10 +1161,10 @@ function createTextDub({ players, changed, gaps = GAPS, clips = SCENES }) {
   const hostActions = {
     // на каком языке говорит тв и слышно ли его, помним, пока открыта комната
     dubScreen(body) {
-      const next = { lang: body?.lang ?? lang, silent: body?.silent ?? silent };
-      if (!LANGS.includes(next.lang) || typeof next.silent !== 'boolean') return refuse('Неверная настройка экрана', 'screen');
-      if (next.lang === lang && next.silent === silent) return { ok: true };
-      ({ lang, silent } = next);
+      const next = { lang: body?.lang ?? lang, silent: body?.silent ?? silent, voice: body?.voice ?? voice };
+      if (!LANGS.includes(next.lang) || typeof next.silent !== 'boolean' || typeof next.voice !== 'boolean') return refuse('Неверная настройка экрана', 'screen');
+      if (next.lang === lang && next.silent === silent && next.voice === voice) return { ok: true };
+      ({ lang, silent, voice } = next);
       changed();
       return { ok: true };
     },
@@ -1231,7 +1237,7 @@ function createTextDub({ players, changed, gaps = GAPS, clips = SCENES }) {
       scene: excerpt(), repeated: game.repeated,
       ready: ['scene', 'write'].includes(phase) ? count(writers(), id => game.texts.get(id)?.ready) : null,
       picked: phase === 'pick' ? count(pickers(), picked) : null,
-      show: phase === 'premiere' ? showOf(game.versions[game.index]) : phase === 'replay' ? showOf(result.winners[0]) : null,
+      show: phase === 'premiere' ? showOf(game.versions[game.index]) : phase === 'replay' ? { ...showOf(result.winners[0]), tie: result.winners.length > 1 ? result.winners.map(({ number }) => number) : null } : null,
       versions: phase === 'vote' ? open().map(({ id, number, text }) => ({ id, number, text })) : null,
       voted: phase === 'vote' ? count(voters(), id => game.votes.has(id)) : null,
       result: null, final: null,
@@ -1240,6 +1246,7 @@ function createTextDub({ players, changed, gaps = GAPS, clips = SCENES }) {
       state.result = {
         reason: result.reason, votes: result.votes,
         winners: result.winners.map(version => ({ id: version.id, number: version.number, text: shownText(version), spare: version.spare, by: [...version.units].map(label) })),
+        score: alive().sort((a, b) => b.points - a.points).map(unit => ({ points: unit.points, ...label(unit) })),
       };
     }
     if (ENDING.includes(phase)) {
@@ -1267,12 +1274,12 @@ function createTextDub({ players, changed, gaps = GAPS, clips = SCENES }) {
     }
     if (phase === 'premiere') mine.remembered = Boolean(game.marks.get(id)?.has(game.versions[game.index].id));
     if (phase === 'vote') {
-      Object.assign(mine, { closed: open().filter(version => own(id, version)).map(version => version.id), vote: game.votes.get(id) ?? null,
+      Object.assign(mine, { closed: open().filter(version => own(id, version)).map(version => version.id), mine: open().find(version => wrote(id, version))?.id ?? null, vote: game.votes.get(id) ?? null,
         marks: open().filter(version => game.marks.get(id)?.has(version.id)).map(version => version.id) });
     }
     if (phase === 'author') {
       const version = game.versions.find(candidate => own(id, candidate));
-      Object.assign(mine, { line: version?.dropped ? null : version?.text ?? null, votes: version?.votes ?? 0, points: unit?.points ?? 0, won: game.result.winners.includes(version) });
+      Object.assign(mine, { line: version?.dropped ? null : version?.text ?? null, dropped: Boolean(version?.dropped), votes: version?.votes ?? 0, points: unit?.points ?? 0, mine: Boolean(version && wrote(id, version)), won: game.result.winners.includes(version) });
     }
     if (ENDING.includes(phase)) {
       const entry = game.places.find(place => place.unit === unit);
