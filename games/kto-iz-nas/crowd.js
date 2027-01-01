@@ -3,7 +3,7 @@ const { QUESTIONS } = require('./crowd-questions');
 
 // все секунды партии здесь, их поправит живой плейтест
 const SECONDS = {
-  answer: 20, ready: 2, drop: 2, second: 8, runnerUp: 3, leader: 1, points: 1,
+  answer: 20, ready: 2, drop: 2, second: 8, talk: 5, runnerUp: 3, leader: 1, points: 1,
   result: 6, more: 15, skip: 3, wait: 20, tick: 1, place: 3,
 };
 const ROUNDS = 7;
@@ -13,7 +13,6 @@ const PERCENTS = [30, 40, 50, 60, 70, 80, 90, 100];
 const POINTS = { kept: 100, changed: 50, percent: 50, riskWon: 200, riskLost: 100 };
 const BOARD = 3;
 const MAX_NAMES = 3;
-const UNNAMED = 2;
 const KEPT_ACTIONS = 64;
 
 const random = list => list[Math.floor(Math.random() * list.length)];
@@ -89,18 +88,32 @@ function createCrowd({ players, changed }) {
   const isReady = id => game.phase === 'second' ? game.second.has(id) : readySteps().every(name => game.picks[name].has(id));
   // все готовы: остаются две секунды на замену. обновление страницы тоже выглядит как уход,
   // поэтому вернувшемуся неготовому отдаём прежний срок
-  function presenceChanged() {
-    if (!game || !['answer', 'second'].includes(game.phase)) return;
+  function presenceChanged(leftId) {
+    if (!game) return;
+    forget(leftId);
+    if (!['answer', 'second'].includes(game.phase)) return;
     const left = game.endsAt - Date.now();
+    const pause = closingMs();
     if (game.closing) {
       if (!game.awaited.some(id => players.get(id)?.online && !isReady(id))) return;
       game.closing = false;
       arm(Math.max(0, game.fullEndsAt - Date.now()), game.next);
-    } else if (online().length && online().every(player => isReady(player.id)) && left > SECONDS.ready * 1000) {
+    } else if (online().length && online().every(player => isReady(player.id)) && left > pause) {
       game.closing = true;
       game.awaited = [...players.values()].filter(player => !player.online && !isReady(player.id)).map(player => player.id);
-      arm(SECONDS.ready * 1000, game.next);
+      arm(pause, game.next);
     }
+  }
+  // на спор вслух остаётся пять секунд от начала второго шанса, даже если все нажали сразу
+  function closingMs() {
+    const talkEndsAt = game.phase === 'second' ? game.fullEndsAt - (SECONDS.second - SECONDS.talk) * 1000 : 0;
+    return Math.max(SECONDS.ready * 1000, talkEndsAt - Date.now());
+  }
+  // вышедший может войти заново другим игроком, его прежний голос не должен остаться вторым
+  function forget(id) {
+    if (!id) return;
+    if (game.phase === 'answer') for (const picks of Object.values(game.picks)) picks.delete(id);
+    if (game.phase === 'result') game.surprise.delete(id);
   }
 
   function closeAnswers() {
@@ -290,10 +303,10 @@ function createCrowd({ players, changed }) {
     }),
   };
   const canName = id => game.picks.answer.has(id) && game.result.kind !== 'all';
-  // по названным нельзя вычислить ответы остальных
+  // участник знает свой голос и вычитает его, поэтому ответы неназванных должны различаться и без любого из них
   function namingIsSafe(id) {
-    const unnamed = [...game.picks.answer].filter(([other]) => other !== id && !game.names.some(person => person.id === other));
-    return game.names.length < MAX_NAMES && unnamed.length >= UNNAMED && new Set(unnamed.map(([, answer]) => answer)).size > 1;
+    const unnamed = [...game.picks.answer].filter(([other]) => other !== id && !game.names.some(person => person.id === other)).map(([, answer]) => answer);
+    return game.names.length < MAX_NAMES && unnamed.every((_, skipped) => new Set(unnamed.filter((_, index) => index !== skipped)).size > 1);
   }
 
   // опоздавшее нажатие ведущего не ошибка

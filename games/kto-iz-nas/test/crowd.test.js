@@ -134,14 +134,23 @@ test('everyone ready leaves two seconds to change, and a change does not restart
   assert.equal(game.state().phase, 'drop');
   game.until('second');
   for (const id of game.ids()) game.second(id, game.state().finalists[0]);
-  assert.equal(game.state().deadlineInMs, 2000);
-  game.tick(2);
+  // на спор остаётся пять секунд от начала фазы
+  assert.equal(game.state().deadlineInMs, 5000);
+  game.tick(4);
+  assert.equal(game.state().phase, 'second');
+  game.tick(1);
   assert.equal(game.state().phase, 'reveal');
+  game.nextRound();
+  game.answers([0, 0, 0, 1]);
+  game.until('second');
+  game.tick(4);
+  for (const id of game.ids()) game.second(id, game.state().finalists[0]);
+  assert.equal(game.state().deadlineInMs, 2000);
 });
 
 test('the phase does not wait for a player who left, and a reload gets the time back', t => {
   const game = setup(t, 6);
-  for (const id of ['p0', 'p1', 'p2', 'p3']) game.answers([0, 0, 1, 1], [0, 0, 0, 0], [50, 50, 50, 50]);
+  game.answers([0, 0, 1, 1], [0, 0, 0, 0], [50, 50, 50, 50]);
   game.pick('p4', 'answer', 2);
   game.leave('p4');
   assert.equal(game.state().deadlineInMs, 20000);
@@ -151,8 +160,25 @@ test('the phase does not wait for a player who left, and a reload gets the time 
   game.online('p5', true);
   assert.equal(game.state().deadlineInMs, 19000);
   game.until('result');
-  // ответ ушедшего остался
+  assert.deepEqual(game.state().result.counts, [2, 2, 0, 0]);
+});
+
+test('leaving takes the vote back, a closed phone keeps it', t => {
+  const game = setup(t, 5);
+  game.answers([0, 0, 1, 1, 2]);
+  for (let index = 0; index < 5; index++) {
+    game.join(`again${index}`);
+    game.pick(`again${index}`, 'answer', 3);
+    game.leave(`again${index}`);
+  }
+  game.online('p4', false);
+  game.until('drop');
+  game.leave('p0');
+  game.until('result');
   assert.deepEqual(game.state().result.counts, [2, 2, 1, 0]);
+  game.send('crowdSurprise', 'p1', { surprised: true });
+  game.leave('p1');
+  assert.equal(game.state().result.surprise.total, 0);
 });
 
 test('a late guest joins the current phase without moving its clock', t => {
@@ -390,14 +416,48 @@ test('the private question is silent and answers only in the result', t => {
   assert.equal(game.score('p0'), 0);
 });
 
-test('names appear only while they give nobody else away', t => {
+// перебор всех раскладов: после каждой просьбы назвать себя сверяем, что зритель и любой участник
+// знают о чужих ответах не больше, чем из одних чисел
+for (const count of [4, 5]) {
+  test(`names give nobody else away among ${count} players`, t => {
+    const worlds = Array.from({ length: 4 ** count }, (_, code) => Array.from({ length: count }, (_, index) => Math.floor(code / 4 ** index) % 4));
+    const tally = answers => [0, 1, 2, 3].map(option => answers.filter(answer => answer === option).length).join();
+    const byCounts = Map.groupBy(worlds, tally);
+    const answersOf = (known, who) => new Set(known.map(answers => answers[who])).size;
+    let shown = 0;
+    for (const world of worlds) {
+      const game = setup(t, count);
+      game.answers(world);
+      game.host('crowdAdvance');
+      game.until('result');
+      for (const id of game.ids()) {
+        game.send('crowdName', id, {});
+        const named = game.state().result.names.map(person => [Number(person.id.slice(1)), person.option]);
+        if (named.at(-1)?.[0] !== Number(id.slice(1))) continue;
+        shown += 1;
+        for (let viewer = -1; viewer < count; viewer++) {
+          const before = byCounts.get(tally(world)).filter(answers => viewer < 0 || answers[viewer] === world[viewer]);
+          const after = before.filter(answers => named.every(([who, option]) => answers[who] === option));
+          for (let who = 0; who < count; who++) {
+            if (who === viewer || named.some(([other]) => other === who)) continue;
+            assert.ok(answersOf(after, who) > 1 || answersOf(before, who) === 1, `${world} viewer ${viewer} learns ${who}`);
+          }
+        }
+      }
+      game.crowd.stop();
+      t.mock.timers.reset();
+    }
+    assert.ok(shown > 0);
+  });
+}
+
+test('a refused name is a private answer', t => {
   const game = setup(t, 4);
-  game.answers([0, 0, 1, 1]);
+  game.answers([0, 1, 2, 2]);
   game.until('result');
-  for (const id of game.ids()) assert.deepEqual(game.send('crowdName', id, {}), { ok: true });
-  // после p0 остались p1, p2, p3 с разными ответами; после p1 остались бы двое с одинаковыми, после p2 двое с разными
-  assert.deepEqual(game.state().result.names.map(({ id, option }) => [id, option]), [['p0', 0], ['p2', 1]]);
-  assert.deepEqual(game.ids().map(id => game.mine(id).naming), ['shown', 'full', 'shown', 'full']);
+  for (const id of ['p0', 'p2', 'p1']) assert.deepEqual(game.send('crowdName', id, {}), { ok: true });
+  assert.deepEqual(game.state().result.names.map(({ id, option }) => [id, option]), [['p2', 2]]);
+  assert.deepEqual(game.ids().map(id => game.mine(id).naming), ['full', 'full', 'shown', 'can']);
 });
 
 test('no more than three names fit', t => {
