@@ -160,7 +160,11 @@ function slips(word) {
 test('draw words forgive one slip in a long word', () => {
   for (const [id, guess] of [
     ['penguin-suitcase', 'пнигвин с чемоданом'], ['penguin-suitcase', 'пингвин с чимоданом'], ['penguin-suitcase', 'pengiun with a suitcase'],
-    ['cactus-scarf', 'кактс в шарфе'], ['camel-skates', 'верблют на коньках'], ['robot-flower', 'робот с цвитком'], ['beaver-chainsaw', 'бензопла ұстаған құндыз'],
+    ['cactus-scarf', 'кактс в шарфе'], ['camel-skates', 'верблют на коньках'], ['robot-flower', 'робот с цвитком'],
+    ['snail-rollers', 'улетка на роликах'], ['chicken-phone', 'куреца с телефоном'], ['dog-newspaper', 'сабака с газетой'], ['frog-glass', 'лигушка в стакане'],
+    ['cucumber-bed', 'агурец в кровати'], ['knight-vacuum', 'рыцер с пылесосом'], ['wolf-hammock', 'волк в гомаке'],
+    ['mushroom-shower', 'душтағі саңырауқұлақ'], ['cucumber-bed', 'төсектэ жатқан қияр'], ['fork-spoon', 'қасыкты құшақтаған шанышқы'],
+    ['beaver-chainsaw', 'бензопла ұстаған құндыз'],
   ]) assert.equal(check(CARDS.find(card => card.id === id), guess), 'correct', guess);
   for (const [id, guess] of [
     ['cat-printer', 'кто на принтере'], ['penguin-suitcase', 'пнигивн с чемоданом'], ['turtle-rocket', 'turtle with a locket'],
@@ -180,5 +184,41 @@ test('a slip in any language never lands on another card', () => {
   for (const [guess, own] of others) {
     const wrong = LOCALES.flatMap(locale => matches(guess, locale)).filter(card => card !== own);
     assert.deepEqual(wrong.map(card => card.id), [], guess);
+  }
+});
+
+// everyday words one or two letters away from a key
+const EVERYDAY = {
+  ru: `бабочка баланс банкет банка барабан барон башня будет буфет булочка великан великий вечерком волос волна газель глазет гребец гриф
+    деревня дешево забастовка земля каникулы какой камера картина картон карточка картридж каска кассета каскад кастрюля коллега колбаса колено колода
+    комод компот комик конверт копейка корица короткий корочка косточка костюм котлета красивый кровавый кролик куница курорт курок кусочек ложа лопата
+    малина маршрут машинист могильник молоко мотив моряк московский носилки обеим общим отнимать пальцы пастель персик песок печать пистолет плакат планета
+    пожар покорный порог поселок постепенно постулат принести причина признак привет провод пучок работа ракетка расчет рубин русский рысак рычать
+    сапфир свиток скрепка скрипит следами словом сложный соловей солонка солома собор стадион старание стена столица страсть струсить строка тарантул трактир траектория труба
+    улица улыбка ударом цилиндрик чайник черепица шагами шланг штаны шарлотка эскимос`,
+  en: `baking beaker bikini blush brook burner bushes candies chain chips cloak clown coach coffer coming copies copper crowd crowned facet fringe frying
+    globes glosses grasses groves hooker hover martial martin money pains panama pants places planes plant pointer printed rabbit racket roots scars
+    seating shade shakes shapes shares shear shock sinking sleeping slider slower spade spark speaker stakes states sticking straps suffer tablet tales touches trailer traitor wales weight`,
+  kk: `керек саған қарап тамақ қабат қайғы түркі қолға келесі қалаға күшін баланың балаға балалар суретті құнды тиімді қараған қарыз түрік тауып аллаға қайын
+    керемет қайың түскі түтін бағаның қастық атағы күдік сиқырлы қисық қантты қоңыз қақпаға қалтаға қаймақ бұқара салат аспан алматы шалғы маманы қарақат арадағы`,
+};
+
+test('words of the deck and everyday words never stand for another card', () => {
+  for (const locale of LOCALES) {
+    const own = CARDS.flatMap(card => [...card.text[locale].split(' '), ...card.keys.flatMap(key => key[locale]).join(' ').replaceAll('*', '').split(' ')]);
+    const words = new Set([...own, ...EVERYDAY[locale].split(/\s+/)].map(normalize));
+    for (const card of CARDS) {
+      const text = normalize(card.text[locale]).split(' ');
+      for (const index of text.keys()) {
+        if (matches(text.toSpliced(index, 1).join(' '), locale).includes(card)) continue;
+        for (const word of words) {
+          const exact = card.keys.some(key => key[locale].some(variant => variant.split(' ').some(part => {
+            const stem = normalize(part).trim();
+            return part.endsWith('*') ? word.startsWith(stem) : word === stem;
+          })));
+          if (!exact) assert.notEqual(check(card, text.with(index, word).join(' ')), 'correct', `${card.id}: ${text.with(index, word).join(' ')}`);
+        }
+      }
+    }
   }
 });
