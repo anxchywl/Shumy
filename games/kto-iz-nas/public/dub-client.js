@@ -113,6 +113,8 @@ window.Dub = (() => {
       resultPhone: 'Scene result', resultLead: 'The host chooses what comes next.', otherDevice: 'The game is open on another device or tab', otherDeviceLead: 'The one opened later is active. Continue there or reload this page.',
       playerLine: '{role} — {name}', captionLine: '{role} — caption',
     },
+    // запись голоса на казахский не переведена, название игры нужно и тексту
+    kk: { game: 'Қате дубляж' },
   };
 
   function strings(locale) {

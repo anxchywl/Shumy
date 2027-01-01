@@ -1,4 +1,5 @@
-GameModes.dub = (() => {
+// запись с микрофона, включается настройкой dubMic
+const DubVoiceHost = (() => {
   const tile = `
 <button class="game-tile" type="button" data-mode="dub" aria-pressed="false">
   <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true"><rect x="12" y="15" width="96" height="60" rx="8" fill="#f3be63" stroke="#30342f" stroke-width="3"/><path d="M25 59h35m-35 8h48" stroke="#30342f" stroke-width="3"/><circle cx="83" cy="43" r="13" fill="#ee9878" stroke="#30342f" stroke-width="3"/></svg>
@@ -250,3 +251,388 @@ GameModes.dub = (() => {
 
   return { tile, hostScreen, t: (language, key) => Dub.strings(language)(key), initHost: init, renderHost: render, primary };
 })();
+
+// дубляж текстом: игроки пишут на телефонах, этот экран показывает ролик и произносит реплики
+const DubTextHost = (() => {
+  const hostScreen = `
+<section class="screen dubline-screen" id="s-dubline">
+  <div class="dubline-top"><h1 id="dublineTitle"></h1><strong id="dublineClock" role="timer"></strong></div>
+  <div class="dubline-body">
+    <div class="dubline-show" id="dublineShow">
+      <div class="dubline-picture"><div id="dublineStage"></div></div>
+      <div class="dubline-side"><p id="dublineTask"></p><p id="dublineStatus" role="status"></p></div>
+      <p id="dublineCaption"><b></b> <span></span></p>
+    </div>
+    <ol id="dublineList" hidden></ol>
+    <div id="dublineWinner" hidden></div>
+    <div id="dublineFinal" hidden><div class="podium" id="dublinePodium" role="list"></div><p id="dublineRest"></p></div>
+    <div id="dublineChorus" hidden><p></p><strong></strong><small></small></div>
+  </div>
+  <div class="bar">
+    <button class="btn" id="dublineAgain"></button>
+    <button class="btn quiet" id="dublineDrop"></button>
+    <button class="btn quiet" id="dublineSound"></button>
+    <button class="btn quiet" id="dublineLeave"></button>
+    <strong id="dublineTogether" hidden></strong>
+  </div>
+</section>`;
+
+  const copy = {
+    ru: {
+      scene: 'Сцена {number} из {total}', version: 'Версия {number} из {total}', important: 'важным голосом', sleepy: 'сонным голосом',
+      onPhone: 'Пиши на телефоне', ready: 'Готово {count} из {total}', repeated: 'Сцены пошли по второму кругу',
+      picking: 'Команды выбирают', picked: 'Выбрали {count} из {total}', pickTask: 'Какая реплика пойдёт на экран?',
+      vote: 'Чья реплика лучше?', voted: 'Ответили {count} из {total}', dropWhich: 'Какую версию скрыть?',
+      replay: 'Победила версия {number}', together: 'Читаем вместе', quote: '«{text}»', won: 'Победа', tie: 'Ничья, победа общая', script: 'Победил сценарий', scriptBy: 'Запасная версия, без очков',
+      noVotes: 'Никто не голосовал', noChoice: 'Голосования не было', noLines: 'Сегодня говорил сценарий', hidden: 'Реплика скрыта',
+      team: 'Команда {number}', more: 'и ещё {count}', podium: 'Итоги дубляжа', end: 'Дубляж окончен', noPoints: 'Очков никто не набрал', place: 'место',
+      chorus: 'Читаем хором', again: 'Ещё партия', drop: 'Скрыть', dropOne: 'Скрыть версию', dropCancel: 'Не скрывать', mute: 'Звука нет', unmute: 'Включить голос', allow: 'Включить звук',
+      leave: 'В лобби', leaveSure: 'Выйти из партии?', paused: 'Нет связи с игрой', checkVoice: 'Проверить голос', checkText: 'Раз, два, три. Это говорит телевизор.',
+      noVoice: 'Голоса нет, читаем вместе', micOn: 'Микрофон: включён', micOff: 'Микрофон: выключен', start: 'Минимум игроков: {min}',
+      votes: { one: '{count} голос', few: '{count} голоса', many: '{count} голосов' }, points: { one: '{count} очко', few: '{count} очка', many: '{count} очков' },
+    },
+    en: {
+      scene: 'Scene {number} of {total}', version: 'Version {number} of {total}', important: 'in an important voice', sleepy: 'in a sleepy voice',
+      onPhone: 'Write on your phone', ready: 'Ready: {count} of {total}', repeated: 'Scenes are going round again',
+      picking: 'Teams are choosing', picked: 'Chosen: {count} of {total}', pickTask: 'Which line goes on screen?',
+      vote: 'Whose line is best?', voted: 'Answered: {count} of {total}', dropWhich: 'Which version to hide?',
+      replay: 'Version {number} wins', together: 'Read it together', quote: '“{text}”', won: 'Winner', tie: 'A tie, both win', script: 'The script wins', scriptBy: 'A spare line, no points',
+      noVotes: 'Nobody voted', noChoice: 'There was no vote', noLines: 'The script spoke today', hidden: 'The line is hidden',
+      team: 'Team {number}', more: 'and {count} more', podium: 'Dub results', end: 'That’s a wrap', noPoints: 'Nobody scored', place: 'place',
+      chorus: 'All together now', again: 'Play again', drop: 'Hide', dropOne: 'Hide a version', dropCancel: 'Keep them all', mute: 'No sound', unmute: 'Turn voice on', allow: 'Turn sound on',
+      leave: 'To lobby', leaveSure: 'Leave the party?', paused: 'Connection lost', checkVoice: 'Check the voice', checkText: 'One, two, three. This is your TV speaking.',
+      noVoice: 'No voice here, we read together', micOn: 'Microphone: on', micOff: 'Microphone: off', start: 'Minimum players: {min}',
+      votes: { one: '{count} vote', other: '{count} votes' }, points: { one: '{count} point', other: '{count} points' },
+    },
+    kk: {
+      scene: '{number}-көрініс, барлығы {total}', version: '{number}-нұсқа, барлығы {total}', important: 'маңызды дауыспен', sleepy: 'ұйқылы дауыспен',
+      onPhone: 'Телефоныңа жаз', ready: 'Дайын: {count}/{total}', repeated: 'Көріністер екінші айналымға кетті',
+      picking: 'Командалар таңдап жатыр', picked: 'Таңдады: {count}/{total}', pickTask: 'Экранға қай реплика шығады?',
+      vote: 'Кімнің репликасы жақсы?', voted: 'Жауап берді: {count}/{total}', dropWhich: 'Қай нұсқаны жасырамыз?',
+      replay: '{number}-нұсқа жеңді', together: 'Бірге оқимыз', quote: '«{text}»', won: 'Жеңіс', tie: 'Тең түсті, жеңіс ортақ', script: 'Сценарий жеңді', scriptBy: 'Қосалқы нұсқа, ұпайсыз',
+      noVotes: 'Ешкім дауыс бермеді', noChoice: 'Дауыс беру болмады', noLines: 'Бүгін сценарий сөйледі', hidden: 'Реплика жасырылды',
+      team: '{number}-команда', more: 'және тағы {count}', podium: 'Дубляж қорытындысы', end: 'Дубляж аяқталды', noPoints: 'Ешкім ұпай жинамады', place: 'орын',
+      chorus: 'Хормен оқимыз', again: 'Тағы ойнау', drop: 'Жасыру', dropOne: 'Нұсқаны жасыру', dropCancel: 'Жасырмау', mute: 'Дыбыс жоқ', unmute: 'Дауысты қосу', allow: 'Дыбысты қосу',
+      leave: 'Лоббиге', leaveSure: 'Ойыннан шығамыз ба?', paused: 'Байланыс жоқ', checkVoice: 'Дауысты тексеру', checkText: 'Бір, екі, үш. Сөйлеп тұрған теледидар.',
+      noVoice: 'Дауыс жоқ, бірге оқимыз', micOn: 'Микрофон: қосулы', micOff: 'Микрофон: өшірулі', start: 'Кемінде {min} ойыншы керек',
+      votes: { other: '{count} дауыс' }, points: { other: '{count} ұпай' },
+    },
+  };
+
+  const FINAL = ['podium', 'chorus', 'end'];
+  const CHARS_PER_MS = 0.014; // столько успевает обычный голос, дальше ускоряем до 1,2
+  let host, $, locale, stage;
+  let S = null; // снимок дубляжа, пока экран открыт
+  let key = '';
+  let origin = 0;
+  let deadline = 0;
+  let dropping = false;
+  let leaving = 0;
+  let voice = null;
+  let blocked = false; // браузер ждёт касания
+  let speech = null;
+  let said = '';
+  let held = '';
+
+  const t = (name, values = {}) => {
+    const plural = typeof copy[locale][name] === 'object' ? copy[locale][name][new Intl.PluralRules(locale).select(values.count)] ?? copy[locale][name].other : copy[locale][name];
+    return plural.replace(/\{(\w+)\}/g, (_, field) => values[field]);
+  };
+  const say = value => value?.[locale] ?? value?.ru ?? '';
+  const put = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+  const quiet = () => !voice || blocked || S?.silent;
+  const send = (action, body = {}) => host.api(action, { round: S.id, v: S.version, ...body });
+
+  // ---------- голос ----------
+  // только локальный голос нужного языка, текст игроков не уходит из комнаты
+  function findVoice() {
+    const all = window.speechSynthesis?.getVoices?.() ?? [];
+    const fits = all.filter(item => item.localService && item.lang.toLowerCase().split(/[-_]/)[0] === locale);
+    voice = fits.find(item => item.default) ?? fits[0] ?? null;
+  }
+  function hush() {
+    speech = null;
+    try { window.speechSynthesis?.cancel(); } catch {}
+  }
+  function speak(text, tone, roomMs, done) {
+    hush();
+    if (!voice) return;
+    const line = new SpeechSynthesisUtterance(text);
+    const current = { started: false };
+    Object.assign(line, { voice, lang: voice.lang, pitch: tone === 'sleepy' ? .6 : .95,
+      rate: Math.min(1.2, Math.max(tone === 'sleepy' ? .8 : 1, text.length / CHARS_PER_MS / roomMs)) });
+    const finish = () => {
+      if (speech !== current) return;
+      speech = null;
+      done?.();
+    };
+    line.onstart = () => { current.started = true; };
+    line.onend = finish;
+    line.onerror = event => {
+      if (event.error === 'not-allowed' && speech === current) {
+        blocked = true;
+        if (S) render();
+      }
+      finish();
+    };
+    speech = current;
+    // ссылка держит фразу живой: без неё chrome иногда теряет onend
+    current.line = line;
+    try { window.speechSynthesis.speak(line); } catch { finish(); }
+  }
+
+  // ---------- ролик ----------
+  const clipMs = () => S.scene.endMs - S.scene.gapMs;
+  function moment() {
+    const { scene, phase, show } = S;
+    const elapsed = performance.now() - origin;
+    const lead = show?.leadMs ?? scene.gapMs - scene.startMs;
+    const length = lead + clipMs();
+    const looping = ['scene', 'write', 'pick'].includes(phase);
+    const at = looping ? elapsed % (length + 1000) : elapsed;
+    return { elapsed, lead, length, at, position: Math.min(scene.endMs - 1, scene.gapMs - lead + at), playing: at < length };
+  }
+  function play() {
+    const { elapsed, lead, length, at, position, playing } = moment();
+    const { scene, phase, show } = S;
+    stage.showAt(position, playing);
+    const answering = at >= lead;
+    const caption = $('dublineCaption');
+    const text = !answering ? say(scene.line.text) : show ? show.text ?? t('hidden') : '…';
+    put(caption.firstChild, `${say(answering ? scene.gap.role : scene.line.role)}:`);
+    put(caption.lastChild, text);
+    caption.classList.toggle('is-answer', Boolean(show) && answering);
+    $('dublineTogether').hidden = !(show && quiet() && answering);
+    if (S.paused || quiet() || ['write', 'pick'].includes(phase) || elapsed > length + 5000) return;
+    const part = answering && show ? 'answer' : 'line';
+    const mark = `${key}:${part}`;
+    const since = part === 'answer' ? elapsed - lead : elapsed;
+    // страница, открытая посреди реплики, договаривать её не начинает
+    if (said !== mark && since < 700 && (part === 'answer' || lead > 1000)) {
+      said = mark;
+      const { version } = S;
+      if (part === 'line') speak(say(scene.line.text), 'important', lead);
+      else if (show.text) speak(show.text, show.tone, clipMs(), () => { if (held === key && S?.version === version) send('dubHold', { done: true }); });
+    }
+    if (part === 'answer' && speech?.started && elapsed >= length && held !== key) {
+      held = key;
+      send('dubHold');
+    }
+  }
+  function tick() {
+    requestAnimationFrame(tick);
+    if (!S) return;
+    put($('dublineClock'), S.deadlineInMs ? String(Math.max(0, Math.ceil((deadline - performance.now()) / 1000))) : '');
+    if (!$('dublineShow').hidden) play();
+  }
+
+  // ---------- экран ----------
+  function names(unit) {
+    const people = unit.people.map(({ name }) => name);
+    const shown = unit.team && people.length > 3 ? [...people.slice(0, 3), t('more', { count: people.length - 3 })] : people;
+    return unit.team ? `${t('team', { number: unit.team })}: ${shown.join(', ')}` : shown.join(', ');
+  }
+  const face = unit => unit.people[0]?.avatar ? `<span class="podium-avatar" aria-hidden="true">${AvatarArt.avatarSvg(unit.people[0].avatar)}</span>` : '';
+  const esc = value => String(value).replace(/[&<>"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]));
+  function fill(element, html) {
+    if (element.dataset.html === html) return;
+    element.dataset.html = html;
+    element.innerHTML = html;
+  }
+
+  function title() {
+    const { phase, show, number, total, result, teams } = S;
+    if (phase === 'premiere') return t('version', show) + (teams ? ` · ${t(show.tone)}` : '');
+    if (phase === 'pick') return t('picking');
+    if (phase === 'vote') return t(dropping ? 'dropWhich' : 'vote');
+    if (phase === 'replay') return t('replay', show);
+    if (phase === 'author') return result.reason ? t(result.reason) : result.winners.length > 1 ? t('tie') : t(result.winners[0].spare ? 'script' : 'won');
+    if (FINAL.includes(phase)) return t(phase);
+    return t('scene', { number, total });
+  }
+
+  function render() {
+    const { phase, scene } = S;
+    const section = $('s-dubline');
+    const showing = ['scene', 'write', 'pick', 'premiere', 'replay'].includes(phase);
+    section.dataset.phase = phase;
+    section.dataset.view = ['premiere', 'replay'].includes(phase) ? 'wide' : 'side';
+    put($('dublineTitle'), title());
+    $('dublineShow').hidden = !showing;
+    if (!showing) $('dublineTogether').hidden = true;
+    if (showing) stage.setScene({ ...scene, slots: [] });
+    put($('dublineTask'), phase === 'pick' ? t('pickTask') : say(scene.gap.task));
+    const progress = S.ready ? t('ready', S.ready) : S.picked ? t('picked', S.picked) : '';
+    const hint = phase === 'pick' ? '' : S.repeated && phase === 'scene' ? t('repeated') : t('onPhone');
+    fill($('dublineStatus'), `${hint ? `<span>${esc(hint)}</span>` : ''}<strong>${esc(progress)}</strong>`);
+
+    $('dublineList').hidden = phase !== 'vote';
+    if (phase === 'vote') {
+      $('dublineList').dataset.count = S.versions.length;
+      fill($('dublineList'), S.versions.map(({ id, number, text }) => {
+        const inside = `<b>${number}</b><span>${esc(text)}</span>`;
+        return `<li>${dropping ? `<button type="button" data-drop="${esc(id)}">${inside}</button>` : inside}</li>`;
+      }).join(''));
+    }
+
+    const winners = phase === 'author' ? S.result.winners : [];
+    $('dublineWinner').hidden = phase !== 'author';
+    $('dublineWinner').dataset.count = winners.length;
+    if (phase === 'author') {
+      fill($('dublineWinner'), winners.map(({ text, spare, by }) => `<article><strong>${text === null ? esc(t('hidden')) : esc(t('quote', { text }))}</strong>
+        <p>${by.length === 1 ? face(by[0]) : ''}<span>${esc(spare ? t('scriptBy') : by.map(names).join(', '))}</span></p></article>`).join('')
+        + (winners.length ? `<em>${esc(t('votes', { count: S.result.votes }))}</em>` : ''));
+    }
+
+    const podium = phase === 'podium' || phase === 'end';
+    $('dublineFinal').hidden = !podium;
+    if (podium) {
+      const { places } = S.final;
+      const top = places.filter(({ place }) => place).slice(0, 3);
+      const order = [1, 0, 2].filter(index => top[index]).map(index => top[index]);
+      $('dublinePodium').hidden = !top.length;
+      $('dublinePodium').dataset.count = top.length;
+      fill($('dublinePodium'), order.map(unit => `<div class="step place-${unit.place}" role="listitem"><div class="step-player">${face(unit)}
+        <strong>${esc(unit.team ? t('team', { number: unit.team }) : names(unit))}</strong><span>${esc(t('points', { count: unit.points }))}</span></div>
+        <div class="block"><span class="rank">${unit.place}</span><span class="rank-label">${esc(t('place'))}</span></div></div>`).join(''));
+      const rest = places.slice(top.length).map(unit => unit.team ? t('team', { number: unit.team }) : names(unit));
+      put($('dublineRest'), top.length ? rest.join(' · ') : t('noPoints'));
+    }
+    const { best } = S.final ?? {};
+    $('dublineChorus').hidden = phase !== 'chorus';
+    if (phase === 'chorus' && best) {
+      const [line, text, by] = $('dublineChorus').children;
+      put(line, `${say(best.line.role)}: ${say(best.line.text)}`);
+      put(text, best.text);
+      put(by, best.spare ? t('scriptBy') : best.by.map(names).join(', '));
+    }
+
+    $('dublineAgain').hidden = !FINAL.includes(phase);
+    const droppable = ['premiere', 'replay'].includes(phase) && S.show.text !== null;
+    $('dublineDrop').hidden = !droppable && phase !== 'vote';
+    put($('dublineDrop'), t(phase !== 'vote' ? 'drop' : dropping ? 'dropCancel' : 'dropOne'));
+    $('dublineSound').hidden = !voice || FINAL.includes(phase) || phase === 'vote' || phase === 'author';
+    put($('dublineSound'), t(blocked ? 'allow' : S.silent ? 'unmute' : 'mute'));
+    put($('dublineLeave'), t(leaving && !FINAL.includes(phase) ? 'leaveSure' : 'leave'));
+  }
+
+  function renderHost(state) {
+    const next = state.dub;
+    const nextKey = `${next.id}:${next.version}`;
+    renderLobby(state);
+    S = next;
+    if (key !== nextKey) {
+      key = nextKey;
+      origin = performance.now() - S.elapsedMs;
+      dropping = false;
+      hush();
+    }
+    deadline = performance.now() + S.deadlineInMs;
+    render();
+  }
+
+  // ---------- лобби ----------
+  function renderLobby(state) {
+    const open = state?.phase === 'lobby' && state.mode === 'dub';
+    $('dublineTools').hidden = !open;
+    if (!open) return;
+    put($('dublineCheck'), t('checkVoice'));
+    $('dublineCheck').hidden = state.dubMic || !voice;
+    put($('dublineNoVoice'), voice || state.dubMic ? '' : t('noVoice'));
+    put($('dublineMic'), t(state.dubMic ? 'micOn' : 'micOff'));
+    $('dublineMic').setAttribute('aria-pressed', String(state.dubMic));
+  }
+  // каркас зовёт это при каждой отрисовке чужого экрана, в том числе лобби
+  function leaveHost() {
+    if (S) {
+      hush();
+      stage.rest();
+      S = null;
+      key = '';
+    }
+    if (host) renderLobby(host.state());
+  }
+
+  function initHost(options) {
+    host = options;
+    ({ $, locale } = options);
+    if (!copy[locale]) locale = 'ru';
+    put($('dublineTogether'), t('together'));
+    stage = Dub.stage($('dublineStage'), locale);
+    document.querySelector('#s-lobby .host-tools').insertAdjacentHTML('afterbegin', `<div id="dublineTools" hidden>
+      <p id="dublineNoVoice"></p><button type="button" id="dublineCheck"></button><button type="button" id="dublineMic"></button></div>`);
+    findVoice();
+    window.speechSynthesis?.addEventListener?.('voiceschanged', () => {
+      findVoice();
+      if (S) render();
+      else renderLobby(host.state());
+    });
+    host.api('dubScreen', { lang: locale });
+    put($('dublineAgain'), t('again'));
+    $('dublineAgain').onclick = () => { if (S) send('dubAgain'); };
+    $('dublineDrop').onclick = () => {
+      if (!S) return;
+      if (S.phase !== 'vote') {
+        hush();
+        return send('dubDrop', { version: S.show.id });
+      }
+      dropping = !dropping;
+      render();
+    };
+    $('dublineList').onclick = event => {
+      const version = event.target.closest('[data-drop]')?.dataset.drop;
+      if (!version || !S) return;
+      dropping = false;
+      send('dubDrop', { version });
+      render();
+    };
+    $('dublineSound').onclick = () => {
+      if (!S) return;
+      if (blocked) {
+        blocked = false;
+        said = '';
+        return render();
+      }
+      if (!S.silent) hush();
+      host.api('dubScreen', { silent: !S.silent });
+    };
+    // выход из партии просит второе нажатие, итоги отпускают сразу
+    $('dublineLeave').onclick = () => {
+      if (!S) return;
+      if (leaving || FINAL.includes(S.phase)) {
+        clearTimeout(leaving);
+        leaving = 0;
+        return host.transition('lobby');
+      }
+      leaving = setTimeout(() => { leaving = 0; if (S) render(); }, 3000);
+      render();
+    };
+    $('dublineCheck').onclick = () => { blocked = false; speak(t('checkText'), 'important', 4000); };
+    $('dublineMic').onclick = () => host.api('settings', { dubMic: !host.state().dubMic });
+    window.addEventListener('pagehide', hush);
+    requestAnimationFrame(tick);
+  }
+
+  return { hostScreen, initHost, renderHost, leaveHost, primary: () => { if (S && FINAL.includes(S.phase)) send('dubAgain'); } };
+})();
+
+GameModes.dub = {
+  tile: DubVoiceHost.tile,
+  hostScreen: DubVoiceHost.hostScreen + DubTextHost.hostScreen,
+  t: DubVoiceHost.t,
+  screen: state => state.dub?.kind === 'text' ? 'dubline' : 'dub',
+  initHost(options) {
+    DubVoiceHost.initHost(options);
+    DubTextHost.initHost(options);
+  },
+  renderHost(state) {
+    if (state.dub?.kind === 'text') return DubTextHost.renderHost(state);
+    DubTextHost.leaveHost();
+    DubVoiceHost.renderHost(state);
+  },
+  leaveHost: DubTextHost.leaveHost,
+  primary() {
+    if (document.getElementById('s-dubline').classList.contains('on')) DubTextHost.primary();
+    else DubVoiceHost.primary();
+  },
+};

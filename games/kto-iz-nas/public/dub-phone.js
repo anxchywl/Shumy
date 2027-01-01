@@ -1,4 +1,5 @@
-GameModes.dub = (() => {
+// запись с микрофона, включается настройкой dubMic
+const DubVoicePhone = (() => {
   const phoneScreen = `
 <section id="dub" hidden>
   <div class="sketch-top"><span class="eyebrow" id="dubEyebrow"></span><span id="dubClock"></span></div>
@@ -537,3 +538,407 @@ GameModes.dub = (() => {
 
   return { phoneScreen, t: (language, key) => Dub.strings(language)(key), initPhone: init, renderPhone: render, leavePhone: () => { release(local); local = fresh(''); sound?.stop(); } };
 })();
+
+// дубляж текстом: телефон пишет реплику, выбирает за команду и голосует
+const DubTextPhone = (() => {
+  const phoneScreen = `
+<section id="dubline" hidden>
+  <p class="dubline-head"><span id="dublineStep"></span><span id="dublineClock" role="timer"></span></p>
+  <h1 id="dublineHeading"></h1>
+  <p id="dublineLead"></p>
+  <form id="dublineForm" hidden novalidate>
+    <textarea id="dublineText" maxlength="60" rows="2" autocomplete="off" enterkeyhint="done" aria-describedby="dublineCount"></textarea>
+    <p class="dubline-row"><span id="dublineNote" role="alert"></span><span id="dublineCount"></span></p>
+    <div class="dubline-actions"><button type="button" class="dubline-quiet" id="dublineHint"></button><button id="dublineReady"></button></div>
+  </form>
+  <div id="dublineOptions" hidden></div>
+  <div id="dublineTone" role="group" hidden></div>
+  <button type="button" id="dublineMark" hidden></button>
+  <p id="dublineTrouble" role="alert"></p>
+  <div id="dublineFace" aria-hidden="true" hidden></div>
+</section>`;
+
+  const copy = {
+    ru: {
+      scene: 'Сцена {number} из {total}', team: 'Команда {number}', asks: '{role}: «{line}»', field: 'Твоя реплика', hint: 'Подсказка', ready: 'Готово', edit: 'Исправить',
+      sent: 'Принято. Ждём остальных', saved: 'Успеешь исправить до конца времени',
+      pick: 'Выбери реплику команды', block: 'Не для ТВ', blockSure: 'Убрать?', tone: 'Каким голосом читать?', important: 'Важным', sleepy: 'Сонным', noPick: 'Команды выбирают', noPickLead: 'Тебе выбирать не из чего. Скоро премьера на ТВ.',
+      version: 'Версия {number} из {total}', watch: 'Смотри и слушай ТВ', remember: 'Запомнить', remembered: 'Отмечено', rememberNote: 'Отметка видна только тебе',
+      vote: 'Какая лучше?', own: 'твоя', marked: 'отметка', replay: 'Победитель на ТВ', replayLead: 'Смотрим ещё раз',
+      quote: '«{text}»', wonTitle: 'Твоя версия победила', lineTitle: 'Твоя версия', noLine: 'Твоей версии не было', watched: 'Автор на ТВ', gone: 'Реплика скрыта',
+      place: '{place}-е место', noPlace: 'Без очков', guest: 'Сыграешь в следующей партии', chorus: 'Читай вслух', inBest: 'Это твоя реплика', endLead: 'Ведущий решает, что дальше',
+      seat: 'Места заняты, ты голосуешь', seatLead: 'Скоро премьера на ТВ', paused: 'ТВ отключился', pausedLead: 'Продолжим, когда экран вернётся. Твой текст сохранён.',
+      other: 'Игра открыта в другом месте', otherLead: 'Продолжай там или обнови эту страницу', offline: 'Нет связи, пробуем ещё раз',
+      rude: 'Эту не покажем, напиши другую', empty: 'Напиши реплику', late: 'Этот шаг уже закончился', failed: 'Не получилось, попробуй ещё раз',
+      votes: { one: '{count} голос', few: '{count} голоса', many: '{count} голосов' }, points: { one: 'Всего {count} очко', few: 'Всего {count} очка', many: 'Всего {count} очков' },
+    },
+    en: {
+      scene: 'Scene {number} of {total}', team: 'Team {number}', asks: '{role}: “{line}”', field: 'Your line', hint: 'Hint', ready: 'Done', edit: 'Edit',
+      sent: 'Got it. Waiting for the others', saved: 'You can still change it until time is up',
+      pick: 'Pick your team’s line', block: 'Not for TV', blockSure: 'Remove?', tone: 'Which voice reads it?', important: 'Important', sleepy: 'Sleepy', noPick: 'Teams are choosing', noPickLead: 'Nothing for you to pick. The premiere is coming up on TV.',
+      version: 'Version {number} of {total}', watch: 'Watch and listen to the TV', remember: 'Remember this', remembered: 'Remembered', rememberNote: 'Only you can see this mark',
+      vote: 'Which is best?', own: 'yours', marked: 'marked', replay: 'The winner is on TV', replayLead: 'Watching it again',
+      quote: '“{text}”', wonTitle: 'Your version wins', lineTitle: 'Your version', noLine: 'You had no version', watched: 'The author is on TV', gone: 'The line is hidden',
+      place: 'Place {place}', noPlace: 'No points', guest: 'You play in the next party', chorus: 'Read it aloud', inBest: 'This line is yours', endLead: 'The host decides what’s next',
+      seat: 'Seats are taken, you vote', seatLead: 'The premiere is coming up on TV', paused: 'The TV went offline', pausedLead: 'We continue when the screen is back. Your text is saved.',
+      other: 'The game is open elsewhere', otherLead: 'Continue there or reload this page', offline: 'No connection, trying again',
+      rude: 'We won’t show this one, write another', empty: 'Write a line', late: 'This step is already over', failed: 'That didn’t work, try again',
+      votes: { one: '{count} vote', other: '{count} votes' }, points: { one: '{count} point in total', other: '{count} points in total' },
+    },
+    kk: {
+      scene: '{number}-көрініс, барлығы {total}', team: '{number}-команда', asks: '{role}: «{line}»', field: 'Сенің репликаң', hint: 'Көмек', ready: 'Дайын', edit: 'Түзету',
+      sent: 'Қабылданды. Қалғандарды күтеміз', saved: 'Уақыт біткенше түзетуге болады',
+      pick: 'Команда репликасын таңда', block: 'ТВ-ға емес', blockSure: 'Алып тастау?', tone: 'Қандай дауыспен оқимыз?', important: 'Маңызды', sleepy: 'Ұйқылы', noPick: 'Командалар таңдап жатыр', noPickLead: 'Саған таңдайтын реплика жоқ. Премьера жақында ТВ-да.',
+      version: '{number}-нұсқа, барлығы {total}', watch: 'ТВ-ны көріп, тыңда', remember: 'Есте сақтау', remembered: 'Есте сақталды', rememberNote: 'Белгіні тек сен көресің',
+      vote: 'Қайсысы жақсы?', own: 'сенікі', marked: 'белгі', replay: 'Жеңімпаз ТВ-да', replayLead: 'Тағы бір рет көреміз',
+      quote: '«{text}»', wonTitle: 'Сенің нұсқаң жеңді', lineTitle: 'Сенің нұсқаң', noLine: 'Сенің нұсқаң болмады', watched: 'Авторы ТВ-да', gone: 'Реплика жасырылды',
+      place: '{place}-орын', noPlace: 'Ұпайсыз', guest: 'Келесі ойында ойнайсың', chorus: 'Дауыстап оқы', inBest: 'Бұл сенің репликаң', endLead: 'Әрі қарай не болатынын жүргізуші шешеді',
+      seat: 'Орын толды, сен дауыс бересің', seatLead: 'Премьера жақында ТВ-да', paused: 'ТВ өшіп қалды', pausedLead: 'Экран оралғанда жалғастырамыз. Мәтінің сақталды.',
+      other: 'Ойын басқа жерде ашық', otherLead: 'Сонда жалғастыр немесе бетті жаңарт', offline: 'Байланыс жоқ, қайта көреміз',
+      rude: 'Мұны көрсетпейміз, басқасын жаз', empty: 'Реплика жаз', late: 'Бұл қадам аяқталды', failed: 'Болмады, қайтадан көр',
+      votes: { other: '{count} дауыс' }, points: { other: 'Барлығы {count} ұпай' },
+    },
+  };
+
+  const LINE_MAX = 60;
+  const TAP_GUARD_MS = 400;
+  const DRAFT_MS = 350;
+  let $, room, pid, locale;
+  let state = null;
+  let connected = false;
+  let view = ''; // экран, на котором уже можно нажимать
+  let guard = 0;
+  let deadline = 0;
+  let scene = '';
+  let draft = null; // { text, ready } как видит человек, acked как видит сервер
+  let acked = null;
+  let sending = false;
+  let timer = 0;
+  let hintIndex = 0;
+  let local = {}; // нажатое, но ещё не подтверждённое снимком
+  let sure = '';
+  let sureTimer = 0;
+
+  const t = (name, values = {}) => {
+    const entry = copy[locale][name];
+    const text = typeof entry === 'object' ? entry[new Intl.PluralRules(locale).select(values.count)] ?? entry.other : entry;
+    return text.replace(/\{(\w+)\}/g, (_, field) => values[field]);
+  };
+  const say = value => value?.[locale] ?? value?.ru ?? '';
+  const put = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+  const show = (element, text) => { element.hidden = !text; put(element, text ?? ''); };
+  const writing = () => state?.dubMine?.seated && ['scene', 'write'].includes(state.dub?.phase);
+  const plain = text => text.normalize('NFKC').toLowerCase().replaceAll('ё', 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const empty = text => !/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(text) || (state.dubMine.hints ?? []).some(hint => plain(say(hint)) === plain(text) && plain(text));
+
+  async function act(action, body) {
+    const { id: round, version: v } = state.dub;
+    try {
+      const response = await fetch('./api/' + action, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(6000),
+        body: JSON.stringify({ room, pid, round, v, ...body }),
+      });
+      return await response.json();
+    } catch {
+      return { error: 'offline', code: 'offline' };
+    }
+  }
+
+  // ---------- черновик ----------
+  // один запрос за раз, следующий уносит самое свежее: старый текст не перезапишет новый
+  async function sync() {
+    clearTimeout(timer);
+    timer = 0;
+    if (sending || !writing() || !draft || (draft.text === acked.text && draft.ready === acked.ready)) return;
+    const sent = { ...draft };
+    const mine = scene;
+    sending = true;
+    const result = await act('dubWrite', sent);
+    sending = false;
+    if (scene !== mine || !draft) return sync();
+    if (result.ok) {
+      acked = sent;
+      trouble('');
+    } else if (['rude', 'empty'].includes(result.code)) {
+      acked = { text: sent.text, ready: false };
+      if (draft.text === sent.text) {
+        draft.ready = false;
+        put($('dublineNote'), t(result.code));
+      }
+      paint();
+      $('dublineText').focus();
+    } else {
+      if (result.code === 'offline') trouble('offline');
+      timer = setTimeout(sync, 1000);
+      return;
+    }
+    paint();
+    if (!timer) sync();
+  }
+  function typed() {
+    draft.text = $('dublineText').value;
+    put($('dublineNote'), '');
+    paint();
+    clearTimeout(timer);
+    timer = setTimeout(sync, DRAFT_MS);
+  }
+  function ready(event) {
+    event.preventDefault();
+    if (guard || !writing() || !draft) return;
+    if (!draft.ready && empty(draft.text)) return;
+    draft.ready = !draft.ready;
+    put($('dublineNote'), '');
+    paint();
+    if (!draft.ready) $('dublineText').focus();
+    else $('dublineText').blur();
+    // двойное касание не должно тут же вернуть правку
+    settle();
+    sync();
+  }
+  function useHint() {
+    if (guard || !draft || draft.ready) return;
+    const { hints } = state.dubMine;
+    $('dublineText').value = say(hints[hintIndex++ % hints.length]).replace(/…$/, ' ').slice(0, LINE_MAX);
+    typed();
+    $('dublineText').focus();
+  }
+
+  // ---------- касания ----------
+  function trouble(name) { put($('dublineTrouble'), name && t(name)); }
+  function settle() {
+    clearTimeout(guard);
+    guard = setTimeout(() => { guard = 0; paint(); }, TAP_GUARD_MS);
+  }
+  async function tap(field, value, action, body) {
+    if (guard || !connected) return;
+    const at = view;
+    const before = local[field];
+    local[field] = value;
+    trouble('');
+    paint();
+    const result = await act(action, body);
+    if (view !== at || result.ok) return;
+    if (local[field] === value) local[field] = before;
+    trouble(copy[locale][result.code] && result.code !== 'choice' ? result.code : 'failed');
+    paint();
+  }
+  function choose(event) {
+    const button = event.target.closest('button');
+    if (!button || guard || button.disabled) return;
+    const { pick, block, tone, version } = button.dataset;
+    if (pick) tap('choice', pick, 'dubPick', { line: pick });
+    else if (tone) tap('tone', tone, 'dubPick', { tone });
+    else if (version) tap('vote', version, 'dubChoose', { version });
+    else if (block && sure !== block) {
+      sure = block;
+      clearTimeout(sureTimer);
+      sureTimer = setTimeout(() => { sure = ''; paint(); }, 3000);
+      settle();
+      paint();
+    } else if (block) {
+      sure = '';
+      tap('blocked', block, 'dubPick', { block });
+    }
+  }
+  function remember() {
+    if (guard || state?.dub?.phase !== 'premiere') return;
+    const on = !(local.mark ?? state.dubMine.remembered);
+    tap('mark', on, 'dubRemember', { version: state.dub.show.id, on });
+    settle();
+  }
+
+  // ---------- экран ----------
+  function button(text, data, { pressed, disabled, note, number, quiet } = {}) {
+    const element = document.createElement('button');
+    element.type = 'button';
+    Object.assign(element.dataset, data);
+    if (pressed !== undefined) element.setAttribute('aria-pressed', String(pressed));
+    element.disabled = Boolean(disabled || guard || !connected);
+    if (quiet) element.className = 'dubline-quiet';
+    if (number) element.append(Object.assign(document.createElement('b'), { textContent: number }));
+    const label = Object.assign(document.createElement('span'), { textContent: text });
+    if (note) label.append(' ', Object.assign(document.createElement('small'), { textContent: note }));
+    element.append(label);
+    return element;
+  }
+  function list(element, items) {
+    const active = element.contains(document.activeElement) ? [...element.querySelectorAll('button')].indexOf(document.activeElement) : -1;
+    const shape = items.map(item => item.outerHTML).join('');
+    if (element.dataset.shape === shape) return;
+    element.dataset.shape = shape;
+    element.replaceChildren(...items);
+    if (active >= 0) element.querySelectorAll('button')[active]?.focus();
+  }
+
+  function screen() {
+    const { dub, dubMine: mine } = state;
+    const { phase } = dub;
+    if (state.selfActive === false) return { name: 'other', heading: t('other'), lead: t('otherLead') };
+    if (dub.paused) return { name: 'paused', heading: t('paused'), lead: t('pausedLead') };
+    if (['scene', 'write'].includes(phase)) {
+      if (!mine.seated) return { name: 'seat', heading: t('seat'), lead: t('seatLead') };
+      return { name: 'write', form: true, heading: say(dub.scene.gap.task), lead: draft?.ready ? t('sent') : t('asks', { role: say(dub.scene.line.role), line: say(dub.scene.line.text) }) };
+    }
+    if (phase === 'pick') return mine.options.length ? { name: 'pick', heading: t('pick') } : { name: 'nopick', heading: t('noPick'), lead: t('noPickLead') };
+    if (phase === 'premiere') return { name: 'premiere', heading: t('version', dub.show), lead: t('watch'), mark: true };
+    if (phase === 'vote') return { name: 'vote', heading: t('vote') };
+    if (phase === 'replay') return { name: 'replay', heading: t('replay'), lead: t('replayLead') };
+    if (phase === 'author') {
+      if (!mine.seated) return { name: 'author', heading: t('watched') };
+      const voted = mine.line === null ? '' : `${t('quote', { text: mine.line })}\n${t('votes', { count: mine.votes })}. `;
+      return { name: 'author', heading: t(mine.won ? 'wonTitle' : mine.line === null ? 'noLine' : 'lineTitle'), lead: voted + t('points', { count: mine.points }) };
+    }
+    if (phase === 'chorus') return { name: 'chorus', big: true, heading: dub.final.best?.text ?? '', lead: t(mine.inBest ? 'inBest' : 'chorus') };
+    return { name: 'final', heading: mine.place ? t('place', mine) : t(mine.seated ? 'noPlace' : 'guest'), lead: `${mine.place ? `${t('points', { count: mine.points })}. ` : ''}${t('endLead')}` };
+  }
+
+  function paint() {
+    if (!state?.dub || !state.dubMine) return;
+    const { dub, dubMine: mine } = state;
+    const now = screen();
+    const nextView = `${dub.id}:${dub.number}:${now.name}:${['write', 'paused'].includes(now.name) ? '' : dub.version}`;
+    if (view !== nextView) {
+      view = nextView;
+      local = {};
+      sure = '';
+      trouble('');
+      settle();
+      scrollTo(0, 0);
+    }
+    const section = $('dubline');
+    section.dataset.view = now.name;
+    const me = state.players.find(({ id }) => id === state.selfId);
+    $('dublineFace').hidden = !me || !['seat', 'nopick', 'replay', 'author', 'final', 'paused', 'other'].includes(now.name);
+    if (me && $('dublineFace').dataset.owner !== me.id) {
+      $('dublineFace').dataset.owner = me.id;
+      $('dublineFace').innerHTML = AvatarArt.avatarSvg(me.avatar);
+    }
+    put($('dublineStep'), ['final', 'chorus'].includes(now.name) ? '' : mine.team ? `${t('scene', dub)} · ${t('team', mine.team)}` : t('scene', dub));
+    put($('dublineHeading'), now.heading);
+    show($('dublineLead'), now.lead);
+
+    $('dublineForm').hidden = !now.form;
+    if (now.form) {
+      const field = $('dublineText');
+      field.setAttribute('aria-label', t('field'));
+      if (field.value !== draft.text) field.value = draft.text;
+      field.readOnly = draft.ready;
+      put($('dublineCount'), draft.ready ? t('saved') : `${draft.text.length}/${LINE_MAX}`);
+      put($('dublineHint'), t('hint'));
+      $('dublineHint').hidden = draft.ready;
+      put($('dublineReady'), t(draft.ready ? 'edit' : 'ready'));
+      $('dublineReady').classList.toggle('dubline-quiet', draft.ready);
+      $('dublineReady').disabled = Boolean(guard) || (!draft.ready && empty(draft.text));
+    }
+
+    const picking = now.name === 'pick';
+    $('dublineOptions').hidden = !picking && now.name !== 'vote';
+    if (picking) {
+      const choice = local.choice ?? mine.choice;
+      list($('dublineOptions'), mine.options.filter(({ id }) => id !== local.blocked).map(({ id, text }) => {
+        const row = document.createElement('div');
+        row.append(button(text, { pick: id }, { pressed: choice === id }), button(t(sure === id ? 'blockSure' : 'block'), { block: id }, { quiet: true }));
+        return row;
+      }));
+    } else if (now.name === 'vote') {
+      const vote = local.vote ?? mine.vote;
+      $('dublineOptions').dataset.count = dub.versions.length;
+      list($('dublineOptions'), dub.versions.map(({ id, number, text }) => {
+        const own = mine.closed.includes(id);
+        const marked = mine.marks.includes(id);
+        const item = button(text, { version: id }, { number, pressed: vote === id, disabled: own, note: own ? t('own') : marked ? t('marked') : '' });
+        item.classList.toggle('is-marked', marked);
+        return item;
+      }));
+    }
+    $('dublineTone').hidden = !picking;
+    if (picking) {
+      const tone = local.tone ?? mine.tone;
+      const label = Object.assign(document.createElement('p'), { textContent: t('tone') });
+      $('dublineTone').setAttribute('aria-label', t('tone'));
+      list($('dublineTone'), [label, ...['important', 'sleepy'].map(name => button(t(name), { tone: name }, { pressed: tone === name }))]);
+    }
+    $('dublineMark').hidden = !now.mark;
+    if (now.mark) {
+      const on = local.mark ?? mine.remembered;
+      put($('dublineMark'), t(on ? 'remembered' : 'remember'));
+      $('dublineMark').setAttribute('aria-pressed', String(on));
+      $('dublineMark').disabled = Boolean(guard) || !connected;
+      if (!$('dublineTrouble').textContent) put($('dublineTrouble'), t('rememberNote'));
+    }
+    $('dublineTrouble').classList.toggle('is-calm', Boolean(now.mark) && $('dublineTrouble').textContent === t('rememberNote'));
+  }
+
+  function renderPhone(next, isConnected) {
+    state = next;
+    connected = isConnected;
+    const { dub, dubMine: mine } = state;
+    if (!dub || !mine) return;
+    deadline = performance.now() + dub.deadlineInMs;
+    const nextScene = `${dub.id}:${dub.number}`;
+    if (writing() && (scene !== nextScene || !draft)) {
+      scene = nextScene;
+      hintIndex = 0;
+      draft = { text: mine.text, ready: mine.ready };
+      put($('dublineNote'), '');
+      acked = { ...draft };
+    } else if (!writing()) draft = null;
+    else if (!sending && !timer) {
+      acked = { text: mine.text, ready: mine.ready };
+      if (connected) sync();
+    }
+    paint();
+  }
+
+  function tick() {
+    const dub = state?.dub;
+    if (!dub) return;
+    put($('dublineClock'), dub.deadlineInMs && dub.phase !== 'premiere' ? String(Math.max(0, Math.ceil((deadline - performance.now()) / 1000))) : '');
+  }
+
+  function leavePhone() {
+    clearTimeout(timer);
+    clearTimeout(guard);
+    clearTimeout(sureTimer);
+    timer = guard = 0;
+    state = null;
+    draft = null;
+    scene = view = sure = '';
+  }
+
+  function initPhone(options) {
+    ({ $, room, pid, locale } = options);
+    if (!copy[locale]) locale = 'ru';
+    $('dublineForm').onsubmit = ready;
+    $('dublineText').oninput = typed;
+    $('dublineText').onkeydown = event => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      if (!draft?.ready) ready(event);
+    };
+    $('dublineHint').onclick = useHint;
+    $('dublineOptions').onclick = $('dublineTone').onclick = choose;
+    $('dublineMark').onclick = remember;
+    setInterval(tick, 250);
+  }
+
+  return { phoneScreen, initPhone, renderPhone, leavePhone };
+})();
+
+GameModes.dub = {
+  phoneScreen: DubVoicePhone.phoneScreen + DubTextPhone.phoneScreen,
+  t: DubVoicePhone.t,
+  screen: state => state.dub?.kind === 'text' ? 'dubline' : 'dub',
+  initPhone(options) {
+    DubVoicePhone.initPhone(options);
+    DubTextPhone.initPhone(options);
+  },
+  renderPhone(state, connected) {
+    if (state.dub?.kind === 'text') return DubTextPhone.renderPhone(state, connected);
+    DubVoicePhone.renderPhone(state, connected);
+  },
+  leavePhone() {
+    DubVoicePhone.leavePhone();
+    DubTextPhone.leavePhone();
+  },
+};
