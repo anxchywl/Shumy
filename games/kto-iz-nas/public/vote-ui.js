@@ -51,6 +51,7 @@ GameModes.vote = (() => {
   <p id="voteAsk" hidden></p>
   <div id="voteAnswers" hidden><button type="button" data-answer="true"></button><button type="button" data-answer="false"></button></div>
   <button type="button" id="voteSwap" hidden></button>
+  <button type="button" id="voteExcuse" hidden></button>
   <p id="voteNote" hidden></p>
   <button type="button" class="vote-only" id="voteOnlyGame" hidden></button>
   <p id="voteFeedback" role="alert"></p>
@@ -64,18 +65,18 @@ GameModes.vote = (() => {
       chose: 'Компания выбрала…', one: 'Компания выбрала', two: 'Голоса поровну', split: 'Компания не договорилась', splitText: 'Голоса разошлись, имён не будет',
       skip: 'Пропускаем', skipText: 'Ответили меньше четырёх', heroTurn: 'Слово за героем', heroesTurn: 'Слово за героями', admit: 'Признаю', protest: 'Протестую', silent: 'Без ответа',
       wait: 'Ждём игроков', waitMore: 'Позови ещё {missing}', voteNames: 'Почти все только голосуют. Нужны три имени',
-      final: 'Лучше всех знает компанию', deeds: 'Кого и за что выбирали', noPodium: 'Сегодня без подиума', admitted: 'Признание', more: 'и ещё {count}', place: 'место',
+      final: 'Лучше всех знает компанию', deeds: 'Кого и за что выбирали', noPodium: 'Сегодня без подиума', admitted: 'Признание', more: 'и ещё {count}', rank: '{place}', place: 'место',
       toVote: 'К голосованию', close: 'Закрыть голоса', next: 'Дальше', showAll: 'Показать всех', finish: 'Завершить', again: 'Ещё раунд', lobby: 'В лобби', other: 'Другая игра',
       deck: 'Вопросы', work: 'Работа', friends: 'Друзья 18+', friendsNote: 'Сначала 14 вопросов 18+, дальше пойдут вопросы из «Работы»', qr: 'QR-код для входа',
       swap: 'Заменить вопрос', swapsLeft: 'Осталось замен: {count}. Никто не узнает, кто нажал', noSwaps: 'Замены кончились, можно не голосовать', lastSwap: 'Этот вопрос остаётся, скоро голосуем',
-      pick: 'Кого выберут чаще?', you: 'ты', resting: 'Ты отдыхаешь, в этом раунде тебя не выберут', accepted: 'Голос принят', secret: 'Никто не узнает, за кого',
-      askDeal: 'Компания договорится?', askReply: '{name}: что скажет?', askBoth: 'Оба признаются?', yes: 'Да', no: 'Нет', guessed: 'Прогноз принят',
-      excuse: 'Придумай оправдание, вдруг выберут тебя', argue: 'Спорь вслух', look: 'Смотри на экран', yourTurn: 'Выбрали тебя', yourAnswer: 'Что скажешь?', answerSaved: 'Ответ принят',
-      hit: 'Угадано', miss: 'Мимо', none: 'Без очков', hitText: 'Плюс очко', missText: 'Компания думает иначе', noVote: 'Голоса не было',
+      pick: 'Кого выберут чаще?', you: 'ты', resting: 'Ты отдыхаешь, в этом раунде тебя не выберут', accepted: 'Голос принят', sendingVote: 'Отправляем голос', sending: 'Отправляем ответ', secret: 'Никто не узнает, за кого',
+      askDeal: 'Компания договорится?', askReply: '{name}: что скажет?', askBoth: 'Оба признаются?', willAdmit: 'Признает', willProtest: 'Запротестует', yes: 'Да', no: 'Нет', guessed: 'Прогноз принят',
+      excuseLead: 'Отговорка, вдруг выберут тебя', excuseFriend: 'Подскажи отговорку тому, кого выберут', moreExcuses: 'Другая отговорка', argue: 'Спорь вслух', look: 'Смотри на экран', yourTurn: 'Выбрали тебя', yourAnswer: 'Что скажешь?', answerSaved: 'Ответ принят',
+      hit: 'Угадано', miss: 'Мимо', none: 'Без очков', hitText: 'Плюс очко', tieText: 'Голоса поровну, очков нет', missText: 'Компания думает иначе', noVote: 'Голоса не было',
       dealHit: 'Прогноз про компанию сбылся', dealMiss: 'Прогноз про компанию не сбылся', replyHit: 'Ответ героя угадан', replyMiss: 'Герой удивил',
       late: 'Ты в игре', lateText: 'Следующий вопрос уже с тобой', waitText: 'Продолжим, как только хватит людей', waitNames: 'Мало имён. Разреши себя выбирать',
-      yourPlace: 'Твоё место: {place}', score: 'Очков: {score}', noPlace: 'Сегодня без места', noPlaceText: 'Компания полна сюрпризов', fewRounds: 'Для мест набралось мало раундов', justCame: 'Следующая партия с начала твоя', deed: 'Компания о тебе', deedAdmitted: 'Твоё признание',
-      only: 'Только голосую', onlyOff: 'Сейчас тебя могут выбрать', onlyOn: 'Тебя нет среди имён', onlyLater: 'Со следующего раунда',
+      yourPlace: 'Твоё место: {place}', score: 'Очков: {score}', noPlace: 'Сегодня без места', noPlaceText: 'Компания полна сюрпризов', noPlaces: 'Кого и за что выбирали, смотри на экране', justCame: 'Следующая партия с начала твоя', deed: 'Компания о тебе', deedAdmitted: 'Твоё признание',
+      only: 'Только голосую', onlyOff: 'Сейчас тебя могут выбрать', onlyOn: 'Тебя нет среди имён', outNext: 'Нажми, и со следующего раунда тебя не выберут', outAlready: 'В следующих раундах тебя не выберут',
       offline: 'Нет связи. Отправим, когда вернётся', tooLate: 'Голос не успел дойти', lost: 'Нет связи с сервером',
     },
     en: {
@@ -84,18 +85,18 @@ GameModes.vote = (() => {
       chose: 'The group picked…', one: 'The group picked', two: 'It’s a tie', split: 'The group couldn’t agree', splitText: 'The votes are all over the place, so no names',
       skip: 'Skipping this one', skipText: 'Fewer than four people voted', heroTurn: 'Over to the star', heroesTurn: 'Over to the stars', admit: 'Guilty', protest: 'Objection', silent: 'No comment',
       wait: 'Waiting for players', waitMore: 'Invite {missing} more', voteNames: 'Almost everyone is only voting. Three names are needed',
-      final: 'Knows the group best', deeds: 'Who got picked for what', noPodium: 'No podium today', admitted: 'Guilty', more: 'and {count} more', place: 'place',
+      final: 'Knows the group best', deeds: 'Who got picked for what', noPodium: 'No podium today', admitted: 'Guilty', more: 'and {count} more', rank: '{nth}', place: 'place',
       toVote: 'Start voting', close: 'Close voting', next: 'Next', showAll: 'Show everyone', finish: 'Finish', again: 'Play again', lobby: 'Back to lobby', other: 'Another game',
       deck: 'Questions', work: 'Work', friends: 'Friends 18+', friendsNote: '14 questions for 18+ come first, then questions from Work', qr: 'QR code to join',
       swap: 'Swap question', swapsLeft: 'Swaps left: {count}. Nobody will know it was you', noSwaps: 'No swaps left. You can skip the vote', lastSwap: 'This question stays. Voting is next',
-      pick: 'Who will get the most votes?', you: 'you', resting: 'You’re resting. Nobody can pick you this round', accepted: 'Vote saved', secret: 'Nobody will know who you picked',
-      askDeal: 'Will the group agree?', askReply: '{name}: guilty or not?', askBoth: 'Will both plead guilty?', yes: 'Yes', no: 'No', guessed: 'Prediction saved',
-      excuse: 'Think of an excuse in case it’s you', argue: 'Argue out loud', look: 'Look at the big screen', yourTurn: 'They picked you', yourAnswer: 'How do you plead?', answerSaved: 'Answer saved',
-      hit: 'Spot on', miss: 'Missed', none: 'No points', hitText: 'One more point', missText: 'The group sees it differently', noVote: 'You didn’t vote',
+      pick: 'Who will get the most votes?', you: 'you', resting: 'You’re resting. Nobody can pick you this round', accepted: 'Vote saved', sendingVote: 'Sending your vote', sending: 'Sending your answer', secret: 'Nobody will know who you picked',
+      askDeal: 'Will the group agree?', askReply: '{name}: guilty or not?', askBoth: 'Will both plead guilty?', willAdmit: 'Will admit it', willProtest: 'Will object', yes: 'Yes', no: 'No', guessed: 'Prediction saved',
+      excuseLead: 'An excuse, in case they pick you', excuseFriend: 'Lend an excuse to whoever gets picked', moreExcuses: 'Another excuse', argue: 'Argue out loud', look: 'Look at the big screen', yourTurn: 'They picked you', yourAnswer: 'How do you plead?', answerSaved: 'Answer saved',
+      hit: 'Spot on', miss: 'Missed', none: 'No points', hitText: 'One more point', tieText: 'It’s a tie, so no points', missText: 'The group sees it differently', noVote: 'You didn’t vote',
       dealHit: 'You read the group right', dealMiss: 'The group surprised you', replyHit: 'You called the reply', replyMiss: 'The reply surprised you',
       late: 'You’re in', lateText: 'The next question includes you', waitText: 'We’ll go on as soon as enough people are here', waitNames: 'Too few names. Let others pick you',
-      yourPlace: 'Your place: {place}', score: 'Points: {score}', noPlace: 'No place today', noPlaceText: 'This group is full of surprises', fewRounds: 'Too few rounds counted for places', justCame: 'The next game is yours from the start', deed: 'The group thinks you’d', deedAdmitted: 'You admit you’d',
-      only: 'Just voting', onlyOff: 'People can pick you now', onlyOn: 'Your name is off the list', onlyLater: 'From the next round',
+      yourPlace: 'You came {nth}', score: 'Points: {score}', noPlace: 'No place today', noPlaceText: 'This group is full of surprises', noPlaces: 'See who got picked on the big screen', justCame: 'The next game is yours from the start', deed: 'The group picked you for this', deedAdmitted: 'Your confession',
+      only: 'Just voting', onlyOff: 'People can pick you now', onlyOn: 'Your name is off the list', outNext: 'Tap to take your name off from the next round', outAlready: 'Nobody can pick you in the next rounds',
       offline: 'No connection. We’ll send it when you’re back', tooLate: 'Your vote didn’t arrive in time', lost: 'Can’t reach the server',
     },
     kk: {
@@ -104,24 +105,31 @@ GameModes.vote = (() => {
       chose: 'Көпшілік таңдады…', one: 'Көпшіліктің таңдауы', two: 'Дауыс тең түсті', split: 'Көпшілік келісе алмады', splitText: 'Дауыс бөлініп кетті, есім аталмайды',
       skip: 'Өткізіп жібереміз', skipText: 'Төрт адамнан аз жауап берді', heroTurn: 'Сөз кейіпкерде', heroesTurn: 'Сөз кейіпкерлерде', admit: 'Мойындаймын', protest: 'Қарсымын', silent: 'Жауап жоқ',
       wait: 'Ойыншыларды күтеміз', waitMore: 'Тағы {missing} адам шақыр', voteNames: 'Көбі тек дауыс береді. Үш есім керек',
-      final: 'Достарын ең жақсы біледі', deeds: 'Кім не үшін таңдалды', noPodium: 'Бүгін жеңімпаз жоқ', admitted: 'Мойындады', more: 'тағы {count}', place: 'орын',
+      final: 'Осы топты ең жақсы біледі', deeds: 'Кім не үшін таңдалды', noPodium: 'Бүгін жеңімпаз жоқ', admitted: 'Мойындады', more: 'және тағы {count}', rank: '{place}-орын', place: '',
       toVote: 'Дауыс беруге', close: 'Дауысты жабу', next: 'Әрі қарай', showAll: 'Бәрін көрсету', finish: 'Аяқтау', again: 'Қайта ойнау', lobby: 'Бөлмеге оралу', other: 'Басқа ойын',
       deck: 'Сұрақтар', work: 'Жұмыс', friends: 'Достар 18+', friendsNote: 'Алдымен 18+ 14 сұрақ, кейін «Жұмыс» сұрақтары келеді', qr: 'Қосылуға арналған QR-код',
       swap: 'Сұрақты ауыстыру', swapsLeft: 'Қалған ауыстыру: {count}. Кім басқанын ешкім білмейді', noSwaps: 'Ауыстыру бітті, дауыс бермеуге болады', lastSwap: 'Бұл сұрақ қалады, қазір дауыс береміз',
-      pick: 'Кімді жиі таңдайды?', you: 'сен', resting: 'Сен демаласың, бұл раундта сені таңдамайды', accepted: 'Дауыс қабылданды', secret: 'Кімді таңдағаныңды ешкім білмейді',
-      askDeal: 'Көпшілік келісе ме?', askReply: '{name} не дейді?', askBoth: 'Екеуі де мойындай ма?', yes: 'Иә', no: 'Жоқ', guessed: 'Болжам қабылданды',
-      excuse: 'Сені таңдаса ше? Сылтау ойлап қой', argue: 'Дауыстап таласа бер', look: 'Экранға қара', yourTurn: 'Сені таңдады', yourAnswer: 'Не айтасың?', answerSaved: 'Жауап қабылданды',
-      hit: 'Таптың', miss: 'Таппадың', none: 'Ұпай жоқ', hitText: 'Тағы бір ұпай', missText: 'Көпшілік басқаша ойлайды', noVote: 'Дауыс болмады',
+      pick: 'Кімді жиі таңдайды?', you: 'сен', resting: 'Сен демаласың, бұл раундта сені таңдамайды', accepted: 'Дауыс қабылданды', sendingVote: 'Дауысың жіберіліп жатыр', sending: 'Жауабың жіберіліп жатыр', secret: 'Кімді таңдағаныңды ешкім білмейді',
+      askDeal: 'Көпшілік келісе ме?', askReply: '{name} не дейді?', askBoth: 'Екеуі де мойындай ма?', willAdmit: 'Мойындайды', willProtest: 'Қарсы болады', yes: 'Иә', no: 'Жоқ', guessed: 'Болжам қабылданды',
+      excuseLead: 'Сені таңдаса, мынадай сылтау бар', excuseFriend: 'Таңдалған адамға сылтау айтып бер', moreExcuses: 'Басқа сылтау', argue: 'Дауыстап таласа бер', look: 'Экранға қара', yourTurn: 'Сені таңдады', yourAnswer: 'Не айтасың?', answerSaved: 'Жауап қабылданды',
+      hit: 'Таптың', miss: 'Таппадың', none: 'Ұпай жоқ', hitText: 'Тағы бір ұпай', tieText: 'Дауыс тең түсті, ұпай жоқ', missText: 'Көпшілік басқаша ойлайды', noVote: 'Дауыс болмады',
       dealHit: 'Көпшілік туралы болжамың дұрыс', dealMiss: 'Көпшілік туралы болжамың қате', replyHit: 'Кейіпкердің жауабын таптың', replyMiss: 'Кейіпкер таңғалдырды',
       late: 'Ойынға қосылдың', lateText: 'Келесі сұраққа қатысасың', waitText: 'Адам жеткенде жалғастырамыз', waitNames: 'Есім аз. Өзіңді таңдауға рұқсат бер',
-      yourPlace: 'Сенің орның: {place}', score: 'Ұпай: {score}', noPlace: 'Бүгін орын жоқ', noPlaceText: 'Бұл топ таңғалдыра біледі', fewRounds: 'Орын беруге раунд аз болды', justCame: 'Келесі ойынға басынан қатысасың', deed: 'Көпшілік сен туралы', deedAdmitted: 'Өзің мойындағаның',
-      only: 'Тек дауыс беремін', onlyOff: 'Қазір сені таңдай алады', onlyOn: 'Есімің тізімде жоқ', onlyLater: 'Келесі раундтан бастап',
+      yourPlace: 'Сенің орның: {place}', score: 'Ұпай: {score}', noPlace: 'Бүгін орын жоқ', noPlaceText: 'Бұл топ таңғалдыра біледі', noPlaces: 'Кім не үшін таңдалғанын экраннан қара', justCame: 'Келесі ойынға басынан қатысасың', deed: 'Көпшілік сен туралы', deedAdmitted: 'Өзің мойындағаның',
+      only: 'Тек дауыс беремін', onlyOff: 'Қазір сені таңдай алады', onlyOn: 'Есімің тізімде жоқ', outNext: 'Бассаң, келесі раундтан бастап сені таңдамайды', outAlready: 'Келесі раундтарда сені таңдамайды',
       offline: 'Байланыс жоқ. Қосылған соң жібереміз', tooLate: 'Дауысың уақытында жетпеді', lost: 'Серверге қосылмады',
     },
+  };
+  // играет только на своём телефоне, на сервер ничего не уходит
+  const excuses = {
+    ru: ['Это был мой двойник', 'Меня заставил кот', 'Мне это приснилось, не считается', 'Один раз, и то случайно', 'Вы просто завидуете', 'Это было для науки', 'Меня подменили утром', 'Спросите моего адвоката'],
+    en: ['That was my evil twin', 'The cat made me do it', 'It was a dream, it doesn’t count', 'Only once, and by accident', 'You’re all just jealous', 'It was for science', 'I was swapped this morning', 'Ask my lawyer'],
+    kk: ['Ол менің егізім еді', 'Мені мысық мәжбүрледі', 'Түсімде болған, есепке жатпайды', 'Бір-ақ рет, оның өзі кездейсоқ', 'Жай ғана қызғанып отырсыңдар', 'Бұл ғылым үшін болды', 'Таңертең мені ауыстырып кеткен', 'Адвокатымнан сұраңдар'],
   };
   const hostText = Object.fromEntries(Object.entries(copy).map(([locale, { voteNames }]) => [locale, { voteNames }]));
   const phoneText = hostText;
   const t = (locale, key, values = {}) => (copy[locale] ?? copy.ru)[key].replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
+  const nth = place => place + (place > 10 && place < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][place % 10] ?? 'th');
   const words = (text, locale) => text?.[locale] ?? text?.ru ?? '';
   function make(tag, text, className) {
     const element = document.createElement(tag);
@@ -292,7 +300,7 @@ GameModes.vote = (() => {
       who.insertAdjacentHTML('beforeend', winners.slice(0, limit).map(avatar).join(''));
       if (winners.length) who.append(make('strong', winners.slice(0, limit).map(({ name }) => name).join(', ') + (rest > 0 ? ` ${t(locale, 'more', { count: rest })}` : '')));
       const block = make('div', undefined, 'block');
-      block.append(make('span', String(place), 'rank'), make('span', t(locale, 'place'), 'rank-label'));
+      block.append(make('span', t(locale, 'rank', { place, nth: nth(place) }), 'rank'), make('span', t(locale, 'place'), 'rank-label'));
       column.append(who, block);
       return column;
     }));
@@ -309,7 +317,7 @@ GameModes.vote = (() => {
   let phone = null;
 
   function initPhone(options) {
-    phone = { ...options, deadline: 0, swapAt: 0, key: '', local: {}, only: null, sending: new Set() };
+    phone = { ...options, deadline: 0, swapAt: 0, key: '', local: {}, only: null, waiting: [], sending: new Set() };
     const { $ } = phone;
     document.querySelector('.lobby-players').insertAdjacentHTML('beforebegin', lobbyToggle);
     $('voteNames').onclick = event => {
@@ -325,6 +333,10 @@ GameModes.vote = (() => {
       else if (isHero(round, selfId)) send('voteReply', { admit: value }, { reply: value });
       else send('voteGuess', { guess: value }, { replyGuess: value });
     };
+    $('voteExcuse').onclick = () => {
+      phone.local.excuse = (phone.local.excuse ?? 0) + 1;
+      redraw();
+    };
     $('voteSwap').onclick = () => send('voteSwap', {}, { swap: true });
     $('voteOnly').onclick = $('voteOnlyGame').onclick = toggleOnly;
     setInterval(tickPhone, 200);
@@ -332,6 +344,7 @@ GameModes.vote = (() => {
   const isHero = ({ result }, id) => Boolean(result?.leaders.some(person => person.id === id));
   // нажатое видно сразу, личный снимок подтвердит его позже
   const chosen = name => phone.local[name] ?? phone.state().voteMine?.[name] ?? null;
+  const pending = name => phone.waiting.includes(name) && phone.local[name] !== undefined && phone.state().voteMine?.[name] !== phone.local[name];
   const redraw = () => phone.render();
 
   // сеть могла моргнуть: повторяем, пока фаза не сменилась
@@ -342,6 +355,7 @@ GameModes.vote = (() => {
     if (phone.sending.has(action + key)) return;
     phone.sending.add(action + key);
     Object.assign(phone.local, mark);
+    phone.waiting = Object.keys(mark);
     note('');
     redraw();
     while (current()) {
@@ -349,6 +363,7 @@ GameModes.vote = (() => {
         await phone.post(action, { round: id, v: version, ...payload }, AbortSignal.timeout(4000));
         if (current()) {
           note('');
+          phone.waiting = [];
           delete phone.local.swap;
         }
         break;
@@ -384,7 +399,7 @@ GameModes.vote = (() => {
     const { locale } = phone;
     button.setAttribute('aria-pressed', String(on));
     button.disabled = !phone.connected();
-    rebuild(button, [on, later], () => [make('strong', t(locale, 'only')), make('small', `${t(locale, on ? 'onlyOn' : 'onlyOff')}${later ? `. ${t(locale, 'onlyLater')}` : ''}`)]);
+    rebuild(button, [on, later], () => [make('strong', t(locale, 'only')), make('small', t(locale, later ? (on ? 'outAlready' : 'outNext') : on ? 'onlyOn' : 'onlyOff'))]);
   }
 
   // каркас зовёт leavePhone и в лобби, там живёт «Только голосую»
@@ -458,6 +473,7 @@ GameModes.vote = (() => {
     }
     $('voteSwap').hidden = !view.swap;
     $('voteSwap').textContent = say('swap');
+    show($('voteExcuse'), view.excuse && say('moreExcuses'));
     show($('voteNote'), view.note);
     renderOnly($('voteOnlyGame'), view.only, !['final', 'wait'].includes(phase));
     tickPhone();
@@ -477,8 +493,11 @@ GameModes.vote = (() => {
     }
     if (phase === 'vote') {
       if (chosen('choice') === null) return { lead: whole, title: say('pick'), text: mine.resting ? say('resting') : '', names: true };
+      if (pending('choice')) return { title: say('sendingVote') };
+      if (pending('deal')) return { title: say('sending') };
       if (chosen('deal') === null) return { title: say('accepted'), text: say('secret'), ask: say('askDeal'), answers: [say('yes'), say('no')], only: true };
-      return { title: say('guessed'), text: say(names.some(({ id }) => id === phone.state().selfId) ? 'excuse' : 'argue'), only: true };
+      const list = excuses[phone.locale] ?? excuses.ru;
+      return { lead: say('guessed'), title: list[(round.number * 3 + (phone.local.excuse ?? 0)) % list.length], text: say(names.some(({ id }) => id === phone.state().selfId) ? 'excuseLead' : 'excuseFriend'), excuse: true, only: true };
     }
     if (phase === 'suspense') return { title: say('chose'), text: say('look') };
     if (phase === 'skip') return { title: say('skip'), text: say('skipText') };
@@ -493,17 +512,18 @@ GameModes.vote = (() => {
       return { lead: whole, title: hero ? say('yourTurn') : people, text: hero ? '' : say(result.kind), mood: 'name' };
     }
     if (phase === 'reply') {
+      if (pending('reply') || pending('replyGuess')) return { title: say('sending') };
       if (hero) {
         if (chosen('reply') !== null || result.replies[phone.state().selfId] !== undefined) return { title: say('answerSaved'), text: say('look') };
         return { lead: whole, title: say('yourAnswer'), answers: [say('admit'), say('protest')], mood: 'hero' };
       }
       if (chosen('replyGuess') !== null) return { title: say('guessed'), text: say('argue') };
-      return { lead: both ? people : whole, title: both ? say('askBoth') : say('askReply', { name: people }), answers: both ? [say('yes'), say('no')] : [say('admit'), say('protest')] };
+      return { lead: both ? people : whole, title: both ? say('askBoth') : say('askReply', { name: people }), answers: both ? [say('yes'), say('no')] : [say('willAdmit'), say('willProtest')] };
     }
     const { score, deal, reply } = mine.outcome;
     return {
       title: say(score), mood: score,
-      text: score === 'hit' ? say('hitText') : score === 'miss' ? say('missText') : say(mine.choice ? 'split' : 'noVote'),
+      text: score === 'hit' ? say(both ? 'tieText' : 'hitText') : score === 'miss' ? say(both ? 'tieText' : 'missText') : say(mine.choice ? 'split' : 'noVote'),
       details: [deal === null ? '' : say(deal ? 'dealHit' : 'dealMiss'), reply === null ? '' : say(reply ? 'replyHit' : 'replyMiss')].filter(Boolean),
     };
   }
@@ -511,8 +531,8 @@ GameModes.vote = (() => {
     if (!final.done || !mine.final) return { title: say('look') };
     const { counted, played, place, score, deed } = mine.final;
     if (!played && counted) return { title: say('late'), text: say('justCame'), only: true };
-    if (!counted) return { title: say('noPodium'), text: say('fewRounds'), deed, only: true };
-    return place ? { title: say('yourPlace', { place }), text: say('score', { score }), deed, mood: 'hit', only: true }
+    if (!counted) return { title: say('noPodium'), text: say('noPlaces'), deed, only: true };
+    return place ? { title: say('yourPlace', { place, nth: nth(place) }), text: say('score', { score }), deed, mood: 'hit', only: true }
       : { title: say('noPlace'), text: say('noPlaceText'), deed, only: true };
   }
   function tickPhone() {

@@ -28,8 +28,8 @@
 #s-vote #voteHeroes:has(> :nth-child(2)) .vote-hero > * { grid-row:auto; }
 #s-vote #voteHeroes:has(> :nth-child(2)) .player-avatar { width:min(24vh, 20vw); }
 #s-vote #voteHeroes:has(> :nth-child(2)) strong { font-size:clamp(1.6rem, min(7.4vh, 4.1vw), 9rem); }
-#s-vote .vote-reply { justify-self:start; align-self:start; padding:.25em .7em; border-radius:.2em 1em 1em; background:var(--surface); color:var(--text); font-size:clamp(1.3rem, 5.4vh, 7rem); font-weight:800; line-height:1.1; }
-#s-vote .vote-reply.is-admit { background:var(--accent); color:var(--action-ink); }
+#s-vote .vote-reply { border:2px solid var(--muted); justify-self:start; align-self:start; padding:.25em .7em; border-radius:.2em 1em 1em; background:var(--surface); color:var(--text); font-size:clamp(1.3rem, 5.4vh, 7rem); font-weight:800; line-height:1.1; }
+#s-vote .vote-reply.is-admit { border-color:var(--accent); background:var(--accent); color:var(--action-ink); }
 #s-vote:is([data-vote-phase="name"],[data-vote-phase="reply"],[data-vote-phase="result"]) #voteHeroes:not([hidden]) { order:2; }
 #s-vote:is([data-vote-phase="name"],[data-vote-phase="reply"],[data-vote-phase="result"]):has(#voteHeroes:not([hidden])) #voteTitle { max-width:none; color:var(--muted); font-size:clamp(1.5rem, 6vh, 8rem); }
 #s-vote:is([data-vote-phase="name"],[data-vote-phase="reply"],[data-vote-phase="result"]) #voteStatus { order:3; }
@@ -91,12 +91,19 @@
 #vote #voteFaces { display:flex; flex:1 1 0; align-items:flex-end; justify-content:center; gap:1rem; min-height:0; padding-top:1rem; }
 #vote #voteFaces span { flex:0 1 min(62vw, 17rem); height:100%; max-height:min(40vh, 17rem); min-width:0; }
 #vote #voteFaces svg { display:block; width:100%; height:100%; }
+#vote:has(#voteNames:not([hidden]) > :nth-child(9)) #voteTitle { margin:.2rem 0; font-size:1.35rem; }
+#vote:has(#voteNames:not([hidden]) > :nth-child(9)) #voteLead { margin-top:.25rem; font-size:.95rem; line-height:1.2; }
+#vote #voteNames:has(> :nth-child(9)) { gap:.3rem; margin-top:.3rem; }
+#vote #voteNames:has(> :nth-child(9)) button { flex-flow:row wrap; align-items:center; align-content:center; justify-content:flex-start; gap:0 .35rem; min-height:44px; padding:.1rem .5rem; font-size:.85rem; line-height:1.05; }
+#vote #voteNames:has(> :nth-child(9)) small { font-size:.75rem; }
 #vote #voteAsk { margin-top:1rem; font-size:1.25rem; font-weight:800; line-height:1.2; }
 #vote #voteAnswers { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.6rem; margin-top:.8rem; }
 #vote #voteAnswers button { min-height:4rem; padding:.3rem; background:var(--surface); color:var(--text); font-size:clamp(.95rem, 4.6vw, 1.15rem); line-height:1.15; }
 #vote[data-vote-mood="hero"] #voteAnswers button { min-height:6rem; font-size:clamp(.95rem, 5vw, 1.5rem); }
 #vote[data-vote-mood="hero"] #voteAnswers button:first-child { background:var(--accent); color:var(--action-ink); }
 #vote #voteSwap { margin-top:1.1rem; }
+#vote #voteExcuse { margin-top:1rem; background:var(--surface); color:var(--text); }
+#s-vote #votePodium .rank-label:empty { display:none; }
 #vote:is([data-vote-mood="hit"],[data-vote-mood="name"]) #voteTitle { color:var(--accent); font-size:clamp(2.2rem, 12vw, 3.4rem); }
 #vote #voteDetails { display:grid; gap:.4rem; margin:1.1rem 0 0; padding:0; list-style:none; font-weight:700; }
 #vote #voteDeed { display:grid; gap:.25rem; margin-top:1.2rem; }
