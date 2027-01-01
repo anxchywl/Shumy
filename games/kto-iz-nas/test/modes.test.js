@@ -30,7 +30,7 @@ const HOST_ACTIONS = {
   fake: ['fakeAdvance', 'fakeHide', 'fakeNext'],
   telephone: ['telephoneAdvance', 'telephoneNext'],
   show: ['showAdvance', 'showNext'],
-  impostor: ['impostorAdvance', 'impostorHide', 'impostorNext'],
+  impostor: ['impostorAdvance', 'impostorHide'],
   tower: ['towerAdvance', 'towerNext'],
   monster: ['monsterAdvance', 'monsterHide', 'monsterPage', 'monsterNext'],
   dictation: ['dictationCancel', 'dictationNext', 'dictationRetry'],
