@@ -24,26 +24,40 @@ const RUDE = [
   '(?:(?:от|вы|за|на|у|до|раз|об|под|при|про|пере|по)[ъь]?|с[ъь])?еб(?:а|у|л|н|ет|ешь|и)\\p{L}*',
   'бля(?:[дт]\\p{L}*)?', '\\p{L}*пизд\\p{L}*', 'муда[кч]\\p{L}*', 'мудил\\p{L}*', 'залуп\\p{L}*',
   'пид[оа]р\\p{L}*', 'гандон\\p{L}*', 'шлюх\\p{L}*', '(?:на|по|за|от)?дроч\\p{L}*', 'порн(?:о|ух)\\p{L}*',
-  'ниггер\\p{L}*', 'сук(?:а|и|ой)', 'говн(?:о|а|у|ом|е)', 'жид(?:ы|а|ов|у)?', 'хач(?:и|а|ей|у)?',
+  'ниггер\\p{L}*', 'сук(?:а|и|у|ой)', 'сучк\\p{L}*', 'говн(?:о|а|у|ом|е)', 'говнюк\\p{L}*', 'жоп(?:а|ы|у|е|ой)', 'жид(?:ы|а|ов|у)?', 'хач(?:и|а|ей|у)?',
   '(?:mother)?fuck\\p{L}*', '(?:bull)?shit(?:s|ty|head)?', 'cunts?', 'bitch(?:es|y)?', 'whores?', 'sluts?', 'assholes?',
-  '(?<!moby )dicks?', 'dickheads?', 'cocks?', 'cocksuckers?', 'wank(?:er|ers|ing)?', 'pussy', 'nigg(?:er|a)s?', 'fagg?ots?', 'porn\\p{L}*',
-  '[кқ]ота[кқ]\\p{L}*', 'көт(?:ің|і|ім|ке)?', 'сіг(?:у|ем|ей|іп|іс)\\p{L}*', 'жәлеп\\p{L}*',
+  '(?<!moby )dicks?(?! tracy)', 'dickheads?', 'cocks?', 'cocksuckers?', 'wank(?:er|ers|ing)?', 'pussy(?! willow)', 'nigg(?:er|a)s?', 'fagg?ots?', 'porn\\p{L}*',
+  '[кқ]ота[кқ]\\p{L}*', 'көт(?:ің|і|ім|ке)?', 'сіг(?:у|ем|ей|іп|іс)\\p{L}*', 'жәлеп\\p{L}*', 'с[иі]кт[иі]р\\p{L}*',
 ];
 const RUDE_WORD = new RegExp(`(?<!\\p{L})(?:${RUDE.join('|')})(?!\\p{L})`, 'u');
 
-// буквы двух алфавитов, одинаковые на вид
-const LATIN = 'aeopcxykmth', CYRILLIC = 'аеорсхукмтн';
+// буквы, которыми подменяют друг друга, и цифры вместо букв
+const LATIN = 'aeopcxykmthudbzsl', CYRILLIC = 'аеорсхукмтнудбзсл';
+const DIGITS = '01346', DIGITS_CYRILLIC = 'оізчб', DIGITS_LATIN = 'oieab';
 const swap = (word, from, to) => [...word].map(letter => to[from.indexOf(letter)] ?? letter).join('');
 
 const words = text => text.normalize('NFKC').toLowerCase().replaceAll('ё', 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-function isRude(text) {
-  // «х у й» собираем в слово, перед ним может стоять обычное «я» или «и»
-  const plain = words(text).replace(/(?<!\p{L})\p{L}(?: \p{L}(?!\p{L})){2,}/gu, run => {
+// «х у й» и «ху й» дописываем в конец слитно; «сук и ветка» не трогаем, «и» само слово
+function joined(text) {
+  const list = text.split(' ');
+  const extra = (text.match(/(?<!\p{L})\p{L}(?: \p{L}(?!\p{L})){2,}/gu) ?? []).flatMap(run => {
     const letters = run.replaceAll(' ', '');
-    return [...letters].map((_, index) => letters.slice(index)).join(' ');
+    return [...letters].map((_, index) => letters.slice(index));
   });
-  const mixed = (from, to) => plain.replace(/\p{L}+/gu, word => /[a-z]/.test(word) && /[а-я]/.test(word) ? swap(word, from, to) : word);
-  return [plain, mixed(LATIN, CYRILLIC), mixed(CYRILLIC, LATIN)].some(variant => RUDE_WORD.test(variant));
+  list.forEach((word, index) => {
+    if (!/^\p{L}$/u.test(word) || 'аеиоуювксяaiou'.includes(word)) return;
+    extra.push((list[index - 1] ?? '') + word, word + (list[index + 1] ?? ''));
+  });
+  return [text, ...extra].join(' ');
+}
+function isRude(text) {
+  const plain = words(text.replace(/['’ʼ`]/g, ''));
+  const digits = to => plain.replace(/[\p{L}\p{N}]+/gu, word => /\p{L}/u.test(word) ? swap(word, DIGITS, to) : word);
+  return [plain, digits(DIGITS_CYRILLIC), digits(DIGITS_LATIN)].map(joined).some(line => {
+    const mixed = (from, to) => line.replace(/\p{L}+/gu, word => /[a-z]/.test(word) && /[а-я]/.test(word) ? swap(word, from, to) : word);
+    return [line, mixed(LATIN, CYRILLIC), mixed(CYRILLIC, LATIN)].some(variant =>
+      RUDE_WORD.test(variant) || RUDE_WORD.test(variant.replace(/(\p{L})\1+/gu, '$1')));
+  });
 }
 function clean(text) {
   if (typeof text !== 'string') return null;
