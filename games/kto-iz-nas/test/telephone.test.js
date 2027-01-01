@@ -491,20 +491,39 @@ test('an example waits for the first free player, then the answer comes in eight
   }
 });
 
-test('no example repeats within a round, the last answer stays', t => {
-  const game = setup(t, 11);
-  const { round, guests } = game;
-  const shown = [];
-  game.tick(SECONDS.intro);
-  while (['draw', 'caption'].includes(round().phase)) {
-    const { index, phase } = round().example;
-    if (shown.at(-1) !== index) shown.push(index);
-    // зритель выбирает сразу, примеры идут быстрее всего
-    if (phase === 'choice' && guests[10].mine().choice === undefined) game.act('telephoneExample', guests[10], { example: index, choice: 0 });
-    game.tick(1);
+test('one player holds every step to the end: nobody free waits over five seconds', t => {
+  for (const eager of [true, false]) {
+    const game = setup(t, 11);
+    const { round, guests } = game;
+    const watcher = guests.find(guest => guest.mine().audience);
+    const [slow, ...rest] = guests.filter(guest => guest !== watcher);
+    const shown = [];
+    let quiet = 0, step = 0, inStep = [];
+    game.tick(SECONDS.intro);
+    while (['draw', 'caption'].includes(round().phase)) {
+      if (round().step !== step) {
+        step = round().step;
+        inStep = [];
+        for (const guest of rest) game.submit(guest);
+        if (step % 2 === 0) game.act('telephoneDraft', slow, { given: slow.mine().task.given.id, seq: 1, paths: LINE });
+      }
+      const { index, phase, remainingMs } = round().example;
+      if (inStep.at(-1) !== index) {
+        assert.ok(!inStep.includes(index), 'no repeats within a step');
+        inStep.push(index);
+        shown.push(index);
+      }
+      if (eager && phase === 'choice') for (const guest of [watcher, ...rest]) if (guest.mine().choice === undefined) game.act('telephoneExample', guest, { example: index, choice: 0 });
+      quiet = phase === 'choice' && remainingMs > 0 ? 0 : quiet + 0.25;
+      assert.ok(quiet <= 5, `quiet for ${quiet} s in step ${step}`);
+      game.tick(0.25);
+    }
+    assert.ok(shown.length > 10);
+    assert.equal(new Set(shown.slice(0, 10)).size, 10, 'all ten come first');
+    shown.slice(10).forEach((index, turn) => assert.equal(index, shown[turn], 'then the oldest'));
+    game.room.destroy();
+    t.mock.timers.reset();
   }
-  assert.equal(shown.length, 10);
-  assert.equal(new Set(shown).size, 10);
 });
 
 test('applause counts once per frame and picks the finalists', t => {
@@ -784,7 +803,8 @@ test('the stop list catches swearing and spares ordinary words', () => {
     assert.equal(isRude(word), false, word);
   }
   for (const word of ['Хуйня какая-то', 'ОХУЕТЬ', 'ёбаный кот', 'заебал', 'съебал', 'блять', 'распиздяй', 'мудак', 'fucking cat', 'Bullshit!', 'қотақ', 'сігейін',
-    'хер', 'Сука!', 'говно', 'dick', 'cock', 'х у й', 'это х у й', 'я х.у.й', 'б-л-я', 'f u c k', 'F.U.C.K', 'xуй', 'xyй', 'x у й', 'fuсk', 'cукa']) assert.equal(isRude(word), true, word);
+    'хер', 'Сука!', 'говно', 'dick', 'cock', 'х у й', 'это х у й', 'я х.у.й', 'б-л-я', 'f u c k', 'F.U.C.K', 'xуй', 'xyй', 'x у й', 'fuсk', 'cукa',
+    'суку', 'сучка', 'сучки', 'говнюк', 'говнюки', 'жопа', 'в жопу', 'жопе', 'жопой', 'сиктир', 'хууй', 'хуууууй', 'fuuuck', 'ху й', 'х уй', 'fuc k', 'пи3да', '3аебал', 'sh1t', 'd1ck', 'бляdь', 'сука х']) assert.equal(isRude(word), true, word);
 });
 
 test('the stop list spares every deck of the game and a hundred look-alikes', () => {
@@ -807,11 +827,11 @@ test('the stop list spares every deck of the game and a hundred look-alikes', ()
     слухи чихуахуа страхуй застрахую психует кухарка шкатулка Хуан ухудшить похуже нахулиганить захудалый
     рубля корабля употребля дубляж бляшка бляха бляшки ансамбля грабля сабля вопля оскорбляет вдохновляет республика публика
     көтер көтеру көтеріп көтерме көтерілді көтерем көтен қотан қотару қотарып қотыр қотырлау қотарыс котлета котенок котята котик
-    херсон херувим хересом шиллер сук сучок сукно суккулент сукно барсук рисунок мандарин команда скипидар
+    херес жопар сучок сучья херсон херувим хересом шиллер сук сучок сукно суккулент сукно барсук рисунок мандарин команда скипидар
     cocktail cockpit cockatoo peacock shuttlecock dickens dictionary scunthorpe shiitake therapist cookie
   `.trim().split(/\s+/);
   assert.ok(lookalikes.length > 100);
-  for (const word of [...lookalikes, 'а и б сидели на трубе', 'я и ты и он', 'у а о', 'План А и Б и В', 'vitamin A B C', 'T-shirt и кот', 'кота к врачу']) if (isRude(word)) rude.push(word);
+  for (const word of [...lookalikes, 'а и б сидели на трубе', 'я и ты и он', 'у а о', 'План А и Б и В', 'vitamin A B C', 'T-shirt и кот', 'кота к врачу', 'Dick Tracy', 'pussy willow', 'Let’s hit the road', 'it\'s hit', 'сук и ветка', 'сук а на нём кот', '3 кота', '6 лет', '4 сыра', 'в 3D', 'MP3', 'R2D2', 'А4', 'план Б', 'группа Х']) if (isRude(word)) rude.push(word);
   assert.deepEqual(rude, []);
 });
 
