@@ -583,6 +583,31 @@ test('places stay hidden when somebody only hit or only missed', t => {
   }
 });
 
+test('a big party hides places only when the screen would give a vote away', t => {
+  const finish = (count, votes) => {
+    const game = party(t, count);
+    for (let number = 0; number < 8; number++) {
+      const [a, b, c, d] = game.names();
+      game.round(votes(number, { a, b, c, d }));
+      game.finishRound();
+    }
+    game.tick(SECONDS.place * 4);
+    t.mock.timers.reset();
+    return { game, final: game.vote().final };
+  };
+  // очки по убыванию, у последнего ноль: сколько раундов из восьми попадает каждый
+  const plan = hits => (number, { a, b, c }) => hits.map((count, index) => (number + index) % 8 < count ? a : index % 2 ? b : c);
+  const hidden = finish(7, plan([7, 7, 6, 6, 6, 6, 0]));
+  assert.deepEqual([hidden.final.places, hidden.final.steps], [[], ['deeds']]);
+  const open = finish(8, plan([7, 7, 6, 6, 6, 5, 5, 0]));
+  assert.deepEqual(open.final.places.map(({ place }) => place), [1, 1, 3, 3, 3]);
+  assert.deepEqual([6, 7].map(index => open.game.guests[index].mine().final.place), [6, null]);
+  const perfect = finish(8, plan([8, 7, 6, 6, 6, 5, 5, 0]));
+  assert.deepEqual(perfect.final.places, []);
+  const small = finish(6, plan([7, 7, 6, 6, 5, 0]));
+  assert.deepEqual(small.final.places, []);
+});
+
 test('a tie gives no points and does not count for places', t => {
   const game = party(t, 5);
   for (let number = 0; number < 8; number++) {

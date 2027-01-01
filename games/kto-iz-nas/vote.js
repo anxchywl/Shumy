@@ -15,6 +15,8 @@ const FEW_NAMES = 4;
 const SWAPS_PER_ROUND = 3;
 const SWAPS_PER_PLAYER = 3;
 const MIN_SCORED_ROUNDS = 3;
+const BIG_PARTY = 7;
+const TV_PLACES = 3;
 const TV_DEEDS = 8;
 const DECKS = { work: ['work'], friends: ['friends', 'work'] };
 
@@ -204,16 +206,23 @@ function createVote({ players, changed }) {
   }
 
   // ---------- конец ----------
-  // все попадания или все промахи раскрыли бы каждый голос человека, тогда мест нет ни у кого
-  const mixed = id => Boolean(game.scores.get(id)) === Boolean(game.misses.get(id));
+  // одни попадания или одни промахи раскрыли бы каждый голос; в большой компании ноль не виден, пока с очками есть кто-то ещё вне экрана
+  function placesAreSafe(voters, places) {
+    const shown = places.filter(({ place }) => place <= TV_PLACES);
+    const missed = ({ id }) => game.misses.has(id);
+    if (voters.length < BIG_PARTY) return places.length === voters.length && places.every(missed);
+    return shown.every(missed) && (places.length === voters.length || shown.length < places.length);
+  }
   function toFinal() {
-    const counted = game.scoredRounds >= MIN_SCORED_ROUNDS && [...game.scores.keys()].every(id => !players.has(id) || mixed(id));
-    const ranked = counted ? [...game.scores].filter(([id, score]) => score > 0 && players.has(id)).sort((a, b) => b[1] - a[1]) : [];
+    const voters = [...game.scores.keys()].filter(id => players.has(id) && (game.scores.get(id) || game.misses.has(id)));
+    const ranked = voters.map(id => [id, game.scores.get(id)]).filter(([, score]) => score > 0).sort((a, b) => b[1] - a[1]);
     let place = 0;
-    const places = ranked.map(([id, score], index) => {
+    const all = ranked.map(([id, score], index) => {
       if (score !== ranked[index - 1]?.[1]) place = index + 1;
       return { id, place };
     });
+    const counted = game.scoredRounds >= MIN_SCORED_ROUNDS && placesAreSafe(voters, all);
+    const places = counted ? all : [];
     const deeds = shuffle([...game.deeds.values()]).sort((a, b) => b.admitted - a.admitted);
     game.final = { counted, places, deeds, step: 0, steps: [...[3, 2, 1].filter(value => places.some(entry => entry.place === value)), 'deeds'] };
     enter('final', SECONDS.place, nextStep);
