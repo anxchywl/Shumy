@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-game-mode="">
+<html lang="ru" data-game-mode="" data-look="plain">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <title>Шуми · Экран ведущего</title>
 <link rel="icon" href="data:,">
 <script>if (new URLSearchParams(location.search).get('shumyEmbed') === 'host') document.documentElement.dataset.embed = 'host';</script>
-<script src="./theme.js?v=15"></script>
+<script src="./theme.js?v=16"></script>
 <link rel="stylesheet" href="./dub.css">
 <link rel="stylesheet" href="./crowd.css">
 <link rel="stylesheet" href="./quiz.css">
@@ -19,8 +19,10 @@
 <link rel="stylesheet" href="./impostor.css">
 <link rel="stylesheet" href="./tower.css">
 <link rel="stylesheet" href="./monster.css">
-<link rel="stylesheet" href="./theme.css?v=10">
+<link rel="stylesheet" href="./theme.css?v=11">
 <link rel="stylesheet" href="./drawing.css">
+<link rel="stylesheet" href="./mascot.css">
+<link rel="stylesheet" href="./plain.css">
 <style>
   * { box-sizing:border-box; margin:0; padding:0; }
   [hidden] { display:none !important; }
@@ -33,7 +35,6 @@
   html[data-embed] .drifters { display:none; }
   /* the dialog already sets the theme and offers its own close, so the tv chrome goes */
   html[data-embed] .host-tools, html[data-embed] .hint { display:none; }
-  html[data-embed] #s-lobby > .top { display:none; }
   html[data-embed] .screen { padding:2vh 4vw 4vh; }
   .screen { position:absolute; z-index:1; inset:0; padding:4vh 4vw; display:none; flex-direction:column; }
   .screen.on { display:flex; animation:tv-screen-arrive .42s cubic-bezier(.2,.75,.25,1) both; }
@@ -51,34 +52,9 @@
   .pill.off { opacity:.35; }
   .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1vh 2vw; }
 
-  .lobby { flex:1; display:grid; grid-template-columns:minmax(0,1fr); align-items:start; align-content:start; gap:clamp(1rem, 1.5vw, 1.75rem); min-height:0; }
-  .invite-panel, .lobby-room, .game-panel { min-width:0; padding:clamp(1rem, 1.5vw, 1.75rem); border:1px solid var(--edge); border-radius:1.1rem; background:var(--surface); }
-  .invite-panel { display:grid; justify-items:center; gap:1rem; text-align:center; }
-  .invite-title { font-size:clamp(1.4rem, 2vw, 2rem); line-height:1.1; }
-  .qr-frame { position:relative; width:min(100%, 14rem); aspect-ratio:1; padding:.3rem; border:1px solid var(--edge); border-radius:.75rem; background:#fff; }
-  .qr-frame img { display:block; width:100%; height:100%; }
-  .qr-face { position:absolute; top:50%; left:50%; display:grid; place-items:center; width:22%; aspect-ratio:1; border-radius:50%; background:#fff; transform:translate(-50%, -50%); pointer-events:none; }
-  .qr-face svg { display:block; width:88%; height:88%; }
-  .room-code { display:grid; justify-items:center; gap:.3rem; line-height:1.1; }
-  .room-code span { color:var(--muted); font-size:1rem; font-weight:700; }
-  .room-code strong { white-space:nowrap; font-size:clamp(1.4rem, 2.2vw, 2.5rem); font-weight:900; letter-spacing:.06em; font-variant-numeric:tabular-nums; }
-  .invite-link { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; min-height:2.75rem; padding:.55rem 1rem; border-radius:.75rem; background:var(--accent); color:var(--action-ink); font-weight:800; }
-  .invite-link:hover { filter:brightness(1.05); }
-  .invite-link.is-copied { background:var(--accent-soft); color:var(--text); }
-  .invite-link svg { flex:none; width:1.1rem; height:1.1rem; fill:none; stroke:currentColor; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; }
-  .share-status { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-  .lobby-room { display:flex; flex-direction:column; gap:1rem; background:color-mix(in srgb, var(--surface) 90%, #7fb59f 10%); }
-  .count { padding-bottom:.75rem; border-bottom:1px solid var(--edge); font-size:clamp(1.2rem, 1.65vw, 2rem); font-weight:850; line-height:1.15; letter-spacing:-.02em; }
-  .players { display:flex; flex-direction:column; gap:.75rem; min-height:0; overflow:auto; }
-  .player-list { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.55rem; }
-  .player-row { display:flex; align-items:center; gap:.55rem; min-width:0; padding:.4rem .55rem; border:1px solid var(--edge); border-radius:.8rem; background:var(--surface); font-size:clamp(.9rem, 1.15vw, 1.4rem); font-weight:750; line-height:1.16; }
   .player-avatar { display:grid; place-items:center; flex:none; width:clamp(1.8rem, 3vw, 3.25rem); aspect-ratio:1; overflow:hidden; border-radius:50%; background:color-mix(in srgb, var(--player) 45%, var(--surface)); }
   .player-avatar svg { width:78%; height:78%; }
   .player-avatar svg[viewBox="0 0 120 120"] { width:96%; height:96%; margin-top:8%; }
-  .player-name { min-width:0; overflow-wrap:anywhere; }
-  .player-status { display:block; margin-top:.15rem; color:var(--muted); font-size:.65em; }
-  .waiting-art { display:block; flex:none; align-self:center; width:min(10rem, 60%); height:auto; overflow:visible; }
-  .lobby-room:not(.is-waiting) .waiting-art { display:none; }
 
   /* question */
   .qwrap { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:safe center; align-items:center; text-align:center; gap:2vh; overflow:auto; }
@@ -162,32 +138,6 @@
   .hint kbd { font:inherit; color:var(--text); border:1px solid var(--edge); border-radius:.4vh; padding:.2em .45em; margin-right:.4em; }
   #hostError { position:absolute; bottom:1vh; left:4vw; color:var(--danger); }
 
-  .game-panel { display:grid; gap:.85rem; }
-  .game-panel-title { font-size:clamp(1.35rem, 1.75vw, 2.2rem); letter-spacing:-.025em; line-height:1.15; }
-  .game-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.65rem; }
-  .game-tile { display:grid; align-content:center; justify-items:center; gap:.35rem; min-width:0; min-height:6rem; padding:.5rem; border:1px solid var(--edge); border-radius:.85rem; background:var(--bg); color:var(--text); text-align:center; }
-  .game-tile-art { width:auto; height:clamp(2.4rem, 6vh, 4.5rem); max-width:100%; }
-  .game-tile-name { overflow-wrap:anywhere; font-size:clamp(.9rem, 1.2vw, 1.5rem); font-weight:850; line-height:1.15; }
-  .game-tile:is(:hover, :focus-visible) { border-color:var(--accent); }
-  .game-tile[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent); }
-  .more-games summary { width:fit-content; padding:.65rem .5rem; cursor:pointer; font-size:clamp(1rem, 1.15vw, 1.35rem); font-weight:750; }
-  .more-games .game-grid { margin-top:.25rem; }
-  .more-games .game-tile { min-height:2.75rem; }
-  .more-games .game-tile-art { height:1.8rem; }
-  .more-games .game-tile-name { font-size:clamp(.85rem, 1vw, 1.1rem); }
-  .start-panel { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:.65rem 1rem; padding-top:.85rem; border-top:1px solid var(--edge); }
-  #lobbyTitle { overflow-wrap:anywhere; font-size:clamp(1.15rem, 1.65vw, 2rem); line-height:1.1; }
-  .start-hint { margin-top:.3rem; color:var(--muted); font-size:clamp(.9rem, 1.15vw, 1.4rem); font-weight:650; line-height:1.25; }
-  #start { min-height:2.75rem; justify-content:center; border-radius:.8rem; font-size:clamp(1rem, 1.6vw, 2rem); }
-  #start:disabled { opacity:1; background:var(--edge); color:var(--muted); }
-  .wait-guy { transform-box:fill-box; transform-origin:50% 100%; animation:wait-bob 2.4s cubic-bezier(.33,0,.67,1) infinite; }
-  .wait-guy:nth-of-type(2) { animation-delay:.3s; }
-  .wait-guy:nth-of-type(3) { animation-delay:.6s; }
-  .wait-dots circle { animation:wait-dot 1.2s cubic-bezier(.33,0,.67,1) infinite; }
-  .wait-dots circle:nth-child(2) { animation-delay:.2s; }
-  .wait-dots circle:nth-child(3) { animation-delay:.4s; }
-  @keyframes wait-bob { 0%, 100% { transform:none; } 40%, 55% { transform:translateY(-6%) scale(.97, 1.03); } }
-  @keyframes wait-dot { 0%, 60%, 100% { opacity:.3; } 30% { opacity:1; } }
   .mode-note { margin-top:1vh; font-size:2.4vh; }
   @media (max-width:44rem) {
     html,body { height:auto; min-height:100%; }
@@ -199,8 +149,6 @@
     .host-tools { flex-basis:100%; justify-content:space-between; gap:.5rem; }
     .host-tools .shortcuts { flex:1 1 100%; justify-content:flex-start; gap:.5rem 1rem; }
     .hint { font-size:.8rem; }
-    .lobby { flex:none; }
-    .start-panel { grid-template-columns:minmax(0,1fr); }
     #hostError { position:fixed; z-index:5; right:1rem; bottom:.5rem; left:1rem; font-size:.9rem; }
     .qwrap { gap:1rem; padding-block:2rem; }
     #s-question .top { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
@@ -242,57 +190,7 @@
     .rest .pill { padding:.45rem .65rem; font-size:.75rem; }
     .title { margin-top:.25rem; padding:.65rem .75rem; font-size:.85rem; }
   }
-  #s-lobby > .top { margin-bottom:clamp(1rem, 2.5vh, 2rem); }
-  #s-lobby h1 { font-size:clamp(2rem, 4.5vh, 3.5rem); letter-spacing:-.04em; }
-  @media (min-width:44.01rem) {
-    .lobby { grid-template-columns:minmax(0, 1fr) minmax(0, 1.4fr); overflow:auto; padding:.3rem; }
-    .game-panel { grid-column:1 / -1; }
-    .game-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); }
-    .more-games .game-grid { gap:.45rem; }
-    .more-games .game-tile { grid-template-columns:2.5rem minmax(0, 1fr); align-items:center; justify-items:start; padding:.2rem .5rem; text-align:left; }
-    .more-games .game-tile-art { width:100%; }
-    .game-panel:has(.more-games[open]) > .game-grid .game-tile { min-height:3.25rem; }
-    .game-panel:has(.more-games[open]) > .game-grid .game-tile-art { display:none; }
-  }
-  /* проектор 4:3 и маленький ноутбук: выбор игры и старт видны рядом с qr, а не под ним */
-  @media (min-width:44.01rem) and (max-width:69.99rem) and (orientation:landscape) {
-    .lobby { grid-template-columns:minmax(0, 1fr) minmax(0, 1.6fr); grid-template-rows:auto minmax(0, 1fr); align-content:stretch; }
-    .invite-panel { grid-row:1 / span 2; }
-    .qr-frame { width:min(100%, 40vh); }
-    .game-panel { grid-column:2; grid-row:1; }
-    .lobby-room { grid-column:2; grid-row:2; max-height:100%; gap:.5rem; padding-block:.7rem; }
-    .count { padding-bottom:0; border-bottom:0; }
-    .player-list { grid-template-columns:repeat(4, minmax(0, 1fr)); }
-  }
-  @media (min-width:70rem) {
-    .lobby { grid-template-columns:minmax(0, 1.02fr) minmax(0, 1.17fr) minmax(0, 1.53fr); }
-    .lobby-room { max-height:100%; }
-    .game-panel { grid-column:auto; }
-    .more-games .game-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
-    .game-tile { min-height:clamp(6rem, 13vh, 9rem); }
-  }
-  @media (min-width:90rem) and (min-height:48rem) {
-    .lobby { grid-template-columns:minmax(0, 1.28fr) minmax(0, 1.2fr) minmax(0, 1.32fr); grid-template-rows:minmax(0, 1fr); align-items:stretch; }
-    .invite-panel { align-content:space-between; }
-    .invite-title, .count, #lobbyTitle, #start { font-size:clamp(2rem, 4.1vh, 2.75rem); }
-    .qr-frame { width:min(100%, 32rem, 49vh); }
-    .room-code span { font-size:1.55rem; }
-    .room-code strong { font-size:clamp(2.75rem, 3vw, 4rem); }
-    .count { flex:none; }
-    .player-row { min-height:clamp(4.4rem, 9vh, 6.1rem); font-size:clamp(1.2rem, 1.3vw, 1.5rem); }
-    .player-list:not(:has(.player-row:nth-child(7))) .player-row { font-size:clamp(1.4rem, 1.65vw, 2rem); }
-    .game-panel { grid-template-rows:auto auto minmax(0, 1fr) auto; }
-    .game-panel > .game-grid { grid-template-columns:repeat(6, minmax(0, 1fr)); }
-    .game-panel > .game-grid .game-tile { grid-column:span 2; }
-    .game-panel > .game-grid .game-tile:nth-child(n+4) { grid-column:span 3; }
-    .game-panel-title { font-size:clamp(1.85rem, 3.5vh, 2.4rem); }
-    .game-tile-name { font-size:clamp(1.15rem, 1.38vw, 1.65rem); }
-    .more-games { overflow:auto; padding:.3rem; }
-    .more-games summary { font-size:1.5rem; }
-    .start-panel { grid-template-columns:minmax(0, 1fr); }
-    .start-hint { font-size:clamp(1.2rem, 2.5vh, 1.7rem); }
-  }
-  @media (prefers-reduced-motion:reduce) { .btn,.pill { transition:none; } .screen.on,.wait-guy,.wait-dots circle { animation:none; } }
+  @media (prefers-reduced-motion:reduce) { .btn,.pill { transition:none; } .screen.on { animation:none; } }
 </style>
 </head>
 <body>
@@ -307,106 +205,40 @@
   <span style="--x:69%;--y:95%;--w:38px;--h:38px;--turn:-10deg;--color:#9c8245"><svg viewBox="0 0 80 80"><use href="./objects.svg#heart"/></svg></span>
 </div>
 
-<section class="screen" id="s-lobby">
-  <div class="top"><h1 data-text="lobby">Лобби</h1><div class="host-tools">
+<section class="screen plain-screen" id="s-lobby">
+  <div class="lobby-tools">
+    <span class="fullscreen-hint"><kbd>F</kbd> <span data-text="fullscreen">Полный экран</span></span>
     <div class="theme-switcher theme-control" role="group" aria-label="Тема оформления" data-label="themeLabel">
       <button type="button" data-theme-choice="light" aria-label="Светлая тема" title="Светлая тема" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
       <button type="button" data-theme-choice="dark" aria-label="Тёмная тема" title="Тёмная тема" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.6A8.5 8.5 0 0 1 8.4 3.8 8.6 8.6 0 1 0 20.2 15.6Z"/></svg></button>
     </div>
-    <div class="hint shortcuts"><span><kbd data-text="spaceKey">Пробел</kbd> <span data-text="start">Начать</span></span><span><kbd>F</kbd> <span data-text="fullscreen">Полный экран</span></span></div>
-  </div></div>
+  </div>
+  <h1 data-text="joinFromPhone">Заходите с телефона</h1>
   <div class="lobby">
-    <aside class="invite-panel" aria-label="Подключение к игре" data-label="joinGame">
-      <h2 class="invite-title" data-text="scanQr">Сканируй QR</h2>
-      <div class="qr-frame">
-        <img id="qr" alt="QR-код для входа в игру">
-        <span class="qr-face" aria-hidden="true">
-          <svg viewBox="0 0 64 64" focusable="false">
-            <g transform="translate(-1 2)">
-              <path d="M13 50C3 44 2 32 8 26 3 16 10 8 21 11 25 1 39 1 44 11 56 7 64 18 57 27c8 12 0 25-12 27-9 5-22 4-32-4Z" fill="#ee9878"/>
-              <ellipse cx="24" cy="29" rx="7" ry="10" fill="#fffaf1"/><ellipse cx="42" cy="27" rx="7" ry="10" fill="#fffaf1"/>
-              <ellipse cx="26" cy="30" rx="2.5" ry="4.5" fill="#30342f"/><ellipse cx="44" cy="28" rx="2.5" ry="4.5" fill="#30342f"/>
-              <path d="M18 53c10 5 22 5 32 1" fill="none" stroke="#3f7b7e" stroke-width="5" stroke-linecap="round"/>
-              <path d="M18 53c10 5 22 5 32 1" fill="none" stroke="#3f7b7e" stroke-width="5" stroke-linecap="round"/>
-            </g>
-          </svg>
-        </span>
-      </div>
-      <div class="room-code"><span data-text="roomCodeLabel">Код комнаты</span><strong id="roomCode"></strong></div>
-      <button class="invite-link" id="inviteLink" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1"/></svg>
-        <span id="inviteLinkLabel" data-text="copyLink">Скопировать ссылку</span>
-      </button>
+    <div class="invite">
+      <img id="qr" alt="QR-код для входа в игру">
+      <strong id="roomCode"></strong>
+      <button class="invite-link" id="inviteLink" type="button"><span id="inviteLinkLabel" data-text="copyLink">Скопировать ссылку</span></button>
       <span class="share-status" id="shareStatus" aria-live="polite"></span>
-    </aside>
-    <div class="lobby-room">
-      <div class="count" id="count" aria-live="polite"></div>
-      <div class="players">
-        <div class="player-list" id="lobbyPlayers" role="list" aria-labelledby="count"></div>
-        <svg class="waiting-art" viewBox="0 0 300 150" aria-hidden="true">
-          <g stroke="#30342f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
-            <g class="wait-guy">
-              <path d="M28 146c-4-42 8-72 32-72s36 30 32 72Z" fill="#ee9878"/>
-              <circle cx="51" cy="100" r="7" fill="#fffaf1"/><circle cx="70" cy="100" r="7" fill="#fffaf1"/>
-              <circle cx="53" cy="101" r="3" fill="#30342f" stroke="none"/><circle cx="72" cy="101" r="3" fill="#30342f" stroke="none"/>
-              <path d="M54 117c4 3 9 3 13 0" fill="none"/>
-            </g>
-            <g class="wait-guy">
-              <path d="M112 146c-3-56 14-92 38-92s41 36 38 92Z" fill="#7fb59f"/>
-              <circle cx="139" cy="88" r="8" fill="#fffaf1"/><circle cx="162" cy="88" r="8" fill="#fffaf1"/>
-              <circle cx="141" cy="86" r="3.4" fill="#30342f" stroke="none"/><circle cx="164" cy="86" r="3.4" fill="#30342f" stroke="none"/>
-              <ellipse cx="151" cy="108" rx="4" ry="5" fill="#30342f" stroke="none"/>
-            </g>
-            <g class="wait-guy">
-              <path d="M234 70c-2-8 2-14 8-16" fill="none"/>
-              <path d="M242 54c7-3 12 0 13 6-7 2-12 0-13-6Z" fill="#3f7b7e"/>
-              <path d="M210 146c-3-38 10-64 32-64s35 26 32 64Z" fill="#f3be63"/>
-              <circle cx="233" cy="108" r="6.5" fill="#fffaf1"/><circle cx="251" cy="108" r="6.5" fill="#fffaf1"/>
-              <circle cx="231" cy="109" r="2.8" fill="#30342f" stroke="none"/><circle cx="249" cy="109" r="2.8" fill="#30342f" stroke="none"/>
-              <path d="M235 123c4 3 9 3 13 0" fill="none"/>
-            </g>
-            <path d="M8 146h284" fill="none"/>
-            <g>
-              <path d="M176 14h44c7 0 10 4 10 10v12c0 6-3 10-10 10h-24l-12 10 2-10h-10c-7 0-10-4-10-10V24c0-6 3-10 10-10Z" fill="#fffaf1"/>
-              <g class="wait-dots" fill="#30342f" stroke="none"><circle cx="186" cy="30" r="3.5"/><circle cx="198" cy="30" r="3.5"/><circle cx="210" cy="30" r="3.5"/></g>
-            </g>
-          </g>
-        </svg>
-      </div>
     </div>
-    <section class="game-panel" id="gameModes" aria-labelledby="gamePanelTitle">
-      <h2 class="game-panel-title" id="gamePanelTitle" data-text="chooseGame">Выбери игру</h2>
-      <div class="game-grid">
-        <button class="game-tile" type="button" data-mode="vote" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
-            <g stroke="#30342f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-              <path d="M16 86c-2-26 6-42 22-42s24 16 22 42Z" fill="#ee9878"/>
-              <circle cx="31" cy="64" r="3" fill="#30342f" stroke="none"/><circle cx="44" cy="64" r="3" fill="#30342f" stroke="none"/>
-              <path d="M32 74c3 2 7 2 10 0" fill="none"/>
-              <path d="M24 38l3-14 8 7 4-11 4 11 8-7 3 14Z" fill="#f3be63"/>
-              <path d="M64 86c-2-30 7-48 24-48s26 18 24 48Z" fill="#7fb59f"/>
-              <circle cx="81" cy="60" r="3" fill="#30342f" stroke="none"/><circle cx="95" cy="60" r="3" fill="#30342f" stroke="none"/>
-              <ellipse cx="88" cy="72" rx="3" ry="4" fill="#30342f" stroke="none"/>
-              <path d="M84 4h24c5 0 8 3 8 8v8c0 5-3 8-8 8h-12l-8 7 1-7h-5c-5 0-8-3-8-8v-8c0-5 3-8 8-8Z" fill="#fffaf1"/>
-              <path d="M92 11c0-3 2-4 4-4s4 1 4 4c0 3-4 3-4 6" fill="none"/>
-            </g>
-          </svg>
-          <span class="game-tile-name" data-vote="game">Кто из нас?</span>
-        </button>
-      </div>
-      <details class="more-games">
-        <summary data-text="moreGames">Ещё игры</summary>
-        <div class="game-grid">
+    <button class="mascot-badge" type="button" data-mascot="wave"></button>
+    <div class="lobby-room">
+      <p id="count" aria-live="polite"></p>
+      <div class="players" id="lobbyPlayers" role="list" aria-labelledby="count"></div>
+    </div>
+  </div>
+  <div class="start-panel">
+    <section id="gameModes" aria-labelledby="lobbyTitle">
+      <details class="game-picker">
+        <summary><span id="lobbyTitle" data-text="chooseGame">Выбери игру</span></summary>
+        <div class="game-sheet">
+          <div class="game-sheet-top"><h2 data-text="chooseGame">Выбери игру</h2><button type="button" id="closeGames" data-text="closeGames">Закрыть</button></div>
+          <div class="game-grid"><button class="game-tile" type="button" data-mode="vote" aria-pressed="false"><span class="game-tile-name"></span></button></div>
         </div>
       </details>
-      <div class="start-panel">
-        <div aria-live="polite">
-          <h3 id="lobbyTitle" hidden></h3>
-          <p class="start-hint" id="startHint">Сначала выбери игру</p>
-        </div>
-        <button class="btn" id="start" aria-describedby="lobbyTitle startHint" disabled><span id="startLabel" data-text="start">Начать</span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button>
-      </div>
     </section>
+    <button class="btn" id="start" aria-describedby="lobbyTitle startHint" data-text="start" disabled hidden>Начать</button>
+    <p id="startHint" aria-live="polite"></p>
   </div>
 </section>
 
@@ -454,6 +286,7 @@
 <p id="hostError" role="alert"></p>
 <script src="./drawing-client.js"></script>
 <script src="./modes.js"></script>
+<script src="./mascot.js"></script>
 <script src="./vote-ui.js"></script>
 <script src="./draw-ui.js"></script>
 <script src="./dub-client.js"></script>
@@ -472,8 +305,8 @@
 <script src="./avatar-art.js"></script>
 <script src="./tv.js"></script>
 <script>
-// tv.js ставит плитки в «Ещё игры», первый ряд и его порядок выбирает лобби
-document.querySelector('#gameModes > .game-grid').prepend(...['telephone', 'draw', 'duel', 'fake']
+// tv.js добавляет плитки в порядке файлов, первый ряд выбирает лобби
+document.querySelector('#gameModes .game-grid').prepend(...['telephone', 'draw', 'duel', 'fake']
   .map(mode => document.querySelector(`#gameModes [data-mode="${mode}"]`)).filter(Boolean));
 </script>
 </body>

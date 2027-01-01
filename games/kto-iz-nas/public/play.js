@@ -7,11 +7,11 @@ const embedParameters = new URLSearchParams(location.search);
 const embeddedPlayer = embedParameters.get('shumyEmbed') === 'player';
 const embedParentOrigin = embedParameters.get('shumyParentOrigin') || location.origin;
 const copy = {
-  ru:{ enterName:'Введи имя', nameVisible:'Имя будет видно на общем экране.', roomCode:'Код комнаты', next:'Продолжить', yourName:'Твоё имя', joinGame:'Войти в игру', joining:'Входим…', enterCode:'Введи код', checkingRoom:'Проверяем код…', roomRequired:'Введи код комнаты.', codeVisible:'Код комнаты виден на экране ведущего.', invalidCode:'Сверь 8 символов кода на ТВ. В коде нет 0, O, 1 и I.', roomNotFound:'Комната не найдена. Сверь код на ТВ.', enterNameError:'Введи имя', noConnection:'Нет связи с сервером. Попробуй ещё раз.', connectionLost:'Восстанавливаем связь…', connecting:'Подключаемся…', connected:'На связи', lobbyTitle:'Ты в игре!', waiting:'Ждём, когда ведущий начнёт игру.', choosing:'Ведущий ещё выбирает игру.', playersNeed:'До старта не хватает игроков: {missing}.', playersLimit:'Сейчас игроков {count}, максимум {max}. Ведущий может выбрать другую игру.', scenesUnavailable:'Для этой игры нет доступных сцен.', offline:'Не в сети', leaveRoom:'Назад', roomJoined:'Ты подключился к комнате', playersInRoom:'Игроки в комнате', leaveTitle:'Выйти из комнаты?', leaveCopy:'Ты покинешь эту комнату и вернёшься на страницу входа.', stay:'Остаться', confirmLeave:'Выйти', you:'ты', players:'Игроки',
+  ru:{ enterName:'Введи имя', roomCode:'Код комнаты', next:'Продолжить', yourName:'Твоё имя', joinGame:'Войти', joining:'Входим…', enterCode:'Введи код', checkingRoom:'Проверяем код…', roomRequired:'Введи код комнаты.', codeVisible:'Код комнаты виден на экране ведущего.', invalidCode:'Сверь 8 символов кода на ТВ. В коде нет 0, O, 1 и I.', roomNotFound:'Комната не найдена. Сверь код на ТВ.', enterNameError:'Введи имя', noConnection:'Нет связи с сервером. Попробуй ещё раз.', connectionLost:'Восстанавливаем связь…', connecting:'Подключаемся…', connected:'На связи', lobbyTitle:'Ты в игре', waiting:'Ждём, когда ведущий начнёт игру.', choosing:'Ведущий ещё выбирает игру.', playersNeed:'До старта не хватает игроков: {missing}.', playersLimit:'Сейчас игроков {count}, максимум {max}. Ведущий может выбрать другую игру.', scenesUnavailable:'Для этой игры нет доступных сцен.', offline:'Не в сети', leaveRoom:'Назад', roomJoined:'Ты подключился к комнате', leaveTitle:'Выйти из комнаты?', leaveCopy:'Ты покинешь эту комнату и вернёшься на страницу входа.', stay:'Остаться', confirmLeave:'Выйти', you:'ты', players:'Игроки',
     results: 'Итоги', finalWait: 'Ведущий выбирает, во что сыграть дальше.', finalPlace: '{place}-е место', finalPoints: 'Всего очков — {score}', finalNoPoints: 'У тебя 0 очков', finalAudience: 'Сыграешь в следующем раунде' },
-  en:{ enterName:'Enter your name', nameVisible:'Your name will appear on the shared screen.', roomCode:'Room code', next:'Continue', yourName:'Your name', joinGame:'Join game', joining:'Joining…', enterCode:'Enter room code', checkingRoom:'Checking code…', roomRequired:'Please enter a room code.', codeVisible:'Find the room code on the host screen.', invalidCode:'Check the 8 characters on the TV. The code never uses 0, O, 1 or I.', roomNotFound:'Room not found. Check the code on the TV.', enterNameError:'Enter your name', noConnection:'Could not reach the server. Try again.', connectionLost:'Reconnecting…', connecting:'Connecting…', connected:'Connected', lobbyTitle:'You’re in!', waiting:'Waiting for the host to start the game.', choosing:'The host is still choosing a game.', playersNeed:'Waiting for {missing} more to join.', playersLimit:'There are {count} players. This game allows up to {max}. The host can pick another game.', scenesUnavailable:'There are no playable scenes for this game.', offline:'Away', leaveRoom:'Back', roomJoined:'Connected to the room', playersInRoom:'Players in this room', leaveTitle:'Leave the room?', leaveCopy:'You’ll leave this room and return to the join page.', stay:'Stay here', confirmLeave:'Leave room', you:'you', players:'Players',
+  en:{ enterName:'Enter your name', roomCode:'Room code', next:'Continue', yourName:'Your name', joinGame:'Join', joining:'Joining…', enterCode:'Enter room code', checkingRoom:'Checking code…', roomRequired:'Please enter a room code.', codeVisible:'Find the room code on the host screen.', invalidCode:'Check the 8 characters on the TV. The code never uses 0, O, 1 or I.', roomNotFound:'Room not found. Check the code on the TV.', enterNameError:'Enter your name', noConnection:'Could not reach the server. Try again.', connectionLost:'Reconnecting…', connecting:'Connecting…', connected:'Connected', lobbyTitle:'You’re in', waiting:'Waiting for the host to start the game.', choosing:'The host is still choosing a game.', playersNeed:'Waiting for {missing} more to join.', playersLimit:'There are {count} players. This game allows up to {max}. The host can pick another game.', scenesUnavailable:'There are no playable scenes for this game.', offline:'Away', leaveRoom:'Back', roomJoined:'Connected to the room', leaveTitle:'Leave the room?', leaveCopy:'You’ll leave this room and return to the join page.', stay:'Stay here', confirmLeave:'Leave room', you:'you', players:'Players',
     results: 'Results', finalWait: 'The host decides what to play next.', finalPlace: 'Place {place}', finalPoints: 'Total points — {score}', finalNoPoints: 'You scored 0 points', finalAudience: 'You can play in the next round' },
-  kk:{ enterName:'Атыңды енгіз', nameVisible:'Атың ортақ экранда көрінеді.', roomCode:'Бөлме коды', next:'Жалғастыру', yourName:'Атың', joinGame:'Ойынға қосылу', joining:'Қосылып жатыр…', enterCode:'Бөлме кодын енгіз', checkingRoom:'Кодты тексеріп жатырмыз…', roomRequired:'Бөлме кодын енгіз.', codeVisible:'Бөлме коды жүргізуші экранында.', invalidCode:'Экрандағы 8 таңбаны тексер. Кодта 0, O, 1 және I болмайды.', roomNotFound:'Бөлме табылмады. Экрандағы кодты тексер.', enterNameError:'Атыңды енгіз', noConnection:'Серверге қосылмады. Қайталап көр.', connectionLost:'Қайта қосылып жатыр…', connecting:'Қосылып жатыр…', connected:'Қосылды', lobbyTitle:'Ойынға қосылдың!', waiting:'Жүргізуші ойынды бастағанша күте тұр.', choosing:'Жүргізуші ойын таңдап жатыр.', playersNeed:'Бастауға тағы {missing} ойыншы керек.', playersLimit:'Қазір {count} ойыншы бар, ең көбі {max} ойыншы ойнай алады. Жүргізуші басқа ойын таңдай алады.', scenesUnavailable:'Бұл ойынға қолжетімді көріністер жоқ.', offline:'Желіде жоқ', leaveRoom:'Артқа', roomJoined:'Бөлмеге қосылдың', playersInRoom:'Бөлмедегі ойыншылар', leaveTitle:'Бөлмеден шығасың ба?', leaveCopy:'Бөлмеден шығып, қосылу бетіне қайтасың.', stay:'Қалу', confirmLeave:'Шығу', you:'сен', players:'Ойыншылар',
+  kk:{ enterName:'Атыңды енгіз', roomCode:'Бөлме коды', next:'Жалғастыру', yourName:'Атың', joinGame:'Қосылу', joining:'Қосылып жатыр…', enterCode:'Бөлме кодын енгіз', checkingRoom:'Кодты тексеріп жатырмыз…', roomRequired:'Бөлме кодын енгіз.', codeVisible:'Бөлме коды жүргізуші экранында.', invalidCode:'Экрандағы 8 таңбаны тексер. Кодта 0, O, 1 және I болмайды.', roomNotFound:'Бөлме табылмады. Экрандағы кодты тексер.', enterNameError:'Атыңды енгіз', noConnection:'Серверге қосылмады. Қайталап көр.', connectionLost:'Қайта қосылып жатыр…', connecting:'Қосылып жатыр…', connected:'Қосылды', lobbyTitle:'Ойынға қосылдың', waiting:'Жүргізуші ойынды бастағанша күте тұр.', choosing:'Жүргізуші ойын таңдап жатыр.', playersNeed:'Бастауға тағы {missing} ойыншы керек.', playersLimit:'Қазір {count} ойыншы бар, ең көбі {max} ойыншы ойнай алады. Жүргізуші басқа ойын таңдай алады.', scenesUnavailable:'Бұл ойынға қолжетімді көріністер жоқ.', offline:'Желіде жоқ', leaveRoom:'Артқа', roomJoined:'Бөлмеге қосылдың', leaveTitle:'Бөлмеден шығасың ба?', leaveCopy:'Бөлмеден шығып, қосылу бетіне қайтасың.', stay:'Қалу', confirmLeave:'Шығу', you:'сен', players:'Ойыншылар',
     results: 'Қорытынды', finalWait: 'Келесі ойынды жүргізуші таңдайды.', finalPlace: '{place}-орын', finalPoints: 'Жалпы ұпай — {score}', finalNoPoints: 'Сенде 0 ұпай', finalAudience: 'Келесі раундта ойнай аласың' }
 }[playerLocale];
 for (const mode of Object.values(GameModes)) Object.assign(copy, mode.phoneText?.[playerLocale]);
@@ -123,7 +123,6 @@ async function post(action, payload, signal) {
 
 function makePill(player) {
   const pill = document.createElement('li');
-  pill.className = 'pill' + (player.online ? '' : ' off');
   const name = document.createElement('span');
   name.className = 'roster-name';
   name.textContent = player.name + (player.id === state.selfId ? ` (${t('you')})` : '');
@@ -135,28 +134,13 @@ function makePill(player) {
   }
   if (player.avatar) {
     const monster = document.createElement('span');
-    monster.className = 'player-avatar monster-avatar';
+    monster.className = 'monster-avatar';
     monster.title = AvatarArt.avatarTitle(player.avatar, playerLocale);
     monster.innerHTML = AvatarArt.avatarSvg(player.avatar);
     pill.append(monster, name);
     return pill;
   }
-  const avatar = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  avatar.setAttribute('viewBox', '0 0 24 24');
-  avatar.setAttribute('aria-hidden', 'true');
-  avatar.classList.add('player-avatar');
-  const head = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  head.setAttribute('cx', '12');
-  head.setAttribute('cy', '8');
-  head.setAttribute('r', '4');
-  const body = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  body.setAttribute('d', 'M4.5 20a7.5 7.5 0 0 1 15 0');
-  body.setAttribute('fill', 'none');
-  body.setAttribute('stroke', 'currentColor');
-  body.setAttribute('stroke-width', '2');
-  body.setAttribute('stroke-linecap', 'round');
-  avatar.append(head, body);
-  pill.append(avatar, name);
+  pill.append(name);
   return pill;
 }
 
@@ -183,6 +167,7 @@ function render() {
     for (const section of screens) section.hidden = section.id !== screen;
   }
   document.documentElement.dataset.playerScreen = screen;
+  document.documentElement.dataset.look = screen === 'join' ? 'plain' : lookOf(state);
   $('leaveRoom').hidden = screen !== 'lobby';
   if (embeddedPlayer) {
     document.documentElement.dataset.embed = screen === 'join' ? 'player' : 'active';
@@ -224,7 +209,6 @@ function askForRoom(message = '') {
   $('roomForm').hidden = false;
   $('joinForm').hidden = true;
   document.querySelector('#join h1').textContent = t('enterCode');
-  document.querySelector('#join .join-copy').textContent = t('codeVisible');
   $('joinError').textContent = message;
 }
 if (!hasRoom) {
