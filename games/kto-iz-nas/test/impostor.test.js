@@ -334,7 +334,7 @@ test('the trial opens its topic, points at Shumi and runs once per room', t => {
   assert.equal(authors.length, 5);
   assert.ok(authors.includes('shumi'));
   assert.equal(game.round().phase, 'trialEnd');
-  assert.deepEqual(game.round().shumi, TRIAL.other);
+  assert.deepEqual(game.round().shumi, { topic: TRIAL.other, clue: TRIAL.clue });
   game.until('theme');
   game.room.actions.lobby({});
   assert.equal(game.start().ok, true);
@@ -710,6 +710,23 @@ test('suspicion marks only shown clues of others', t => {
   assert.deepEqual(other.mine().marks, [{ clue: id, author }]);
   game.act('impostorMark', other, { clue: id, on: false });
   assert.deepEqual(other.mine().marks, []);
+});
+
+test('the reaction to the reveal counts once per person and gives no points', t => {
+  const game = setup(t, 4);
+  toRound(game);
+  game.toVote();
+  const [one, two] = game.guests;
+  assert.equal(game.act('impostorReact', one, { obvious: true }).code, 'late');
+  assert.equal(game.round().reacts, null);
+  game.until('reveal');
+  for (const obvious of [true, false, true]) assert.equal(game.act('impostorReact', one, { obvious }).ok, true);
+  assert.equal(game.act('impostorReact', two, { obvious: 'yes' }).code, 'bad');
+  game.until('result');
+  assert.equal(game.act('impostorReact', two, { obvious: false }).ok, true);
+  assert.deepEqual(game.round().reacts, { obvious: 1, twist: 1 });
+  assert.equal(one.mine().react, true);
+  assert.ok(game.guests.every(guest => guest.mine().points === 0));
 });
 
 test('stop clears every timer, short ones too', t => {

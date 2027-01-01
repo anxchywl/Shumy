@@ -3,9 +3,10 @@ const { PAIRS } = require('./impostor-pairs');
 
 // все секунды игры в одном месте, их поправит живой плейтест
 const SECONDS = {
-  trial: 25, trialEnd: 8, theme: 8, clue: [25, 20], review: 8, card: 4, cardMany: 3,
+  trial: 25, trialEnd: 8, theme: 8, themeFirst: 12, clue: [25, 20], review: 8, card: 4, cardMany: 3,
   vote: 30, votes: 3, reveal: 5, chance: 12, result: 10, waiting: 20,
   close: 3, // все ответили: столько ещё можно поправить
+  read: 5, // первая тема партии: правило успевают дочитать
   quick: 1, // там, где править нечего
   tail: 10, // ответила половина: остальным остаётся не больше
   grace: 1, // последний черновик успевает дойти после нуля на часах
@@ -207,7 +208,7 @@ function createImpostor({ players, changed, toFinal }) {
     game = {
       id: randomUUID(), version: 0, phase: '', round: 0, circle: 0, people: [], impostors: [], pair: null, repeated: false,
       party: new Set(), clues: new Map(), drafts: new Map(), done: new Set(), cards: [], card: 0, tasks: new Map(), checks: new Map(),
-      marks: new Map(), votes: new Map(), tally: null, solvers: [], options: new Map(), guesses: new Map(), bets: new Map(), points: new Map(),
+      marks: new Map(), votes: new Map(), tally: null, solvers: [], options: new Map(), guesses: new Map(), bets: new Map(), reacts: new Map(), points: new Map(),
       riddles: [], solved: new Map(), answered: new Map(), closing: false, half: false, grace: 0, next: null, timer: null, poll: null, endsAt: 0,
     };
     for (const player of players.values()) player.score = 0;
@@ -223,7 +224,7 @@ function createImpostor({ players, changed, toFinal }) {
     Object.assign(game, {
       people: shuffle(chosen).map(id => ({ id, name: players.get(id).name })), impostors: [], pair: null,
       clues: new Map(chosen.map(id => [id, []])), drafts: new Map(), tasks: new Map(), checks: new Map(), marks: new Map(), votes: new Map(), tally: null,
-      solvers: [], options: new Map(), guesses: new Map(), bets: new Map(), points: new Map(), riddles: [], solved: new Map(), answered: new Map(),
+      solvers: [], options: new Map(), guesses: new Map(), bets: new Map(), reacts: new Map(), points: new Map(), riddles: [], solved: new Map(), answered: new Map(),
     });
   }
   function startTrial() {
@@ -250,7 +251,7 @@ function createImpostor({ players, changed, toFinal }) {
       game.party.add(id);
       played.set(id, (played.get(id) ?? 0) + 1);
     }
-    enter('theme', SECONDS.theme, () => enter('clue', SECONDS.clue[0], toReview));
+    enter('theme', game.round === 1 ? SECONDS.themeFirst : SECONDS.theme, () => enter('clue', SECONDS.clue[0], toReview));
   }
 
   function refusal(id, text) {
@@ -388,7 +389,7 @@ function createImpostor({ players, changed, toFinal }) {
     const done = people.filter(isDone).length;
     if (done === people.length) {
       game.closing = true;
-      trim(['theme', 'review'].includes(game.phase) ? SECONDS.quick : SECONDS.close);
+      trim(game.phase === 'theme' && game.round === 1 ? SECONDS.read : ['theme', 'review'].includes(game.phase) ? SECONDS.quick : SECONDS.close);
     } else if (!game.half && done * 2 >= people.length) {
       game.half = true;
       trim(SECONDS.tail);
@@ -496,6 +497,15 @@ function createImpostor({ players, changed, toFinal }) {
       game.bets.set(id, body.yes);
       return saved();
     },
+    // раскрытие и темы стоят на экране подряд, поэтому версию не сверяем
+    impostorReact(id, body) {
+      const early = check(id, { ...body, v: game?.version }, ['reveal', 'result']);
+      if (early) return early;
+      if (typeof body.obvious !== 'boolean') return error('bad', 'Нет такого ответа', 400);
+      game.reacts.set(id, body.obvious);
+      changed();
+      return { ok: true };
+    },
     // ответ на загадку никому больше не интересен, общий снимок не рассылаем
     impostorRiddle(id, body) {
       const early = check(id, { ...body, v: game?.version }, game && game.phase !== 'over' ? [game.phase] : []);
@@ -554,12 +564,13 @@ function createImpostor({ players, changed, toFinal }) {
       count: people.length ? { done: people.filter(isDone).length, total: people.length } : null,
       missing: phase === 'waiting' ? Math.max(0, MIN - present.length) : 0,
       topic: game.round ? null : TRIAL.topic,
-      shumi: phase === 'trialEnd' ? TRIAL.other : null,
+      shumi: phase === 'trialEnd' ? { topic: TRIAL.other, clue: TRIAL.clue } : null,
       card: card && { ...shownClue(card), author: card.author, number: game.card + 1, total: game.cards.length },
       clues: game.round ? game.people.map(({ id }) => ({ id, clues: game.clues.get(id).filter(clue => clue.shown).map(shownClue) })) : [],
       votes: game.tally && { voters: game.tally.voters, counts: game.people.map(({ id }) => ({ id, count: game.tally.counts.get(id) })) },
       impostors: open ? game.impostors.map(id => ({ id, caught: caught(id), silent: silent(id) })) : null,
       chance: open && game.solvers.length ? { solvers: game.solvers, yes: [...game.bets.values()].filter(Boolean).length, no: [...game.bets.values()].filter(yes => !yes).length } : null,
+      reacts: open ? { obvious: [...game.reacts.values()].filter(Boolean).length, twist: [...game.reacts.values()].filter(value => !value).length } : null,
       result: final ? {
         common: game.pair.common, other: game.pair.other,
         guesses: game.solvers.map(id => ({ id, topic: game.options.get(id)[game.guesses.get(id)] ?? null, right: guessedRight(id) })),
@@ -585,7 +596,7 @@ function createImpostor({ players, changed, toFinal }) {
       votes: game.votes.get(id) ?? [], riddle: riddleFor(id),
       impostor: open ? impostor(id) : null,
       options: phase === 'chance' ? game.options.get(id) ?? null : null,
-      guess: open ? game.guesses.get(id) ?? null : null, bet: open ? game.bets.get(id) ?? null : null,
+      guess: open ? game.guesses.get(id) ?? null : null, bet: open ? game.bets.get(id) ?? null : null, react: open ? game.reacts.get(id) ?? null : null,
       points: final ? game.points.get(id) ?? null : null,
     };
   }
