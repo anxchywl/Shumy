@@ -531,7 +531,7 @@ GameModes.vote = (() => {
     if (!final.done || !mine.final) return { title: say('look') };
     const { counted, played, place, score, deed } = mine.final;
     if (!played && counted) return { title: say('late'), text: say('justCame'), only: true };
-    if (!counted) return { title: say('noPodium'), text: say('noPlaces'), deed, only: true };
+    if (!counted) return { title: say('noPodium'), text: final.deeds.length ? say('noPlaces') : '', deed, only: true };
     return place ? { title: say('yourPlace', { place, nth: nth(place) }), text: say('score', { score }), deed, mood: 'hit', only: true }
       : { title: say('noPlace'), text: say('noPlaceText'), deed, only: true };
   }

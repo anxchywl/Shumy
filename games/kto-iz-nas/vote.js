@@ -221,7 +221,10 @@ function createVote({ players, changed }) {
       if (score !== ranked[index - 1]?.[1]) place = index + 1;
       return { id, place };
     });
-    const counted = game.scoredRounds >= MIN_SCORED_ROUNDS && placesAreSafe(voters, all);
+    // ушедшего на экране нет, но его голоса видны из счёта остальных
+    const gone = [...game.scores.keys()].filter(id => !players.has(id));
+    const goneAreSafe = gone.every(id => Boolean(game.scores.get(id)) === game.misses.has(id));
+    const counted = game.scoredRounds >= MIN_SCORED_ROUNDS && goneAreSafe && placesAreSafe(voters, all);
     const places = counted ? all : [];
     const deeds = shuffle([...game.deeds.values()]).sort((a, b) => b.admitted - a.admitted);
     game.final = { counted, places, deeds, step: 0, steps: [...[3, 2, 1].filter(value => places.some(entry => entry.place === value)), 'deeds'] };

@@ -583,6 +583,23 @@ test('places stay hidden when somebody only hit or only missed', t => {
   }
 });
 
+test('a guest who left still counts when places could give votes away', t => {
+  const finish = rounds => {
+    const game = party(t, 5);
+    for (let number = 0; number < 8; number++) {
+      if (number === 7) game.room.actions.leave({ pid: game.guests[4].pid });
+      const names = game.names();
+      game.round((rounds[number] ?? [null, null, null, null, null]).map(name => name === null ? null : names[name]));
+      game.finishRound();
+    }
+    game.tick(SECONDS.place * 4);
+    t.mock.timers.reset();
+    return game.vote().final.places.map(({ place }) => place);
+  };
+  assert.deepEqual(finish([[0, 1, 2, 3, 0], [1, 0, 2, null, 0], [1, 2, 0, 0, null]]), []);
+  assert.deepEqual(finish([[0, 1, 2, 0, 3], [1, 0, 2, 3, 0], [1, 2, 0, 0, null]]), [1, 2, 2, 2]);
+});
+
 test('a big party hides places only when the screen would give a vote away', t => {
   const finish = (count, votes) => {
     const game = party(t, count);
