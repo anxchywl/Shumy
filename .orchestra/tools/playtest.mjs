@@ -172,7 +172,8 @@ async function playMode(mode, port) {
         lastSpace = Date.now();
       }
       for (const phone of phones) {
-        const acted = await monkey(phone).catch(() => false);
+        const play = mode === 'dub' ? playDub : monkey;
+        const acted = await play(phone, args.screens && !covered(seenPhase)).catch(() => false);
         phoneTicks++;
         if (!acted) idleTicks++;
       }
@@ -332,6 +333,28 @@ async function monkey(phone) {
   const choice = clicks[Math.floor(random() * Math.min(3, clicks.length))];
   phone.clicks.set(choice.sel, (phone.clicks.get(choice.sel) || 0) + 1);
   await page.locator(choice.sel).first().click({ timeout: 1500 });
+  return true;
+}
+
+// «Не тот дубляж»: пишет реплику, «Готово» жмёт, когда экран фазы уже снят, чужое с ТВ не убирает
+async function playDub(phone, hold) {
+  const { page } = phone;
+  if (await page.locator('#dublineForm').isVisible()) {
+    const field = page.locator('#dublineText');
+    if (!await field.isEditable()) return true;
+    if (!await field.inputValue()) {
+      const word = () => WORDS[Math.floor(random() * WORDS.length)];
+      if (!args.long && random() < 0.2) await page.locator('#dublineHint').click({ timeout: 1500 });
+      await field.press('End');
+      await field.pressSequentially(args.long ? 'Как моя бабушка однажды перепутала космонавта с холодильником'.slice(0, 60) : `${word()} и ${word()}`);
+    }
+    if (!hold && random() < 0.6) await page.locator('#dublineReady').click({ timeout: 1500 });
+    return true;
+  }
+  const choices = page.locator('#dubline:visible').locator('#dublineOptions button:enabled:visible:not([aria-pressed=true], .dubline-quiet), #dublineTone button:enabled:visible:not([aria-pressed=true]), #dublineMark:enabled:visible:not([aria-pressed=true])');
+  const count = await choices.count();
+  if (!count) return false;
+  if (!hold) await choices.nth(Math.floor(random() * count)).click({ timeout: 1500 });
   return true;
 }
 
