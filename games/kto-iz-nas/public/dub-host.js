@@ -274,6 +274,7 @@ const DubTextHost = (() => {
     <button class="btn quiet" id="dublineSound"></button>
     <button class="btn quiet" id="dublineLeave"></button>
     <strong id="dublineTogether" hidden></strong>
+    <span id="dublineVoted" role="status" hidden></span>
   </div>
 </section>`;
 
@@ -283,7 +284,7 @@ const DubTextHost = (() => {
       onPhone: 'Пиши на телефоне', ready: 'Готово {count} из {total}', repeated: 'Сцены пошли по второму кругу',
       picking: 'Команды выбирают', picked: 'Выбрали {count} из {total}', pickTask: 'Какая реплика пойдёт на экран?',
       vote: 'Чья реплика лучше?', voted: 'Ответили {count} из {total}', dropWhich: 'Какую версию скрыть?',
-      replay: 'Победила версия {number}', together: 'Читаем вместе', quote: '«{text}»', won: 'Победа', tie: 'Ничья, победа общая', script: 'Победил сценарий', scriptBy: 'Запасная версия, без очков',
+      replay: 'Победила версия {number}', replayTie: 'Победа общая: версии {list}', score: 'Счёт: {list}', together: 'Читаем вместе', quote: '«{text}»', won: 'Победа', tie: 'Ничья, победа общая', script: 'Победил сценарий', scriptBy: 'Запасная версия, без очков',
       noVotes: 'Никто не голосовал', noChoice: 'Голосования не было', noLines: 'Сегодня говорил сценарий', hidden: 'Реплика скрыта',
       team: 'Команда {number}', more: 'и ещё {count}', podium: 'Итоги дубляжа', end: 'Дубляж окончен', noPoints: 'Очков никто не набрал', place: 'место',
       chorus: 'Читаем хором', again: 'Ещё партия', drop: 'Скрыть', dropOne: 'Скрыть версию', dropCancel: 'Не скрывать', mute: 'Звука нет', unmute: 'Включить голос', allow: 'Включить звук',
@@ -296,20 +297,20 @@ const DubTextHost = (() => {
       onPhone: 'Write on your phone', ready: 'Ready: {count} of {total}', repeated: 'Scenes are going round again',
       picking: 'Teams are choosing', picked: 'Chosen: {count} of {total}', pickTask: 'Which line goes on screen?',
       vote: 'Whose line is best?', voted: 'Answered: {count} of {total}', dropWhich: 'Which version to hide?',
-      replay: 'Version {number} wins', together: 'Read it together', quote: '“{text}”', won: 'Winner', tie: 'A tie, both win', script: 'The script wins', scriptBy: 'A spare line, no points',
+      replay: 'Version {number} wins', replayTie: 'A shared win: versions {list}', score: 'Score: {list}', together: 'Read it together', quote: '“{text}”', won: 'Winner', tie: 'A tie, both win', script: 'The script wins', scriptBy: 'A spare line, no points',
       noVotes: 'Nobody voted', noChoice: 'There was no vote', noLines: 'The script spoke today', hidden: 'The line is hidden',
       team: 'Team {number}', more: 'and {count} more', podium: 'Dub results', end: 'That’s a wrap', noPoints: 'Nobody scored', place: 'place',
       chorus: 'All together now', again: 'Play again', drop: 'Hide', dropOne: 'Hide a version', dropCancel: 'Keep them all', mute: 'No sound', unmute: 'Turn voice on', allow: 'Turn sound on',
-      leave: 'To lobby', leaveSure: 'Leave the party?', paused: 'Connection lost', checkVoice: 'Check the voice', checkText: 'One, two, three. This is your TV speaking.',
+      leave: 'To lobby', leaveSure: 'Leave the game?', paused: 'Connection lost', checkVoice: 'Check the voice', checkText: 'One, two, three. This is your TV speaking.',
       noVoice: 'No voice here, we read together', micOn: 'Microphone: on', micOff: 'Microphone: off', start: 'Minimum players: {min}',
       votes: { one: '{count} vote', other: '{count} votes' }, points: { one: '{count} point', other: '{count} points' },
     },
     kk: {
-      scene: '{number}-көрініс, барлығы {total}', version: '{number}-нұсқа, барлығы {total}', important: 'маңызды дауыспен', sleepy: 'ұйқылы дауыспен',
+      scene: '{number}-көрініс, барлығы {total}', version: '{number}-нұсқа, барлығы {total}', important: 'салтанатты дауыспен', sleepy: 'ұйқылы дауыспен',
       onPhone: 'Телефоныңа жаз', ready: 'Дайын: {count}/{total}', repeated: 'Көріністер екінші айналымға кетті',
       picking: 'Командалар таңдап жатыр', picked: 'Таңдады: {count}/{total}', pickTask: 'Экранға қай реплика шығады?',
       vote: 'Кімнің репликасы жақсы?', voted: 'Жауап берді: {count}/{total}', dropWhich: 'Қай нұсқаны жасырамыз?',
-      replay: '{number}-нұсқа жеңді', together: 'Бірге оқимыз', quote: '«{text}»', won: 'Жеңіс', tie: 'Тең түсті, жеңіс ортақ', script: 'Сценарий жеңді', scriptBy: 'Қосалқы нұсқа, ұпайсыз',
+      replay: '{number}-нұсқа жеңді', replayTie: 'Жеңіс ортақ: {list}-нұсқалар', score: 'Есеп: {list}', together: 'Бірге оқимыз', quote: '«{text}»', won: 'Жеңіс', tie: 'Тең түсті, жеңіс ортақ', script: 'Сценарий жеңді', scriptBy: 'Қосалқы нұсқа, ұпайсыз',
       noVotes: 'Ешкім дауыс бермеді', noChoice: 'Дауыс беру болмады', noLines: 'Бүгін сценарий сөйледі', hidden: 'Реплика жасырылды',
       team: '{number}-команда', more: 'және тағы {count}', podium: 'Дубляж қорытындысы', end: 'Дубляж аяқталды', noPoints: 'Ешкім ұпай жинамады', place: 'орын',
       chorus: 'Хормен оқимыз', again: 'Тағы ойнау', drop: 'Жасыру', dropOne: 'Нұсқаны жасыру', dropCancel: 'Жасырмау', mute: 'Дыбыс жоқ', unmute: 'Дауысты қосу', allow: 'Дыбысты қосу',
@@ -320,6 +321,8 @@ const DubTextHost = (() => {
   };
 
   const FINAL = ['podium', 'chorus', 'end'];
+  const TAP_GUARD_MS = 500; // второй клик двойного не должен достаться следующему экрану
+  const SURE_MS = 600; // раньше второе «В лобби» ещё не подтверждение
   const CHARS_PER_MS = 0.014; // столько успевает обычный голос, дальше ускоряем до 1,2
   let host, $, locale, stage;
   let S = null; // снимок дубляжа, пока экран открыт
@@ -328,6 +331,9 @@ const DubTextHost = (() => {
   let deadline = 0;
   let dropping = false;
   let leaving = 0;
+  let leavingSince = 0;
+  let guard = 0;
+  let reported = null; // что сервер знает о голосе этого экрана
   let voice = null;
   let blocked = false; // браузер ждёт касания
   let speech = null;
@@ -349,6 +355,18 @@ const DubTextHost = (() => {
     const all = window.speechSynthesis?.getVoices?.() ?? [];
     const fits = all.filter(item => item.localService && item.lang.toLowerCase().split(/[-_]/)[0] === locale);
     voice = fits.find(item => item.default) ?? fits[0] ?? null;
+    report();
+  }
+  // без голоса сервер показывает версии быстрее
+  function report() {
+    const audible = Boolean(voice) && !blocked;
+    if (reported === audible) return;
+    reported = audible;
+    host.api('dubScreen', { lang: locale, voice: audible });
+  }
+  function hold() {
+    clearTimeout(guard);
+    guard = setTimeout(() => { guard = 0; if (S) render(); }, TAP_GUARD_MS);
   }
   function hush() {
     speech = null;
@@ -371,6 +389,7 @@ const DubTextHost = (() => {
     line.onerror = event => {
       if (event.error === 'not-allowed' && speech === current) {
         blocked = true;
+        report();
         if (S) render();
       }
       finish();
@@ -427,13 +446,25 @@ const DubTextHost = (() => {
   }
 
   // ---------- экран ----------
+  const few = (list, most) => list.slice(0, most).join(', ') + (list.length > most ? ` ${t('more', { count: list.length - most })}` : '');
   function names(unit) {
     const people = unit.people.map(({ name }) => name);
-    const shown = unit.team && people.length > 3 ? [...people.slice(0, 3), t('more', { count: people.length - 3 })] : people;
-    return unit.team ? `${t('team', { number: unit.team })}: ${shown.join(', ')}` : shown.join(', ');
+    return unit.team ? `${short(unit)}: ${few(people, 3)}` : people.join(', ');
   }
   // при большой ничьей на командные списки нет места
   const short = unit => unit.team ? t('team', { number: unit.team }) : names(unit);
+  // имён столько, сколько влезает под ступень, остальные числом
+  function crew(unit, room) {
+    if (!unit.team) return '';
+    const people = unit.people.map(({ name }) => name);
+    let shown = 1;
+    while (shown < people.length && people.slice(0, shown + 1).join(', ').length <= room) shown += 1;
+    return few(people, shown);
+  }
+  function score(units, most) {
+    if (!units.some(({ points }) => points)) return '';
+    return t('score', { list: few(units.map(unit => `${short(unit)} — ${unit.points}`), most) });
+  }
   const face = unit => unit.people[0]?.avatar ? `<span class="podium-avatar" aria-hidden="true">${AvatarArt.avatarSvg(unit.people[0].avatar)}</span>` : '';
   const esc = value => String(value).replace(/[&<>"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]));
   function fill(element, html) {
@@ -447,8 +478,8 @@ const DubTextHost = (() => {
     if (phase === 'premiere') return t('version', show) + (teams ? ` · ${t(show.tone)}` : '');
     if (phase === 'pick') return t('picking');
     if (phase === 'vote') return t(dropping ? 'dropWhich' : 'vote');
-    if (phase === 'replay') return t('replay', show);
-    if (phase === 'author') return result.reason ? t('scene', { number, total }) : result.winners.length > 1 ? t('tie') : t(result.winners[0].spare ? 'script' : 'won');
+    if (phase === 'replay') return show.tie ? t('replayTie', { list: show.tie.join(', ') }) : t('replay', show);
+    if (phase === 'author') return result.reason ? t('scene', { number, total }) : result.winners.length > 1 ? t('tie') + (result.winners.length > 4 ? ` · ${t('votes', { count: result.votes })}` : '') : t(result.winners[0].spare ? 'script' : 'won');
     if (FINAL.includes(phase)) return t(phase);
     return t('scene', { number, total });
   }
@@ -484,7 +515,8 @@ const DubTextHost = (() => {
       fill($('dublineWinner'), winners.map(({ text, spare, by }) => `<article><strong>${text === null ? esc(t('hidden')) : esc(t('quote', { text }))}</strong>
         <p>${by.length === 1 ? face(by[0]) : ''}<span>${esc(spare ? t('scriptBy') : by.map(winners.length > 2 ? short : names).join(', '))}</span></p></article>`).join('')
         + (S.result.reason ? `<strong>${esc(t(S.result.reason))}</strong>` : '')
-        + (winners.length ? `<em>${esc(t('votes', { count: S.result.votes }))}</em>` : ''));
+        + (winners.length && winners.length < 5 ? `<em>${esc(t('votes', { count: S.result.votes }))}</em>` : '')
+        + `<footer>${esc(score(S.result.score, winners.length > 6 ? 2 : winners.length > 4 ? 3 : winners.length > 2 ? 4 : 8))}</footer>`);
     }
 
     const podium = phase === 'podium' || phase === 'end';
@@ -496,9 +528,9 @@ const DubTextHost = (() => {
       $('dublinePodium').hidden = !top.length;
       $('dublinePodium').dataset.count = top.length;
       fill($('dublinePodium'), order.map(unit => `<div class="step place-${unit.place}" role="listitem"><div class="step-player">${face(unit)}
-        <strong>${esc(short(unit))}</strong><span>${esc(t('points', { count: unit.points }))}</span></div>
+        <strong>${esc(short(unit))}</strong><span>${esc(t('points', { count: unit.points }))}</span>${unit.team ? `<small>${esc(crew(unit, 30))}</small>` : ''}</div>
         <div class="block"><span class="rank">${unit.place}</span><span class="rank-label">${esc(t('place'))}</span></div></div>`).join(''));
-      const rest = places.slice(top.length).map(short);
+      const rest = places.slice(top.length).map(unit => unit.team ? `${short(unit)}: ${crew(unit, 20)}` : short(unit));
       put($('dublineRest'), top.length ? rest.join(' · ') : t('noPoints'));
     }
     const { best } = S.final ?? {};
@@ -512,7 +544,10 @@ const DubTextHost = (() => {
 
     $('dublineAgain').hidden = !FINAL.includes(phase);
     const droppable = ['premiere', 'replay'].includes(phase) && S.show.text !== null;
+    $('dublineVoted').hidden = phase !== 'vote';
+    if (S.voted) put($('dublineVoted'), t('voted', S.voted));
     $('dublineDrop').hidden = !droppable && phase !== 'vote';
+    $('dublineDrop').disabled = Boolean(guard);
     put($('dublineDrop'), t(phase !== 'vote' ? 'drop' : dropping ? 'dropCancel' : 'dropOne'));
     $('dublineSound').hidden = !voice || FINAL.includes(phase) || phase === 'vote' || phase === 'author';
     put($('dublineSound'), t(blocked ? 'allow' : S.silent ? 'unmute' : 'mute'));
@@ -529,6 +564,7 @@ const DubTextHost = (() => {
       origin = performance.now() - S.elapsedMs;
       dropping = false;
       hush();
+      hold();
     }
     deadline = performance.now() + S.deadlineInMs;
     render();
@@ -570,29 +606,32 @@ const DubTextHost = (() => {
       if (S) render();
       else renderLobby(host.state());
     });
-    host.api('dubScreen', { lang: locale });
     put($('dublineAgain'), t('again'));
-    $('dublineAgain').onclick = () => { if (S) send('dubAgain'); };
+    $('dublineAgain').onclick = () => { if (S && !guard) send('dubAgain'); };
     $('dublineDrop').onclick = () => {
-      if (!S) return;
+      if (!S || guard) return;
+      hold();
       if (S.phase !== 'vote') {
         hush();
-        return send('dubDrop', { version: S.show.id });
+        send('dubDrop', { version: S.show.id });
+        return render();
       }
       dropping = !dropping;
       render();
     };
     $('dublineList').onclick = event => {
       const version = event.target.closest('[data-drop]')?.dataset.drop;
-      if (!version || !S) return;
+      if (!version || !S || guard) return;
+      hold();
       dropping = false;
       send('dubDrop', { version });
       render();
     };
     $('dublineSound').onclick = () => {
-      if (!S) return;
+      if (!S || guard) return;
       if (blocked) {
         blocked = false;
+        report();
         said = '';
         return render();
       }
@@ -601,16 +640,17 @@ const DubTextHost = (() => {
     };
     // выход из партии просит второе нажатие, итоги отпускают сразу
     $('dublineLeave').onclick = () => {
-      if (!S) return;
+      if (!S || (leaving && performance.now() - leavingSince < SURE_MS)) return;
       if (leaving || FINAL.includes(S.phase)) {
         clearTimeout(leaving);
         leaving = 0;
         return host.transition('lobby');
       }
+      leavingSince = performance.now();
       leaving = setTimeout(() => { leaving = 0; if (S) render(); }, 3000);
       render();
     };
-    $('dublineCheck').onclick = () => { blocked = false; speak(t('checkText'), 'important', 4000); };
+    $('dublineCheck').onclick = () => { blocked = false; report(); speak(t('checkText'), 'important', 4000); };
     $('dublineMic').onclick = () => host.api('settings', { dubMic: !host.state().dubMic });
     window.addEventListener('pagehide', hush);
     requestAnimationFrame(tick);
