@@ -34,7 +34,7 @@ GameModes.impostor = (() => {
 
   const copy = {
     ru: {
-      game: 'Самозванец', requirement: 'Нужно 4 игрока. Больше 12: лишние смотрят и входят в следующий раунд',
+      game: 'Самозванец', requirement: '4–12 игроков, лишние входят в следующий раунд',
       trial: 'Проба', round: 'Раунд {number} из {total}', time: '{seconds} с', lobby: 'В лобби', shumi: 'Шуми',
       trialTitle: 'Тема: {topic}', trialRule: 'Подскажи тему в 1–3 словах, но не называй её', ready: 'Готово: {done} из {total}', readyMark: 'готово',
       themeTitle: 'У одного тема другая. Возможно, у тебя', themeTitle2: 'У двоих тема другая. Возможно, у тебя', themeRule: 'Подскажи свою тему, но не называй её. Потом найдём лишнего', seen: 'Тему посмотрели: {done} из {total}',
@@ -62,7 +62,7 @@ GameModes.impostor = (() => {
       err_empty: 'Напиши подсказку', err_rude: 'Напиши без грубых слов', err_topic: 'Не называй тему', err_repeat: 'Такая уже была', err_late: 'Не успели, этот шаг закончился', offline: 'Нет связи. Отправим, когда она вернётся',
     },
     en: {
-      game: 'The Impostor', requirement: 'Needs 4 players. Above 12, the rest watch and join the next round',
+      game: 'The Impostor', requirement: '4–12 players, extras join the next round',
       trial: 'Practice', round: 'Round {number} of {total}', time: '{seconds} s', lobby: 'Back to lobby', shumi: 'Shumi',
       trialTitle: 'Topic: {topic}', trialRule: 'Hint at the topic in 1–3 words without naming it', ready: 'Ready: {done} of {total}', readyMark: 'ready',
       themeTitle: 'One topic is different. It may be yours', themeTitle2: 'Two players have a different topic. One may be you', themeRule: 'Hint at your topic without naming it. Then we find the odd one out', seen: 'Checked their topic: {done} of {total}',
@@ -90,7 +90,7 @@ GameModes.impostor = (() => {
       err_empty: 'Write a clue', err_rude: 'No swearing, please', err_topic: 'Do not name your topic', err_repeat: 'That clue was already used', err_late: 'Too late, this step is over', offline: 'No connection. We will send it when you are back',
     },
     kk: {
-      game: 'Жалған ойыншы', requirement: '4 ойыншы керек. 12-ден асса, қалғаны қарап отырып, келесі раундта ойнайды',
+      game: 'Жалған ойыншы', requirement: '4–12 ойыншы, қалғаны келесі раундта ойнайды',
       trial: 'Сынақ', round: '{number}-раунд, барлығы {total}', time: '{seconds} с', lobby: 'Бөлмеге оралу', shumi: 'Шуми',
       trialTitle: 'Тақырып: {topic}', trialRule: 'Тақырыпты атамай, 1–3 сөзбен ишара жаса', ready: 'Дайын: {done}/{total}', readyMark: 'дайын',
       themeTitle: 'Бір адамның тақырыбы басқа. Бәлкім, ол сенсің', themeTitle2: 'Екі адамның тақырыбы басқа. Бәлкім, бірі сенсің', themeRule: 'Тақырыбыңды атамай, ишара жаса. Сосын бөтенді іздейміз', seen: 'Тақырыбын көрді: {done}/{total}',
@@ -172,14 +172,14 @@ GameModes.impostor = (() => {
       if (target) send('impostorHide', { clue: target.dataset.clue, hidden: target.dataset.hidden !== 'true' });
     };
     $('impostorLobby').onclick = () => transition('lobby');
-    window.addEventListener('resize', fit);
+    new ResizeObserver(fit).observe($('impostorMain'));
     requestAnimationFrame(tickHost);
   }
   // на двенадцати игроках с длинными подсказками текст ужимается ровно настолько, чтобы всё влезло
   function fit() {
     const main = host.$('impostorMain');
     if (!main.clientHeight) return;
-    for (let scale = 1; scale > .45; scale -= .05) {
+    for (let scale = 1; scale > .38; scale -= .05) {
       main.style.setProperty('--fit', scale.toFixed(2));
       if (main.scrollHeight <= main.clientHeight + 1) break;
     }
@@ -212,6 +212,7 @@ GameModes.impostor = (() => {
   function people(round, locale, options = {}) {
     const element = make('ul', undefined, options.clues ? 'imp-people' : 'imp-lineup');
     element.dataset.size = round.people.length > 6 ? 'many' : 'few';
+    element.style.setProperty('--half', Math.ceil(round.people.length / 2));
     element.append(...round.people.map(person => personTile(person, round, locale, options)));
     return [element];
   }
@@ -291,6 +292,7 @@ GameModes.impostor = (() => {
     const { phase } = round;
     if (phase === 'trialEnd') return t(locale, 'trialEndRule', { topic: pick(round.topic, locale), other: pick(round.shumi, locale) });
     if (phase === 'theme' && round.repeated) return `${t(locale, 'themeRule')}. ${t(locale, 'repeated')}`;
+    if (phase === 'vote' && round.people.length > 6) return '';
     const key = { trial: 'trialRule', theme: 'themeRule', review: 'reviewRule', vote: 'voteRule', chance: 'chanceRule', waiting: 'waitingRule' }[phase];
     return key ? t(locale, key) : '';
   }
@@ -636,13 +638,12 @@ GameModes.impostor = (() => {
       }
       const marked = new Set(mine.marks.map(({ author }) => author));
       return screen(t(locale, two(round) ? 'voteLead2' : 'voteLead'), out, () => [
-        grid(round.people.filter(({ id }) => id !== state.selfId).map(({ id, name }) => {
+        grid([...round.people.filter(({ id }) => id !== state.selfId).map(({ id, name }) => {
           const item = button(undefined, 'vote', { id }, phone.votes.includes(id));
           item.append(make('span', name));
           if (marked.has(id)) item.append(make('small', t(locale, 'suspected')));
           return item;
-        })),
-        two(round) && phone.votes.length === 1 && button(t(locale, 'oneEnough'), 'enough'),
+        }), ...(two(round) && phone.votes.length === 1 ? [button(t(locale, 'oneEnough'), 'enough')] : [])]),
       ], [round.people.map(({ id }) => id), phone.votes, [...marked]]);
     },
     votes: (round, mine, locale) => screen(t(locale, 'look'), mine.votes.length ? t(locale, 'voteDone', { names: names(round, mine.votes, locale) }) : ''),

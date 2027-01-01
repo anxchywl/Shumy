@@ -24,7 +24,7 @@
 
 /* игроки стоят в ряд, как на опознании */
 .imp-screen .imp-lineup { grid-auto-columns:minmax(0, 1fr); grid-auto-flow:column; gap:1.2vw; }
-.imp-screen .imp-lineup[data-size="many"] { grid-auto-flow:row; grid-template-columns:repeat(6, minmax(0, 1fr)); }
+.imp-screen .imp-lineup[data-size="many"] { grid-auto-flow:row; grid-template-columns:repeat(var(--half), minmax(0, 1fr)); }
 .imp-screen .imp-lineup li { min-width:0; padding:calc(1.6vh * var(--fit)) .8vw; border-radius:1rem; background:var(--surface); }
 .imp-screen .imp-lineup li.is-ready { background:var(--accent-soft); }
 .imp-screen .imp-lineup .imp-who { flex-direction:column; gap:calc(.8vh * var(--fit)); text-align:center; }
@@ -75,6 +75,7 @@
 .imp-screen #impostorHideHint { color:var(--muted); font-size:clamp(1.4rem, 2.6vh, 3.4rem); }
 @media (min-aspect-ratio:3/2) {
   .imp-screen .imp-people[data-size="many"] { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+  .imp-screen .imp-people:has(> :nth-child(9):last-child) { grid-template-columns:repeat(3, minmax(0, 1fr)); }
   .imp-screen .imp-people[data-size="few"] { grid-template-columns:repeat(3, minmax(0, 1fr)); }
 }
 
@@ -95,7 +96,6 @@
 #impostor #impostorFeedback { margin-top:.6rem; color:var(--danger); font-weight:700; }
 #impostor #impostorFeedback:empty { display:none; }
 #impostor #impostorBody:not(:empty) { display:grid; gap:.7rem; margin-top:.8rem; }
-#impostor #impostorBody > [data-act="enough"] { position:sticky; bottom:.6rem; }
 #impostor .imp-sent { display:flex; align-items:center; gap:.8rem; }
 #impostor .imp-sent p { flex:1; min-width:0; font-size:1.25rem; font-weight:750; line-height:1.2; overflow-wrap:anywhere; }
 #impostor .imp-sent p:empty { display:none; }
@@ -105,6 +105,7 @@
 #impostor .imp-pairs { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.6rem; }
 #impostor .imp-pairs button { min-height:4.25rem; }
 #impostor :is(.imp-grid button,.imp-pairs button:last-child,#impostorBody > button[aria-pressed],.imp-pairs button[aria-pressed]) { border-color:var(--edge); background:var(--surface); color:var(--text); }
+#impostor #impostorBody button[data-act="enough"] { border-color:var(--accent); background:var(--accent); color:var(--action-ink); }
 #impostor .imp-grid button { display:grid; align-content:center; justify-items:center; min-height:3rem; padding:.3rem .4rem; font-size:clamp(.94rem, 4.4vw, 1.1rem); line-height:1.12; text-align:center; overflow-wrap:break-word; }
 #impostor .imp-grid span { max-width:100%; overflow-wrap:anywhere; }
 #impostor .imp-grid small { color:var(--muted); font-size:.82rem; font-weight:650; }
@@ -124,5 +125,10 @@
   #impostor #impostorForm { grid-template-columns:minmax(0, 1fr) auto auto; }
   #impostor #impostorForm button { width:auto; }
   #impostor .imp-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+  #impostor:not([data-phase="theme"]) #impostorTopic { min-height:2.75rem; margin-top:.5rem; }
+  #impostor #impostorBody:not(:empty) { gap:.4rem; margin-top:.5rem; }
+  #impostor .imp-quote { padding:.2rem 0; font-size:1.8rem; }
+  #impostor .imp-grid { gap:.4rem; }
+  #impostor .imp-grid button { min-height:2.75rem; padding-block:.1rem; }
   #impostor .imp-gain { font-size:4rem; }
 }
