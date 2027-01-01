@@ -376,6 +376,7 @@ function createDraw({ players, changed, toFinal, sendEvent, latestConnection }) 
     if (phase !== 'draw') return;
     turn.deadline += Date.now() - since;
     armHint();
+    watchScreens();
     checkArtists();
   }
 
