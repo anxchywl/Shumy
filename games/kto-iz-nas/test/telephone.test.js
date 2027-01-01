@@ -471,15 +471,40 @@ test('the example gives a choice, then an answer, and hurries when half have cho
   assert.equal(guests[0].mine().choice, undefined);
 });
 
-test('waiting never lasts more than five seconds without a new example', t => {
-  const game = setup(t, 4);
+test('an example waits for the first free player, then the answer comes in eight seconds', t => {
+  const game = setup(t, 5);
+  const { round, guests } = game;
+  const { cover } = round();
   game.tick(SECONDS.intro);
+  assert.equal(round().example.index, cover, 'the intro drawing becomes the first example');
+  game.tick(15);
+  assert.equal(round().example.phase, 'choice');
+  game.submit(guests[0]);
+  assert.equal(round().example.remainingMs, SECONDS.example.choice * 1000);
+  game.tick(SECONDS.example.choice);
+  assert.equal(round().example.phase, 'answer');
   let quiet = 0;
-  for (let second = 0; second < SECONDS.draw; second++) {
-    quiet = game.round().example?.phase === 'choice' ? 0 : quiet + 1;
-    assert.ok(quiet <= 5, `quiet for ${quiet} s at ${second} s`);
+  while (round().phase === 'draw' && round().remainingMs > 1000) {
+    quiet = round().example.phase === 'choice' ? 0 : quiet + 1;
+    assert.ok(quiet <= 5, `quiet for ${quiet} s, ${round().remainingMs} ms left`);
     game.tick(1);
   }
+});
+
+test('no example repeats within a round, the last answer stays', t => {
+  const game = setup(t, 11);
+  const { round, guests } = game;
+  const shown = [];
+  game.tick(SECONDS.intro);
+  while (['draw', 'caption'].includes(round().phase)) {
+    const { index, phase } = round().example;
+    if (shown.at(-1) !== index) shown.push(index);
+    // зритель выбирает сразу, примеры идут быстрее всего
+    if (phase === 'choice' && guests[10].mine().choice === undefined) game.act('telephoneExample', guests[10], { example: index, choice: 0 });
+    game.tick(1);
+  }
+  assert.equal(shown.length, 10);
+  assert.equal(new Set(shown).size, 10);
 });
 
 test('applause counts once per frame and picks the finalists', t => {
@@ -544,6 +569,7 @@ test('a tie shows two chains for five seconds each', t => {
   assert.equal(round().winner, 1);
   game.tick(5);
   assert.equal(round().phase, 'result');
+  assert.deepEqual(round().winners.map(chain => chain.id), ids.slice(0, 2), 'both stay on the final screen');
 });
 
 test('no votes means no winner', t => {
@@ -579,6 +605,17 @@ test('the host hides a chain after the reveal, from the vote, the winner and the
   assert.deepEqual(round().winners, []);
   assert.equal(round().chains.length, 1);
   assert.ok(![a, b, c].some(id => JSON.stringify(guests.map(guest => guest.state())).includes(id)));
+});
+
+test('every chain hidden is not the same as nobody answered', t => {
+  const game = setup(t, 4);
+  const { round } = game;
+  game.toReveal();
+  game.skipReveal();
+  game.tick(SECONDS.vote);
+  for (const { id } of round().chains) assert.equal(game.act('telephoneHide', null, { chain: id }).ok, true);
+  assert.deepEqual(round().chains, []);
+  assert.equal(round().empty, false);
 });
 
 test('phrases do not repeat until the deck is over', t => {
@@ -676,6 +713,60 @@ test('a scribble of any length is simplified, not cut', () => {
   assert.deepEqual([...ui.fitPaths([[0, 0, 100, 0, 200, 1, 300, 0]])[0]], [0, 0, 300, 0]);
 });
 
+// точки нарисованной кривой, как их проведёт canvas
+function rendered(path) {
+  let [x, y] = path;
+  return [[x, y], ...Array.from(ui.curve(path)).flatMap(([ax, ay, bx, by, toX, toY]) => {
+    const points = Array.from({ length: 12 }, (_, index) => {
+      const t = (index + 1) / 12, u = 1 - t;
+      const mix = (from, a, b, to) => u ** 3 * from + 3 * u * u * t * a + 3 * u * t * t * b + t ** 3 * to;
+      return [mix(x, ax, bx, toX), mix(y, ay, by, toY)];
+    });
+    [x, y] = [toX, toY];
+    return points;
+  })];
+}
+const pairs = path => Array.from({ length: path.length / 2 }, (_, index) => [path[index * 2], path[index * 2 + 1]]);
+function gap(points, line) {
+  return Math.max(...points.map(([x, y]) => Math.min(...line.slice(1).map(([bx, by], index) => {
+    const [ax, ay] = line[index], dx = bx - ax, dy = by - ay;
+    const along = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(x - ax - along * dx, y - ay - along * dy);
+  }))));
+}
+// палец ведёт линию шагами в несколько единиц и чуть дрожит
+const stroke = (corners, step = 5) => corners.slice(1).flatMap(([bx, by], index) => {
+  const [ax, ay] = corners[index], count = Math.ceil(Math.hypot(bx - ax, by - ay) / step);
+  return Array.from({ length: count + 1 }, (_, turn) => [ax + (bx - ax) * turn / count + Math.sin(turn * 7) * 0.4, ay + (by - ay) * turn / count + Math.cos(turn * 5) * 0.4]);
+}).flat().map(Math.round);
+const around = (count, at) => Array.from({ length: count }, (_, index) => at(index)).flat().map(Math.round);
+
+test('everyone sees the shape its author drew', () => {
+  const shapes = {
+    square: stroke([[150, 100], [150, 300], [430, 300], [430, 100], [150, 100]]),
+    Z: stroke([[200, 80], [400, 80], [200, 320], [400, 320]]),
+    zigzag: stroke([[40, 40], [60, 120], [80, 40], [100, 120], [120, 40]]),
+    octagon: stroke(Array.from({ length: 9 }, (_, index) => [300 + Math.cos(index * Math.PI / 4) * 150, 200 + Math.sin(index * Math.PI / 4) * 150])),
+    circle: around(200, index => [300 + Math.cos(index / 31) * 150, 200 + Math.sin(index / 31) * 150]),
+    eye: around(40, index => [300 + Math.cos(index / 6) * 6, 200 + Math.sin(index / 6) * 6]),
+    scribble: around(3000, index => [300 + Math.cos(index / 23) * 280 * Math.sin(index / 311), 200 + Math.sin(index / 17) * 190]),
+  };
+  for (const [name, path] of Object.entries(shapes)) {
+    const [sent] = ui.fitPaths([path]);
+    const line = rendered(sent);
+    assert.equal(validDrawing([[...sent]]), true, name);
+    assert.ok(gap(line, pairs(path)) <= 2, `${name}: drawn ${gap(line, pairs(path))} away from the hand`);
+    assert.ok(gap(pairs(path), line) <= 2, `${name}: the hand is ${gap(pairs(path), line)} away from the line`);
+    assert.deepEqual([...ui.fitPaths([sent])[0]], [...sent], `${name}: an opened draft does not change`);
+  }
+  const circle = rendered(ui.fitPaths([shapes.circle])[0]);
+  const turns = circle.slice(2).map(([x, y], index) => {
+    const [[ax, ay], [bx, by]] = circle.slice(index, index + 2);
+    return Math.abs(Math.atan2((bx - ax) * (y - by) - (by - ay) * (x - bx), (bx - ax) * (x - bx) + (by - ay) * (y - by)));
+  });
+  assert.ok(Math.max(...turns) < 0.2, `a circle has no corners: ${Math.max(...turns)}`);
+});
+
 test('bad drawings and texts are refused', () => {
   for (const paths of [null, [], [[]], [[1, 1]], [[1, 1, 2]], [[-1, 0, 1, 1]], [[601, 0, 1, 1]], [[0, 401, 1, 1]], [[0.5, 0, 1, 1]], [['1', 0, 1, 1]]]) assert.equal(validDrawing(paths), false);
   assert.equal(clean('  кот \n\u0000 на\u202e  лыжах '), 'кот на лыжах');
@@ -692,7 +783,36 @@ test('the stop list catches swearing and spares ordinary words', () => {
     'көтеру', 'көтерді', 'борсық', 'себебі', 'еңбек', 'ебедейсіз', 'сөгу', 'ұрттау', 'қорлау', 'котёнок', 'сығу', 'сиыр', 'амбар', 'сіңлі', 'қотыр']) {
     assert.equal(isRude(word), false, word);
   }
-  for (const word of ['Хуйня какая-то', 'ОХУЕТЬ', 'ёбаный кот', 'заебал', 'блять', 'распиздяй', 'мудак', 'fucking cat', 'Bullshit!', 'қотақ', 'сігейін']) assert.equal(isRude(word), true, word);
+  for (const word of ['Хуйня какая-то', 'ОХУЕТЬ', 'ёбаный кот', 'заебал', 'съебал', 'блять', 'распиздяй', 'мудак', 'fucking cat', 'Bullshit!', 'қотақ', 'сігейін',
+    'хер', 'Сука!', 'говно', 'dick', 'cock', 'х у й', 'это х у й', 'я х.у.й', 'б-л-я', 'f u c k', 'F.U.C.K', 'xуй', 'xyй', 'x у й', 'fuсk', 'cукa']) assert.equal(isRude(word), true, word);
+});
+
+test('the stop list spares every deck of the game and a hundred look-alikes', () => {
+  const decks = ['crowd-questions', 'draw-words', 'dub-scenes', 'impostor-pairs', 'questions', 'quiz-questions', 'show-words', 'vote-questions', 'telephone-prompts'];
+  const rude = [];
+  let total = 0;
+  const walk = value => {
+    if (typeof value === 'string') {
+      total += 1;
+      if (isRude(value)) rude.push(value);
+    } else if (value && typeof value === 'object') Object.values(value).forEach(walk);
+  };
+  for (const deck of decks) walk(require(`../${deck}.js`));
+  assert.ok(total > 5000);
+  const lookalikes = `
+    себет себетте себеттен себетке себеті себу себеді себіл себеп себебі Себастьян Себастьяна Себастопол ебелек еңбек көбелек себя себестоимость
+    хлеб хлебу хлебать небу небеса учеба учебник ребенок ребус требует потребует гребет погреб погребу жеребец стебель стебли мебель колебание
+    лебедь лебеди волшебник служебный целебный враждебный судебный зебу зебра щебет щебень дебаты дебют серебро теребить усугубить плебей хребет
+    худой худеть похудел художник хутор хурма хулиган хула худи духи духовка ухо уху уха воздухе кухня сухие сухой мухи муха петухи пастухи старухи
+    слухи чихуахуа страхуй застрахую психует кухарка шкатулка Хуан ухудшить похуже нахулиганить захудалый
+    рубля корабля употребля дубляж бляшка бляха бляшки ансамбля грабля сабля вопля оскорбляет вдохновляет республика публика
+    көтер көтеру көтеріп көтерме көтерілді көтерем көтен қотан қотару қотарып қотыр қотырлау қотарыс котлета котенок котята котик
+    херсон херувим хересом шиллер сук сучок сукно суккулент сукно барсук рисунок мандарин команда скипидар
+    cocktail cockpit cockatoo peacock shuttlecock dickens dictionary scunthorpe shiitake therapist cookie
+  `.trim().split(/\s+/);
+  assert.ok(lookalikes.length > 100);
+  for (const word of [...lookalikes, 'а и б сидели на трубе', 'я и ты и он', 'у а о', 'План А и Б и В', 'vitamin A B C', 'T-shirt и кот', 'кота к врачу']) if (isRude(word)) rude.push(word);
+  assert.deepEqual(rude, []);
 });
 
 test('every text exists in three languages', () => {
