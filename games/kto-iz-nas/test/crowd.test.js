@@ -233,6 +233,16 @@ test('the split of 50 rounds half up and a return to the first guess counts as k
   assert.deepEqual(game.scores(), [113, 13, 13, 13]);
 });
 
+test('a guest who left does not take a share of the 50', t => {
+  const game = setup(t, 5);
+  game.answers([0, 0, 0, 1, 1], null, [60, 60, 30, 60, 60]);
+  game.until('second');
+  game.leave('p3');
+  game.leave('p4');
+  game.until('result');
+  assert.deepEqual(game.scores(), [25, 25, 0]);
+});
+
 test('the finale asks for a risk instead of a percent', t => {
   const game = setup(t, 6);
   game.toFinale();

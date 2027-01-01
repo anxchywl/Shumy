@@ -158,7 +158,7 @@ function createCrowd({ players, changed }) {
     });
   }
   function nearestPercents() {
-    const entries = isFinale() ? [] : [...game.picks.percent];
+    const entries = isFinale() ? [] : [...game.picks.percent].filter(([id]) => players.has(id));
     const best = Math.min(...entries.map(([, percent]) => Math.abs(percent - share())));
     return entries.filter(([, percent]) => Math.abs(percent - share()) === best).map(([id]) => id);
   }
