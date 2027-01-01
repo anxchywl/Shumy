@@ -4,7 +4,7 @@ const path = require('path');
 const os = require('os');
 const { randomBytes, randomUUID, timingSafeEqual } = require('crypto');
 const { renderQrSvg } = require('./qr');
-const QUESTIONS = require('./questions');
+const { createVote } = require('./vote');
 const { createDraw } = require('./draw');
 const { createDub, SCENE_FILES, TAKE_MAX_BYTES } = require('./dub');
 const { createCrowd } = require('./crowd');
@@ -20,10 +20,10 @@ const { createDictation } = require('./dictation');
 const { generateAvatar, AVATARS } = require('./avatar');
 
 const PORT = Number(process.env.PORT) || 5181;
-const VOTE_SECONDS = Number(process.env.VOTE_SECONDS) || 20;
 
-// новая игра добавляет сюда одну строку, режим vote пока живёт в этом файле
+// новая игра добавляет сюда одну строку
 const MODES = {
+  vote: createVote,
   draw: createDraw,
   dub: createDub,
   crowd: createCrowd,
@@ -37,7 +37,7 @@ const MODES = {
   monster: createMonster,
   dictation: createDictation,
 };
-const MODE_IDS = ['vote', ...Object.keys(MODES)];
+const MODE_IDS = Object.keys(MODES);
 const ROOM_HOST_ACTIONS = ['next', 'lobby', 'settings', 'kick'];
 
 function lanIp() {
@@ -88,29 +88,17 @@ function createRoom(code) {
       otherRounds: null,
       mode: null,
       anonymous: false,
-      deck: shuffle([...QUESTIONS]),
-      question: null,
-      startedAt: 0,
-      endsAt: 0,
-      votes: new Map(), // voterId -> targetId
-      voteTimes: new Map(),
-      results: null,
-      timer: null,
     };
-  }
-  function shuffle(a) {
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    return a;
   }
 
   function lobbyStart(list) {
     if (!game.mode) return { reason: 'chooseFirst' };
     const mode = modes[game.mode];
-    if (mode?.availability) return mode.availability();
-    const { min, max = null } = mode?.limits ?? { min: 2 };
-    const count = mode ? list.filter(player => player.online).length : list.length;
+    if (mode.availability) return mode.availability();
+    const { min, max = null } = mode.limits ?? { min: 2 };
+    const count = list.filter(player => player.online).length;
     const missing = Math.max(0, min - count);
-    let reason = mode?.unavailable?.() ?? null;
+    let reason = mode.unavailable?.() ?? null;
     if (missing) reason = 'playersNeed';
     else if (max !== null && count > max) reason = 'playersLimit';
     return { reason, min, max, count, missing };
@@ -122,10 +110,10 @@ function createRoom(code) {
   }
 
   function publicState() {
-    const { phase, round, totalRounds, remainingMs = phase === 'question' ? Math.max(0, game.endsAt - Date.now()) : 0 } = progress();
+    const { phase, round, totalRounds, remainingMs = 0 } = progress();
     const list = [...players.values()].map(p => ({
       id: p.id, name: p.name, color: p.color, avatar: p.avatar, score: p.score, online: p.online,
-      voted: game.votes.has(p.id), timesPicked: p.timesPicked,
+      voted: modes.vote.hasVoted(p.id), timesPicked: p.timesPicked,
     }));
     const state = {
       // clients drop a snapshot that arrives after a newer one
@@ -137,11 +125,9 @@ function createRoom(code) {
       round,
       totalRounds,
       anonymous: game.anonymous,
-      question: game.question,
       remainingMs,
-      durationMs: modes[game.mode]?.durationMs ?? VOTE_SECONDS * 1000,
+      durationMs: modes[game.mode]?.durationMs ?? 20000,
       players: list,
-      results: game.results,
       standings: phase === 'final' ? finalStandings(list) : undefined,
       joinUrl: `${JOIN_URL}?room=${code}`,
     };
@@ -207,79 +193,23 @@ function createRoom(code) {
   function tellPresence(leftId) {
     for (const mode of Object.values(modes)) mode.presenceChanged?.(leftId);
     broadcast();
-    maybeAllVoted();
   }
 
   // ---------- game logic ----------
-  function startQuestion() {
-    game.round += 1;
-    if (game.deck.length === 0) game.deck = shuffle([...QUESTIONS]);
-    game.question = game.deck.pop();
-    game.votes = new Map();
-    game.voteTimes = new Map();
-    game.results = null;
-    game.phase = 'question';
-    game.startedAt = Date.now();
-    game.endsAt = game.startedAt + VOTE_SECONDS * 1000;
-    clearTimeout(game.timer);
-    game.timer = setTimeout(reveal, VOTE_SECONDS * 1000 + 300);
-    broadcast();
-  }
-
-  function reveal() {
-    if (game.phase !== 'question') return;
-    clearTimeout(game.timer);
-    const tally = new Map();
-    for (const [voter, target] of game.votes) {
-      if (!tally.has(target)) tally.set(target, []);
-      tally.get(target).push(voter);
-    }
-    const max = Math.max(0, ...[...tally.values()].map(v => v.length));
-    const winners = max > 0 ? [...tally].filter(([, v]) => v.length === max).map(([t]) => t) : [];
-    const gained = {};
-    for (const [voter, target] of game.votes) {
-      if (winners.includes(target)) {
-        const t = game.voteTimes.get(voter) ?? game.endsAt;
-        const speed = Math.max(0, (game.endsAt - t) / (VOTE_SECONDS * 1000));
-        gained[voter] = 500 + Math.round(500 * speed);
-        const p = players.get(voter);
-        if (p) p.score += gained[voter];
-      }
-    }
-    for (const w of winners) { const p = players.get(w); if (p) p.timesPicked += 1; }
-    const bars = [...tally]
-      .map(([id, voters]) => ({ id, count: voters.length, voters: game.anonymous ? [] : voters }))
-      .sort((a, b) => b.count - a.count);
-    game.results = { bars, winners, gained, totalVotes: game.votes.size };
-    game.phase = 'reveal';
-    broadcast();
-  }
-
   function next() {
-    if (game.phase === 'lobby') {
-      if (!game.mode) return { error: 'Сначала выбери игру' };
-      const mode = modes[game.mode];
-      const count = mode ? [...players.values()].filter(p => p.online).length : players.size;
-      // режим со своей availability сам отвечает, скольких игроков не хватает
-      if (count < 2 && !mode?.availability) return;
-      if (mode) {
-        const started = mode.start({ totalRounds: game.totalRounds });
-        if (started.error) return started;
-        game.phase = game.mode;
-        broadcast();
-        return;
-      }
-      for (const p of players.values()) { p.score = 0; p.timesPicked = 0; }
-      startQuestion();
-    } else if (game.phase === 'question') reveal();
-    else if (game.phase === 'reveal') {
-      if (game.round >= game.totalRounds) { game.phase = 'final'; broadcast(); }
-      else startQuestion();
-    }
+    if (game.phase !== 'lobby') return;
+    if (!game.mode) return { error: 'Сначала выбери игру' };
+    const mode = modes[game.mode];
+    const count = [...players.values()].filter(p => p.online).length;
+    // режим со своей availability сам отвечает, скольких игроков не хватает
+    if (count < 2 && !mode.availability) return;
+    const started = mode.start({ totalRounds: game.totalRounds });
+    if (started.error) return started;
+    game.phase = game.mode;
+    broadcast();
   }
 
   function stopTimers() {
-    clearTimeout(game.timer);
     for (const mode of Object.values(modes)) mode.stop();
   }
 
@@ -305,19 +235,6 @@ function createRoom(code) {
   function toLobby(keepGuests = false) {
     resetGame(keepGuests);
     broadcast();
-  }
-
-  function allOnlinePlayersVoted() {
-    const online = [...players.values()].filter(p => p.online);
-    return online.length > 0 && online.every(p => game.votes.has(p.id));
-  }
-
-  function maybeAllVoted() {
-    if (game.phase !== 'question' || !allOnlinePlayersVoted()) return;
-    const roundVotes = game.votes;
-    setTimeout(() => {
-      if (game.votes === roundVotes && allOnlinePlayersVoted()) reveal();
-    }, 600);
   }
 
   function uniqueName(name, id) {
@@ -351,21 +268,7 @@ function createRoom(code) {
       const id = sessions.get(pid);
       sessions.delete(pid);
       players.delete(id);
-      game.votes.delete(id);
       tellPresence(id);
-      return { ok: true };
-    },
-    vote({ pid, target, round }) {
-      if (game.phase !== 'question' || (round !== undefined && round !== game.round) || Date.now() >= game.endsAt) {
-        return { error: 'Этот раунд уже закрыт для голосования' };
-      }
-      const voter = sessions.get(pid);
-      if (!voter || !players.has(target)) return { error: 'Нет такого игрока' };
-      if (game.votes.has(voter)) return { error: 'Ты уже проголосовал' };
-      game.votes.set(voter, target);
-      game.voteTimes.set(voter, Date.now());
-      broadcast();
-      maybeAllVoted();
       return { ok: true };
     },
     // host (TV) actions
@@ -383,7 +286,7 @@ function createRoom(code) {
         resetGame(true);
         return next() ?? { ok: true };
       }
-      const advanced = modes[game.mode]?.advance?.({ phase, turnId });
+      const advanced = modes[game.mode]?.advance?.({ phase, round, turnId });
       if (advanced) return advanced;
       if (phase === undefined || (phase === now.phase && round === now.round)) return next() ?? { ok: true };
       return { ok: true };

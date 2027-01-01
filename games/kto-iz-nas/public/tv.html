@@ -8,6 +8,7 @@
 <link rel="icon" href="data:,">
 <script>if (new URLSearchParams(location.search).get('shumyEmbed') === 'host') document.documentElement.dataset.embed = 'host';</script>
 <script src="./theme.js?v=15"></script>
+<link rel="stylesheet" href="./vote.css">
 <link rel="stylesheet" href="./dub.css">
 <link rel="stylesheet" href="./crowd.css">
 <link rel="stylesheet" href="./quiz.css">
@@ -80,38 +81,7 @@
   .waiting-art { display:block; flex:none; align-self:center; width:min(10rem, 60%); height:auto; overflow:visible; }
   .lobby-room:not(.is-waiting) .waiting-art { display:none; }
 
-  /* question */
-  .qwrap { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:safe center; align-items:center; text-align:center; gap:2vh; overflow:auto; }
   .lead { font-size:4.5vh; font-weight:800; color:var(--muted); }
-  .qtext { font-size:9vh; font-weight:750; line-height:1.05; max-width:85vw; letter-spacing:-0.025em; overflow-wrap:anywhere; text-wrap:balance; }
-  #s-question .top { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; }
-  #qcount { text-align:right; }
-  #qrule { font-size:clamp(1rem, 2.8vh, 2rem); }
-  .timer { position:relative; width:10vh; height:10vh; }
-  .timer svg { width:100%; height:100%; transform:rotate(-90deg); }
-  .timer .num { position:absolute; inset:0; display:grid; place-items:center; font-size:4.5vh; font-weight:750; font-variant-numeric:tabular-nums; }
-  .voters { display:flex; flex-wrap:wrap; gap:.9vh; justify-content:center; margin:1.6vh 0; max-height:20vh; overflow:auto; }
-  .voters .pill { font-size:2.6vh; padding:.6vh 1.4vh; }
-
-  /* reveal */
-  .rq { font-size:4.5vh; font-weight:800; margin:1vh 0 2vh; overflow-wrap:anywhere; }
-  #voteTally { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.6fr); align-items:safe center; gap:3vw; flex:1; min-height:0; overflow:auto; }
-  #voteSpotlight { display:grid; justify-items:center; gap:1vh; text-align:center; font-size:5.5vh; line-height:1.08; overflow-wrap:anywhere; }
-  #voteSpotlight .player-avatar { width:13vh; }
-  #voteSpotlight small { color:var(--muted); font-size:4.1vh; }
-  .rows { display:grid; align-content:start; gap:1vh; max-height:100%; overflow:auto; }
-  .row { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:.6vh 1vw; padding:1vh 1vw; background:var(--surface); border:1px solid var(--edge); border-radius:.8vh; }
-  .row .nm { display:flex; align-items:center; gap:.6em; font-size:4.1vh; font-weight:850; min-width:0; overflow-wrap:anywhere; }
-  .row .player-avatar { width:4.5vh; }
-  .row .track { grid-column:1 / -1; height:.65vh; background:var(--edge); border-radius:.7vh; }
-  .row .fill { height:100%; background:var(--muted); border-radius:inherit; }
-  .row .vote-number { font-size:4.1vh; font-weight:850; }
-  .row .who { grid-column:1 / -1; font-size:2.5vh; color:var(--muted); font-weight:650; overflow-wrap:anywhere; }
-  .row.win { border-color:var(--accent); background:var(--accent-soft); }
-  .row.win .fill { background:var(--accent); }
-  .gains { display:flex; flex-wrap:wrap; gap:.8vh; margin:1.4vh 0; max-height:16vh; overflow:auto; align-items:center; }
-  .gains .pill { font-size:2.5vh; padding:.65vh 1.3vh; }
-
   /* final */
   #s-final { align-items:center; }
   #s-final > .top, #s-final > .bar { width:100%; }
@@ -143,7 +113,7 @@
   #finalSummary { text-align:center; overflow-wrap:anywhere; }
   #s-final .bar, .flagship .bar { display:flex; flex:none; flex-wrap:wrap; gap:.75rem; margin-top:1rem; }
   .flagship .duel-main { align-content:safe center; min-height:0; overflow:auto; }
-  #qround, #rround, #finalSummary { font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; overflow-wrap:anywhere; }
+  #finalSummary { font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; overflow-wrap:anywhere; }
   /* режимы на общей разметке: текст от трёх процентов высоты, иначе с трёх метров не прочитать */
   .duel-screen:not(.flagship) { font-size:clamp(1.1rem, 3vh, 2.25rem); }
   .duel-screen:not(.flagship) > .top span { font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; }
@@ -152,7 +122,6 @@
   .duel-screen:not(.flagship) .duel-card :is(p, small, button) { font-size:inherit; }
   .duel-cards:has(> :only-child) { grid-template-columns:minmax(0, 1fr); }
   .screen:not(.sketch-screen) .sketch-clock:not(.urgent) { color:var(--text); }
-  .gains { font-size:2.8vh; }
   .duel-screen .duel-main { gap:min(1rem, 1.5vh); }
   .duel-screen:not(.flagship) .duel-card { gap:min(.6rem, 1vh); padding:min(1.3rem, 2vh); }
   .hint { font-size:2vh; color:var(--muted); }
@@ -202,31 +171,14 @@
     .lobby { flex:none; }
     .start-panel { grid-template-columns:minmax(0,1fr); }
     #hostError { position:fixed; z-index:5; right:1rem; bottom:.5rem; left:1rem; font-size:.9rem; }
-    .qwrap { gap:1rem; padding-block:2rem; }
-    #s-question .top { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
-    #qcount { grid-column:1 / -1; text-align:left; }
     .lead { font-size:1.1rem; }
-    .qtext { max-width:100%; font-size:clamp(2.3rem,10vw,4rem); overflow-wrap:anywhere; }
-    .timer { width:clamp(6rem,24vw,9rem); height:clamp(6rem,24vw,9rem); }
-    .timer .num { font-size:2.2rem; }
-    .voters { max-height:8rem; margin:0; }
-    .voters .pill { font-size:.9rem; padding:.5rem .8rem; }
-    .rq { font-size:1.35rem; margin:.5rem 0 1rem; }
-    #voteTally { grid-template-columns:minmax(0,1fr); gap:1rem; }
-    #voteSpotlight { font-size:1.8rem; }
-    #voteSpotlight small { font-size:1.25rem; }
-    .rows { max-height:18rem; }
-    .row .nm { font-size:1rem; }
-    .row .vote-number { font-size:1.15rem; }
-    .row .who { font-size:.75rem; }
-    .gains .pill { font-size:.8rem; }
     #s-final { min-height:100dvh; gap:.75rem; }
     .final-top { align-items:center; }
     .final-top h1 { font-size:2.2rem; }
     .final-top .hint { padding:.45rem .65rem; font-size:.72rem; }
     .podium { flex:none; gap:.45rem; width:100%; margin:.5rem auto 0; padding:0; }
     .final-scores .podium { min-height:0; }
-    #qround, #rround, #finalSummary { font-size:clamp(1.25rem, 5vw, 2rem); }
+    #finalSummary { font-size:clamp(1.25rem, 5vw, 2rem); }
     .podium[data-count="1"] { grid-template-columns:minmax(0, 70%); }
     .step-player { margin-bottom:.6rem; }
     .podium-avatar { width:2.5rem; margin-bottom:.35rem; }
@@ -377,22 +329,6 @@
     <section class="game-panel" id="gameModes" aria-labelledby="gamePanelTitle">
       <h2 class="game-panel-title" id="gamePanelTitle" data-text="chooseGame">Выбери игру</h2>
       <div class="game-grid">
-        <button class="game-tile" type="button" data-mode="vote" aria-pressed="false">
-          <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
-            <g stroke="#30342f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-              <path d="M16 86c-2-26 6-42 22-42s24 16 22 42Z" fill="#ee9878"/>
-              <circle cx="31" cy="64" r="3" fill="#30342f" stroke="none"/><circle cx="44" cy="64" r="3" fill="#30342f" stroke="none"/>
-              <path d="M32 74c3 2 7 2 10 0" fill="none"/>
-              <path d="M24 38l3-14 8 7 4-11 4 11 8-7 3 14Z" fill="#f3be63"/>
-              <path d="M64 86c-2-30 7-48 24-48s26 18 24 48Z" fill="#7fb59f"/>
-              <circle cx="81" cy="60" r="3" fill="#30342f" stroke="none"/><circle cx="95" cy="60" r="3" fill="#30342f" stroke="none"/>
-              <ellipse cx="88" cy="72" rx="3" ry="4" fill="#30342f" stroke="none"/>
-              <path d="M84 4h24c5 0 8 3 8 8v8c0 5-3 8-8 8h-12l-8 7 1-7h-5c-5 0-8-3-8-8v-8c0-5 3-8 8-8Z" fill="#fffaf1"/>
-              <path d="M92 11c0-3 2-4 4-4s4 1 4 4c0 3-4 3-4 6" fill="none"/>
-            </g>
-          </svg>
-          <span class="game-tile-name" data-vote="game">Кто из нас?</span>
-        </button>
       </div>
       <details class="more-games">
         <summary data-text="moreGames">Ещё игры</summary>
@@ -408,33 +344,6 @@
       </div>
     </section>
   </div>
-</section>
-
-<section class="screen" id="s-question">
-  <div class="top">
-    <span class="lead" id="qround"></span>
-    <div class="timer" role="timer">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--edge)" stroke-width="10"/>
-        <circle id="ring" cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5"/></svg>
-      <div class="num" id="tnum"></div>
-    </div>
-    <span class="lead" id="qcount"></span>
-  </div>
-  <div class="qwrap">
-    <div class="lead" data-text="voteLead">Кто из нас скорее всего…</div>
-    <h1 class="qtext" id="qtext"></h1>
-    <p class="lead" id="qrule" data-text="voteRule"></p>
-  </div>
-  <div class="voters" id="voters"></div>
-  <div class="bar"><button class="btn" id="skip" data-text="showAnswers" data-transition>Показать ответы</button></div>
-</section>
-
-<section class="screen" id="s-reveal">
-  <div class="top"><span class="lead" id="rround"></span><span class="hint"><kbd data-text="spaceKey">Пробел</kbd> <span data-text="next">Дальше</span></span></div>
-  <h1 class="rq" id="rq"></h1>
-  <div id="voteTally"><div id="voteSpotlight" aria-live="polite"></div><div class="rows" id="rows"></div></div>
-  <div class="gains" id="gains"></div>
-  <div class="bar"><button class="btn" id="next" data-transition><span id="nextLabel">Дальше</span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button></div>
 </section>
 
 <section class="screen" id="s-final">
@@ -473,7 +382,7 @@
 <script src="./tv.js"></script>
 <script>
 // tv.js ставит плитки в «Ещё игры», первый ряд и его порядок выбирает лобби
-document.querySelector('#gameModes > .game-grid').prepend(...['telephone', 'draw', 'duel', 'fake']
+document.querySelector('#gameModes > .game-grid').prepend(...['telephone', 'draw', 'duel', 'fake', 'vote']
   .map(mode => document.querySelector(`#gameModes [data-mode="${mode}"]`)).filter(Boolean));
 </script>
 </body>

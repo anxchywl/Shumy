@@ -1,4 +1,70 @@
 GameModes.vote = (() => {
+  const tile = `
+<button class="game-tile" type="button" data-mode="vote" aria-pressed="false">
+  <svg class="game-tile-art" viewBox="0 0 120 90" aria-hidden="true">
+    <g stroke="#30342f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M16 86c-2-26 6-42 22-42s24 16 22 42Z" fill="#ee9878"/>
+      <circle cx="31" cy="64" r="3" fill="#30342f" stroke="none"/><circle cx="44" cy="64" r="3" fill="#30342f" stroke="none"/>
+      <path d="M32 74c3 2 7 2 10 0" fill="none"/>
+      <path d="M24 38l3-14 8 7 4-11 4 11 8-7 3 14Z" fill="#f3be63"/>
+      <path d="M64 86c-2-30 7-48 24-48s26 18 24 48Z" fill="#7fb59f"/>
+      <circle cx="81" cy="60" r="3" fill="#30342f" stroke="none"/><circle cx="95" cy="60" r="3" fill="#30342f" stroke="none"/>
+      <ellipse cx="88" cy="72" rx="3" ry="4" fill="#30342f" stroke="none"/>
+      <path d="M84 4h24c5 0 8 3 8 8v8c0 5-3 8-8 8h-12l-8 7 1-7h-5c-5 0-8-3-8-8v-8c0-5 3-8 8-8Z" fill="#fffaf1"/>
+      <path d="M92 11c0-3 2-4 4-4s4 1 4 4c0 3-4 3-4 6" fill="none"/>
+    </g>
+  </svg>
+  <span class="game-tile-name" data-vote="game">Кто из нас?</span>
+</button>`;
+  const hostScreen = `
+<section class="screen" id="s-question">
+  <div class="top">
+    <span class="lead" id="qround"></span>
+    <div class="timer" role="timer">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--edge)" stroke-width="10"/>
+        <circle id="ring" cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5"/></svg>
+      <div class="num" id="tnum"></div>
+    </div>
+    <span class="lead" id="qcount"></span>
+  </div>
+  <div class="qwrap">
+    <div class="lead" data-text="voteLead">Кто из нас скорее всего…</div>
+    <h1 class="qtext" id="qtext"></h1>
+    <p class="lead" id="qrule" data-text="voteRule"></p>
+  </div>
+  <div class="voters" id="voters"></div>
+  <div class="bar"><button class="btn" id="skip" data-text="showAnswers" data-transition>Показать ответы</button></div>
+</section>
+
+<section class="screen" id="s-reveal">
+  <div class="top"><span class="lead" id="rround"></span><span class="hint"><kbd data-text="spaceKey">Пробел</kbd> <span data-text="next">Дальше</span></span></div>
+  <h1 class="rq" id="rq"></h1>
+  <div id="voteTally"><div id="voteSpotlight" aria-live="polite"></div><div class="rows" id="rows"></div></div>
+  <div class="gains" id="gains"></div>
+  <div class="bar"><button class="btn" id="next" data-transition><span id="nextLabel">Дальше</span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button></div>
+</section>`;
+  const phoneScreen = `
+<section id="question" hidden>
+  <div class="eyebrow" id="round"></div>
+  <p class="muted">Кто из нас скорее всего…</p>
+  <h1 id="prompt"></h1>
+  <p class="muted" id="voteRule" data-i18n="voteRule"></p>
+  <div class="choices" id="choices"></div>
+  <div class="card" id="voted" role="status" hidden>
+    <strong><svg class="icon" aria-hidden="true"><use href="./icons.svg#check"/></svg>Голос принят</strong>
+    <p class="muted">Ждём результаты раунда.</p>
+  </div>
+</section>
+
+<section id="reveal" hidden>
+  <div class="eyebrow" id="resultRound"></div>
+  <h1>Результат раунда</h1>
+  <p id="winners"></p>
+  <div class="card">
+    <span class="score" id="gained"></span>
+    <p id="roundTotal"></p>
+  </div>
+</section>`;
   const hostText = {
     ru: {
       game: 'Кто из нас?',
@@ -238,5 +304,5 @@ GameModes.vote = (() => {
     phone.$('choices').onclick = vote;
   }
 
-  return { t, hostText, phoneText, screen: state => state.phase, initHost, renderHost, primary, finalNote, initPhone, renderPhone, leavePhone };
+  return { tile, hostScreen, phoneScreen, t, hostText, phoneText, screen: state => state.phase, initHost, renderHost, primary, finalNote, initPhone, renderPhone, leavePhone };
 })();
