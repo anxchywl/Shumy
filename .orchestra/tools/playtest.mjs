@@ -172,6 +172,7 @@ async function playMode(mode, port) {
         lastSpace = Date.now();
       }
       for (const phone of phones) {
+        if (mode === 'show') await typeShownWord(phone, tv).catch(() => {});
         const acted = await monkey(phone).catch(() => false);
         phoneTicks++;
         if (!acted) idleTicks++;
@@ -183,7 +184,7 @@ async function playMode(mode, port) {
       }
       // пройденную фазу ведущий закрывает сам, иначе прогон не дойдёт до итогов
       if (covered(phase) && Date.now() - phaseSince > 4000 && phones.length === players) {
-        const forward = tv.locator('.screen.on .btn:not(.quiet):enabled:visible, .screen.on #dubFinish:enabled:visible').and(tv.locator(':not([id$=Cancel], [id$=Lobby], [id$=Retry])')).first();
+        const forward = tv.locator('.screen.on .btn:not(.quiet):enabled:visible, .screen.on #dubFinish:enabled:visible, .screen.on #showAdvance:enabled:visible').and(tv.locator(':not([id$=Cancel], [id$=Lobby], [id$=Retry])')).first();
         if (await forward.count()) await forward.click({ timeout: 1500 }).catch(() => {});
       }
       const due = Date.now() - lastSampleAt > sampleEvery * 1000;
@@ -263,6 +264,17 @@ async function waitForName(tv, name) {
   } catch {
     return false;
   }
+}
+
+// угадывающий бот сам слова не видит, поэтому примерно каждое третье подсматривает на тв
+async function typeShownWord({ page }, tv) {
+  const input = page.locator('#showText:visible');
+  if (random() > 0.35 || !(await input.count())) return;
+  const word = await tv.evaluate(() => S.show?.phase === 'act' ? document.querySelector('#s-show #showWord').textContent : '');
+  if (!word) return;
+  await input.fill(word, { timeout: 1500 });
+  await input.press('Enter', { timeout: 1500 });
+  await page.waitForTimeout(150);
 }
 
 // телефонный игрок: заполняет поля, рисует на холсте и жмёт доступные кнопки
