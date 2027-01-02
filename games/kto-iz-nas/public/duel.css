@@ -1,23 +1,85 @@
 .duel-screen .duel-main { display:grid; align-content:center; gap:1rem; flex:1; width:min(100%, 72rem); margin:auto; }
 .duel-screen .duel-main h1 { font-size:clamp(2rem, 5vw, 4.5rem); line-height:1.1; }
-.duel-screen #duelStatus { font-size:clamp(1.2rem, 2vw, 1.8rem); font-weight:700; }
 .duel-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
 .duel-card { display:grid; align-content:start; gap:.6rem; min-width:0; padding:1.3rem; border:2px solid var(--text); border-radius:1rem; background:var(--surface); }
 .duel-card strong { font-size:1.1em; }
 .duel-card p { margin:0; font-size:clamp(1.1rem, 2vw, 1.7rem); font-weight:750; overflow-wrap:anywhere; }
 .duel-card small { color:var(--muted); font-weight:700; }
 .duel-card button { width:auto; min-height:2.8rem; background:var(--surface); color:var(--text); }
-#duelForm { display:grid; gap:.7rem; margin-top:1.4rem; }
-#duelForm input { min-width:0; }
-#duel .choices button[aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 0 0 2px var(--accent); }
-#duel #duelClock { color:var(--muted); font-weight:700; }
-#duel #duelFeedback { color:var(--danger); font-weight:700; }
-#duelResult { display:grid; gap:.8rem; }
 @media (max-width:44rem) {
   .duel-cards { grid-template-columns:minmax(0,1fr); }
   .duel-card { padding:1rem; }
 }
-#duelRound, :where(#s-duel) #duelClock, #duelStatus.result-summary { font-size:clamp(1.25rem, 4.1vh, 3.5rem); font-weight:800; overflow-wrap:anywhere; }
+
+/* экраны самой дуэли, классы duel-* выше общие с другими играми */
+.duel-top { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; width:100%; }
+#duelClock { font-weight:800; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.answer { --face:var(--accent); --face-ink:var(--action-ink); display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; border:0; border-radius:var(--radius); background:var(--face); color:var(--face-ink); font-weight:800; line-height:1.15; letter-spacing:-.02em; text-align:center; overflow-wrap:anywhere; transition:background-color .3s ease, color .3s ease, box-shadow .15s ease; }
+.answer[data-side="1"] { --face:var(--peach); --face-ink:var(--peach-ink); }
+.answer.is-lost { --face:var(--block); --face-ink:var(--text); }
+.answer-text { text-wrap:balance; }
+.answer small { font-weight:700; letter-spacing:0; }
+
+#s-duel { gap:calc(var(--u) * 2.4); }
+#s-duel .duel-top { min-height:calc(var(--u) * 6); }
+#s-duel #duelClock { font-size:calc(var(--u) * 6.4); }
+#duelRoom { margin-left:auto; font-size:calc(var(--u) * 4.1); font-weight:800; line-height:1.2; }
+#duelStatus { color:var(--muted); font-size:calc(var(--u) * 4.1); font-weight:700; line-height:1.2; text-align:center; overflow-wrap:anywhere; }
+.duel-stage { flex:1; display:grid; grid-template:minmax(0, calc(var(--u) * 50)) / minmax(0, 1fr) auto minmax(0, 1fr); align-content:center; align-items:center; gap:calc(var(--u) * 2); width:100%; max-width:165vh; min-height:0; }
+#s-duel #duelCards:not([hidden]) { display:contents; }
+#s-duel .mascot-badge { --mascot-width:calc(var(--u) * 44); grid-column:2; grid-row:1; align-self:end; }
+#s-duel:has(#duelCards[hidden]) .mascot-badge { --mascot-width:calc(var(--u) * 58); align-self:center; }
+#s-duel .answer { grid-row:1; align-self:stretch; gap:calc(var(--u) * 2); padding:calc(var(--u) * 3); font-size:calc(var(--u) * 6.4); }
+#s-duel .answer[data-side="0"] { grid-column:1; }
+#s-duel .answer[data-side="1"] { grid-column:3; }
+#s-duel .answer[data-size="medium"] { font-size:calc(var(--u) * 5.2); }
+#s-duel .answer[data-size="long"] { font-size:calc(var(--u) * 4.3); }
+#s-duel .answer small { font-size:calc(var(--u) * 4.1); }
+#s-duel .answer button { min-height:max(44px, calc(var(--u) * 6)); padding:0 calc(var(--u) * 3); border-radius:calc(var(--u) * 3); background:var(--bg); color:var(--text); font-size:max(1rem, calc(var(--u) * 2.8)); }
+#s-duel[data-phase="result"] #duelPrompt { order:2; color:var(--muted); font-size:calc(var(--u) * 4.1); letter-spacing:-.01em; }
+#s-duel[data-phase="result"] #duelStatus { order:1; color:var(--text); font-size:calc(var(--u) * 7.2); font-weight:800; line-height:1.12; letter-spacing:-.025em; }
+#s-duel[data-phase="result"] :is(.duel-stage, .duel-bar) { order:3; }
+.duel-bar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:calc(var(--u) * 2); width:100%; }
+#s-duel .duel-bar .btn { min-height:max(44px, calc(var(--u) * 8)); font-size:calc(var(--u) * 3.2); }
+
+#duel { display:flex; flex:1; flex-direction:column; gap:1rem; }
+#duel .duel-top { align-items:center; min-height:2.25rem; }
+#duelAsk { margin:0; color:var(--muted); font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+#duel #duelClock { margin-left:auto; font-size:2.25rem; }
+#duel #duelLead { margin:0; color:var(--muted); font-size:1.125rem; font-weight:600; line-height:1.35; }
+#duel .mascot-badge { --mascot-width:min(18rem, 76vw, 40vh); margin-block:auto; }
+#duel #duelFeedback { margin:0; color:var(--danger); font-weight:700; }
+#duelFeedback:empty { display:none; }
+#duelText { width:100%; min-width:0; }
+html[data-look="plain"] #duelText { font-size:1.5rem; }
+:is(#duelChoices, #duelResult):not([hidden]) { flex:1; display:flex; flex-direction:column; gap:.75rem; min-height:0; }
+#duel .answer { flex:1 0 8rem; gap:.6rem; width:100%; max-height:16rem; padding:1rem 1.25rem; font-size:2.1rem; }
+#duel .answer[data-size="medium"] { font-size:1.6rem; }
+#duel .answer[data-size="long"] { font-size:1.3rem; }
+#duel .answer small { font-size:1.125rem; }
+#duel .answer:enabled:hover { transform:none; }
+#duel .answer[aria-pressed="true"] { box-shadow:inset 0 0 0 8px var(--text); }
+#duel button.answer:disabled { opacity:1; }
+.duel-skip { min-height:44px; border:0; background:none; color:var(--muted); font-size:1.125rem; text-decoration:underline; text-underline-offset:.25em; }
+.duel-skip[aria-pressed="true"] { color:var(--text); font-weight:800; }
+
 @media (max-width:44rem) {
-  #duelRound, :where(#s-duel) #duelClock, #duelStatus.result-summary { font-size:clamp(1.25rem, 5vw, 2rem); }
+  #s-duel .duel-stage { grid-template:none / minmax(0, 1fr); }
+  #s-duel :is(.answer, .mascot-badge)[class] { grid-column:1; grid-row:auto; max-height:none; min-height:9rem; justify-self:stretch; }
+  #s-duel .mascot-badge[class] { min-height:0; justify-self:center; }
 }
+@media (max-width:22.5rem) {
+  #duel { gap:.7rem; }
+  #duel .answer { padding-block:.75rem; font-size:1.7rem; }
+  #duel .answer[data-size="medium"] { font-size:1.35rem; }
+  #duel .answer[data-size="long"] { font-size:1.15rem; }
+}
+@media (max-height:30rem) and (orientation:landscape) {
+  :is(#duelChoices, #duelResult):not([hidden]) { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .duel-skip { grid-column:1 / -1; }
+  #duelForm { grid-template-columns:minmax(0, 1fr) auto; }
+  #duelForm label { grid-column:1 / -1; }
+  html[data-look="plain"] main #duelForm button { margin:0; }
+  #duel .answer { min-height:7rem; }
+}
+@media (prefers-reduced-motion:reduce) { .answer { transition:none; } }

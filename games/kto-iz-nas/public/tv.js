@@ -57,19 +57,18 @@ const modeCopy = {
 };
 for (const mode of Object.values(GameModes)) {
   if (mode.hostScreen) $('hostError').insertAdjacentHTML('beforebegin', mode.hostScreen);
-  if (mode.tile) document.querySelector('.more-games .game-grid').insertAdjacentHTML('beforeend', mode.tile);
+  if (mode.tile) document.querySelector('#gameModes .game-grid').insertAdjacentHTML('beforeend', mode.tile);
 }
 document.querySelectorAll('#gameModes [data-mode]').forEach(button => {
   const mode = GameModes[button.dataset.mode];
   const [name, description] = modeCopy[locale][button.dataset.mode] ?? [mode.t(locale, 'game'), mode.t(locale, 'description')];
   button.querySelector('.game-tile-name').textContent = name;
-  button.title = description;
+  button.insertAdjacentHTML('beforeend', '<span class="game-tile-about"></span>');
+  button.lastElementChild.textContent = description;
 });
 const text = {
   ru: {
-    hostScreen:'Экран ведущего', lobby:'Лобби', moreGames:'Ещё игры', chooseGame:'Выбери игру',
-    soon:'Скоро', crowdGame:'Угадай зал', quizGame:'Квиз с уверенностью', roomCodeLabel:'Код комнаты', joinGame:'Подключение к игре',
-    scanQr:'Сканируй QR',
+    hostScreen:'Экран ведущего', joinFromPhone:'Заходите с телефона', closeGames:'Закрыть', quizGame:'Квиз с уверенностью', chooseGame:'Выбери игру',
     waiting:'Ждём игроков…', playerCount:'Игроков: {count}',
     chooseFirst:'Сначала выбери игру', playersMin:'Минимум игроков: {min}', playersNeed:'Не хватает: {missing}', playersLimit:'Сейчас {count}, максимум {max}', scenesUnavailable:'Нет доступных сцен', start:'Начать', showQr:'QR-код для входа',
     savingMode:'Сохраняем выбор…', checkingMode:'Сверяем игру. Можешь выбрать её снова.', retryMode:'Не удалось сверить игру. Выбери её ещё раз.', modeUnchanged:'Выбор не сохранился. Выбери игру ещё раз.',
@@ -81,9 +80,7 @@ const text = {
     nobody:'Игрок вышел', you:'ты'
   },
   en: {
-    hostScreen:'Host screen', lobby:'Lobby', moreGames:'More games', chooseGame:'Games',
-    soon:'Soon', crowdGame:'Guess the crowd', quizGame:'Confident quiz', roomCodeLabel:'Room code', joinGame:'Join the game',
-    scanQr:'Scan the QR code',
+    hostScreen:'Host screen', joinFromPhone:'Join on your phone', closeGames:'Close', quizGame:'Confident quiz', chooseGame:'Choose a game',
     waiting:'Waiting for players…', playerCount:'Players: {count}',
     chooseFirst:'Choose a game first', playersMin:'Minimum players: {min}', playersNeed:'Still needed: {missing}', playersLimit:'Too many players: {count} (max {max})', scenesUnavailable:'No playable scenes available', start:'Start', showQr:'QR code to join',
     savingMode:'Saving your choice…', checkingMode:'Checking the game. You can select it again.', retryMode:'Could not check the game. Select it again.', modeUnchanged:'Your choice wasn’t saved. Select the game again.',
@@ -95,9 +92,7 @@ const text = {
     nobody:'Player left', you:'you'
   },
   kk: {
-    hostScreen:'Жүргізуші экраны', lobby:'Лобби', moreGames:'Басқа ойындар', chooseGame:'Ойынды таңда',
-    soon:'Жақында', crowdGame:'Көпшілікті тап', quizGame:'Сенімді викторина', roomCodeLabel:'Бөлме коды', joinGame:'Ойынға қосылу',
-    scanQr:'QR-кодты сканерле',
+    hostScreen:'Жүргізуші экраны', joinFromPhone:'Телефоннан қосылыңдар', closeGames:'Жабу', quizGame:'Сенімді викторина', chooseGame:'Ойынды таңда',
     waiting:'Ойыншыларды күтіп отырмыз…', playerCount:'Ойыншылар: {count}',
     chooseFirst:'Алдымен ойынды таңда', playersMin:'Кемінде {min} ойыншы керек', playersNeed:'Тағы {missing} ойыншы керек', playersLimit:'Ойыншы тым көп: {count} (ең көбі {max})', scenesUnavailable:'Қолжетімді көріністер жоқ', start:'Бастау', showQr:'Қосылуға арналған QR-код',
     savingMode:'Таңдауыңды сақтап жатырмыз…', checkingMode:'Ойынды тексеріп жатырмыз. Оны қайта таңдай аласың.', retryMode:'Ойынды тексере алмадық. Оны қайта таңда.', modeUnchanged:'Таңдауың сақталмады. Ойынды қайта таңда.',
@@ -124,6 +119,7 @@ $('qr').alt = t('showQr');
 $('inviteLink').setAttribute('aria-label', t('copyLink'));
 $('inviteLink').title = t('copyLink');
 const room = params.get('room') || '';
+const gamePicker = document.querySelector('.game-picker');
 const eventsUrl = './events?' + new URLSearchParams({ room });
 let S = null;
 let modeSave = Promise.resolve();
@@ -252,10 +248,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const byId = id => S.players.find(p => p.id === id);
 const hostAvatar = p => `<span class="player-avatar" style="--player:${p.color}" aria-hidden="true">${AvatarArt.avatarSvg(p.avatar)}</span>`;
 const pill = (p, text = p.name, extra = '') => `<span class="pill ${extra}"><span class="dot" style="--player:${p.color}"></span>${esc(text)}</span>`;
-const lobbyPlayer = player => `<div class="player-row" role="listitem" style="--player:${player.color}">
-  <span class="player-avatar" title="${esc(AvatarArt.avatarTitle(player.avatar, locale))}">${AvatarArt.avatarSvg(player.avatar) || '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="11" r="6" fill="var(--text)"/><path d="M5 29c.5-7 4.5-11 11-11s10.5 4 11 11" fill="var(--text)"/></svg>'}</span>
-  <span class="player-name">${esc(player.name)}${player.online ? '' : `<span class="player-status">${locale === 'en' ? 'Away' : locale === 'kk' ? 'Желіде жоқ' : 'Не в сети'}</span>`}</span>
-</div>`;
+const lobbyPlayer = player => `<div class="lobby-player${player.name.length > 10 ? ' is-long' : ''}" role="listitem">${player.avatar ? `<span class="lobby-monster" title="${esc(AvatarArt.avatarTitle(player.avatar, locale))}" aria-hidden="true">${AvatarArt.avatarSvg(player.avatar)}</span>` : ''}
+  <span>${esc(player.name)}${player.online ? '' : ` <small>${locale === 'en' ? 'Away' : locale === 'kk' ? 'Желіде жоқ' : 'Не в сети'}</small>`}</span></div>`;
 
 const es = new EventSource(eventsUrl);
 // an expired room sends the host back to /tv, which opens a fresh one
@@ -335,9 +329,12 @@ function show(name) { document.querySelectorAll('.screen').forEach(s => s.classL
 function renderStart() {
   const start = S.lobbyStart;
   $('start').disabled = Boolean(pendingTransition || pendingMode || start.reason);
+  $('start').hidden = !S.mode;
+  gamePicker.classList.toggle('is-empty', !S.mode);
   const requirements = [];
-  if (S.mode) requirements.push(GameModes[S.mode].requirement?.(locale, start) ?? t('playersMin', { min:start.min }));
-  if (start.reason) requirements.push(t(start.reason, start));
+  const requirement = S.mode && GameModes[S.mode].requirement?.(locale, start);
+  if (requirement) requirements.push(requirement);
+  if (S.mode && start.reason) requirements.push(...requirement ? [] : [t('playersMin', { min:start.min })], t(start.reason, start));
   const status = pendingMode?.status || modeNotice;
   if (status) requirements.push(t(status));
   const label = requirements.join(' · ');
@@ -346,6 +343,7 @@ function renderStart() {
 
 function render() {
   document.documentElement.dataset.gameMode = S.mode;
+  document.documentElement.dataset.look = lookOf(S);
   show(screenOf(S));
   const active = activeMode(S);
   for (const mode of Object.values(GameModes)) if (mode !== active) mode.leaveHost?.();
@@ -357,12 +355,10 @@ function render() {
     document.title = `${selected} · ${t('hostScreen')}`;
     const players = S.players.length;
     $('count').textContent = players ? playerCount(players) : t('waiting');
-    document.querySelector('.lobby-room').classList.toggle('is-waiting', players < 2);
     $('lobbyPlayers').innerHTML = S.players.map(lobbyPlayer).join('');
     for (const button of $('gameModes').querySelectorAll('[data-mode]')) {
       button.setAttribute('aria-pressed', String(button.dataset.mode === S.mode));
     }
-    $('lobbyTitle').hidden = !S.mode;
     renderStart();
   }
   if (S.phase === 'final') {
@@ -415,7 +411,18 @@ $('inviteLink').onclick = async () => {
     $('shareStatus').textContent = '';
   }, 1600);
 };
-$('gameModes').onclick = e => { const mode = e.target.closest('[data-mode]')?.dataset.mode; if (mode) saveMode(mode); };
+$('gameModes').onclick = e => {
+  const mode = e.target.closest('[data-mode]')?.dataset.mode;
+  if (mode) {
+    saveMode(mode);
+    // фокус не возвращаем: следующий пробел должен начать игру
+    gamePicker.open = false;
+  } else if (e.target.id === 'closeGames') closeGames();
+};
+function closeGames() {
+  gamePicker.open = false;
+  gamePicker.querySelector('summary').focus({ preventScroll: true });
+}
 $('start').onclick = $('again').onclick = () => transition('next');
 $('finalLobby').onclick = () => transition('lobby');
 const modeHost = {
@@ -429,6 +436,10 @@ for (const [id, mode] of Object.entries(GameModes)) {
 }
 document.addEventListener('keydown', e => {
   if (e.repeat) return;
+  if (gamePicker.open) {
+    if (e.code === 'Escape') closeGames();
+    return;
+  }
   if ((e.code === 'Space' || e.code === 'Enter') && !e.target.closest('button, input, summary, a')) {
     e.preventDefault();
     if (['lobby', 'final'].includes(S?.phase)) transition('next');

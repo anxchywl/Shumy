@@ -319,7 +319,7 @@ GameModes.vote = (() => {
   function initPhone(options) {
     phone = { ...options, deadline: 0, swapAt: 0, key: '', local: {}, only: null, waiting: [], sending: new Set() };
     const { $ } = phone;
-    document.querySelector('.lobby-players').insertAdjacentHTML('beforebegin', lobbyToggle);
+    $('roster').insertAdjacentHTML('beforebegin', lobbyToggle);
     $('voteNames').onclick = event => {
       const target = event.target.closest('button')?.dataset.target;
       if (target && !chosen('choice')) send('vote', { target }, { choice: target });
