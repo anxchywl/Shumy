@@ -598,7 +598,7 @@ const DubTextHost = (() => {
     if (!copy[locale]) locale = 'ru';
     put($('dublineTogether'), t('together'));
     stage = Dub.stage($('dublineStage'), locale);
-    document.querySelector('#s-lobby .host-tools').insertAdjacentHTML('afterbegin', `<div id="dublineTools" hidden>
+    document.querySelector('#s-lobby .start-panel').insertAdjacentHTML('afterbegin', `<div id="dublineTools" hidden>
       <p id="dublineNoVoice"></p><button type="button" id="dublineCheck"></button><button type="button" id="dublineMic"></button></div>`);
     findVoice();
     window.speechSynthesis?.addEventListener?.('voiceschanged', () => {

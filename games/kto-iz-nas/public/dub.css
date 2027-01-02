@@ -193,10 +193,11 @@
 #s-dubline .btn { padding:1.2vh 2.4vh; font-size:3.5vh; }
 #s-dubline .btn.quiet { border:2px solid var(--edge); background:var(--surface); color:var(--text); }
 
-#dublineTools { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+#dublineTools { grid-column:1 / -1; justify-content:center; display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
 #dublineTools button { min-height:2.75rem; padding:.3rem .8rem; border:2px solid var(--edge); border-radius:.6rem; background:var(--surface); color:var(--text); font-size:clamp(1rem, 2.4vh, 2rem); }
 #dublineTools p { margin:0; color:var(--muted); font-size:clamp(1rem, 2.4vh, 2rem); font-weight:650; line-height:1.2; }
 #dublineTools p:empty { display:none; }
+html[data-embed] #dublineTools { display:none; }
 
 /* телефон */
 #dubline { display:flex; flex:1; flex-direction:column; overflow-wrap:anywhere; }

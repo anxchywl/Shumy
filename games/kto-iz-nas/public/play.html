@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ru" data-game-mode="">
+<html lang="ru" data-game-mode="" data-look="plain">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f9f8f4">
 <title>Шуми · Вход в игру</title>
 <link rel="icon" href="data:,">
@@ -13,8 +13,8 @@ const playerLocale = ['ru', 'en', 'kk'].includes(requestedLocale) ? requestedLoc
 document.documentElement.lang = playerLocale;
 if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.dataset.embed = 'player';
 </script>
-<script src="./theme.js?v=15"></script>
-<link rel="stylesheet" href="./theme.css?v=10">
+<script src="./theme.js?v=16"></script>
+<link rel="stylesheet" href="./theme.css?v=11">
 <link rel="stylesheet" href="./drawing.css">
 <link rel="stylesheet" href="./dub.css">
 <link rel="stylesheet" href="./crowd.css">
@@ -27,6 +27,8 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
 <link rel="stylesheet" href="./impostor.css">
 <link rel="stylesheet" href="./tower.css">
 <link rel="stylesheet" href="./monster.css">
+<link rel="stylesheet" href="./mascot.css">
+<link rel="stylesheet" href="./plain.css">
 <style>
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
@@ -49,23 +51,6 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   h1, .pill, button { overflow-wrap:anywhere; }
   #error, #joinError { color:var(--danger); font-weight:650; }
   #error:empty, #joinError:empty { display:none; }
-  #joinError { grid-area:error; margin:.5rem 0 0; }
-  #join { display:grid; grid-template-columns:minmax(0, .9fr) minmax(20rem, 1.1fr); grid-template-areas:"art form" "title form" "copy form" "error error"; align-content:center; align-items:center; column-gap:clamp(2rem, 6vw, 5rem); row-gap:.35rem; width:min(100%, 56rem); margin:0 auto; padding:clamp(1.5rem, 4vw, 3rem); border:1px solid var(--edge); border-radius:1.8rem; background:linear-gradient(155deg,rgba(255,255,255,.22),transparent 42%),var(--surface); box-shadow:0 1.25rem 3.5rem rgba(48,52,47,.12); transition:background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease),box-shadow var(--theme-duration) var(--theme-ease); }
-  .join-art { grid-area:art; display:grid; place-items:center; width:6.5rem; height:6rem; margin:0 auto .1rem; border:0; border-radius:0; background:none; }
-  .join-art svg { width:100%; height:100%; overflow:visible; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-width:3; }
-  .join-mascot { transform-origin:50% 65%; }
-  .mascot-body { fill:#ee9878; stroke:#30342f; }
-  .mascot-eye { fill:#30342f; stroke:none; }
-  .mascot-mouth,.mascot-limb { fill:none; stroke:#30342f; stroke-width:3.2; }
-  .mascot-scarf { fill:none; stroke:#3f7b7e; stroke-width:8; }
-  .mascot-spark { fill:#f3be63; stroke:#30342f; stroke-width:2.6; }
-  .mascot-pencil { fill:#e78362; stroke:#30342f; stroke-width:2.7; }
-  .join-art-draw { display:none; }
-  #join h1 { grid-area:title; margin:.1rem 0 .35rem; }
-  #join form { grid-area:form; width:100%; margin:0; }
-  #join label { display:block; margin-bottom:.2rem; }
-  #join h1,.join-copy { text-align:center; }
-  .join-copy { grid-area:copy; max-width:25rem; margin:0 auto; }
   form, .choices { display:grid; gap:.75rem; margin-top:1.5rem; }
   label { font-weight:800; }
   input, button { width:100%; min-height:3.5rem; padding:.75rem 1rem; border:1px solid var(--edge); border-radius:.8rem; font:inherit; }
@@ -76,13 +61,6 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   button:enabled:hover { filter:brightness(1.06); transform:translateY(-2px); box-shadow:0 5px 0 rgba(0,0,0,.22); }
   button:enabled:active { transform:translateY(1px); box-shadow:none; }
   button:disabled { opacity:.55; cursor:default; }
-  #join input { font-size:1rem; }
-  .join-status { grid-column:1 / -1; margin:.5rem 0 0; color:var(--muted); }
-  #roomInput { text-transform:uppercase; letter-spacing:.2em; font-weight:800; }
-  #joinButton, #roomButton { display:flex; align-items:center; justify-content:center; gap:.7rem; min-height:3.75rem; border:0; border-radius:1rem; box-shadow:0 4px 0 var(--action-shadow); }
-  #joinButton:disabled, #roomButton:disabled { box-shadow:none; }
-  #joinButton .icon { transition:transform .18s ease; }
-  #joinButton:hover .icon { transform:translateX(3px); }
   .icon { width:1.15em; height:1.15em; flex:none; vertical-align:middle; }
   main > section:not([hidden]) { animation:screen-arrive .38s cubic-bezier(.2,.75,.25,1) both; }
   @keyframes screen-arrive { from { opacity:0; transform:translateY(12px) scale(.99); } to { opacity:1; transform:none; } }
@@ -94,22 +72,6 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   .pill.off { opacity:.65; }
   .card { background:var(--surface); border:1px solid var(--edge); padding:1.15rem; border-radius:1rem; margin-top:1.25rem; transition:background-color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease); }
   .card p:last-child { margin-bottom:0; }
-  .player-waiting { display:grid; place-items:center; flex:1; width:100%; padding:clamp(2rem, 8vh, 6rem) 1.5rem; }
-  .lobby-copy { width:min(100%, 58rem); min-width:0; margin-inline:auto; }
-  #lobby h1 { margin:0; font-size:clamp(1.85rem, 5vw, 3.75rem); letter-spacing:-.04em; }
-  #lobbyMode { margin:.55rem 0 .15rem; font-size:clamp(1.25rem, 3vw, 1.9rem); line-height:1.2; overflow-wrap:anywhere; }
-  #lobbyWait { margin:.3rem 0 1rem; color:var(--muted); }
-  .lobby-players { padding-top:1.2rem; border-top:1px solid var(--edge); }
-  .lobby-player-heading { margin:0 0 .9rem; color:var(--muted); font-size:.92rem; font-weight:750; }
-  #roster { gap:.55rem; margin:0; }
-  #roster .pill { min-width:0; min-height:2.75rem; padding:.4rem .65rem; border-radius:.8rem; }
-  #roster .pill.off { opacity:1; }
-  .roster-name { min-width:0; line-height:1.2; overflow-wrap:anywhere; }
-  .roster-status { display:block; margin-top:.15rem; color:var(--muted); font-size:.8em; }
-  #roster .player-avatar { width:1.35rem; height:1.35rem; flex:none; color:var(--muted); }
-  #roster .monster-avatar { width:2rem; height:2rem; margin:-.3rem 0 -.3rem -.35rem; }
-  #roster .monster-avatar svg { display:block; width:100%; height:100%; }
-  html[data-player-screen="lobby"] .brand, html[data-player-screen="lobby"] .game-name { display:none; }
   .leave-dialog { width:min(28rem, calc(100vw - 2rem)); max-width:none; margin:auto; padding:0; overflow:hidden; border:1px solid var(--edge); border-radius:1.35rem; background:var(--bg); color:var(--text); box-shadow:0 1.5rem 5rem rgba(24,26,23,.2); }
   .leave-dialog::backdrop { background:rgba(24,26,23,.42); backdrop-filter:blur(4px); }
   .leave-dialog-content { padding:clamp(1.4rem, 5vw, 2rem); }
@@ -120,22 +82,10 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   .leave-actions .leave-confirm { background:var(--danger); color:#fff; }
   .score { font-size:2.6rem; font-weight:750; line-height:1; }
   #voted .icon { color:var(--accent); margin-right:.3rem; }
-  html[data-game-mode="draw"] .join-art-vote { display:none; }
-  html[data-game-mode="draw"] .join-art-draw { display:block; }
-  html[data-game-mode="draw"] #join { background-image:linear-gradient(155deg,rgba(255,255,255,.35),transparent 42%),repeating-linear-gradient(0deg,transparent 0 31px,rgba(63,123,126,.035) 31px 32px),var(--surface); }
   @media (max-width:44rem) {
     main { justify-content:flex-start; width:min(100%, 34rem); padding:1rem 1rem 2rem; }
     header { margin-bottom:clamp(.75rem, 3vh, 1.25rem); }
-    #join { display:flex; flex-direction:column; width:100%; padding:clamp(1.1rem, 5vw, 1.6rem); border-radius:1.35rem; }
-    .join-art { order:1; width:4.25rem; height:4rem; margin:.85rem auto 0; }
-    #join h1,.join-copy { text-align:center; }
-    #join form { margin-top:.85rem; }
-    #join label { margin-bottom:0; }
     .drifters { display:none; }
-    .player-waiting { place-items:center start; padding:clamp(2rem, 10vh, 5rem) .25rem; }
-    #roster { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.35rem; }
-    #roster .pill { gap:.3rem; padding:.35rem .4rem; font-size:.9rem; }
-    #roster .monster-avatar { width:1.75rem; height:1.75rem; margin:-.15rem 0; }
     .leave-actions { flex-direction:column-reverse; }
     .leave-actions button { width:100%; }
   }
@@ -144,36 +94,6 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   /* inside the shumy dialog the page sits on the dialog paper */
   html[data-embed], html[data-embed] body { background:transparent; background-image:none; }
   html[data-embed] .drifters { display:none; }
-  html[data-embed="player"] #join input { border:2.5px solid var(--text); border-radius:14px; background:var(--surface); }
-  html[data-embed="player"] #roomButton,
-  html[data-embed="player"] #joinButton { border:2.5px solid #1f3a30; border-radius:14px; background:#3d6c5b; color:#fff; box-shadow:4px 4px 0 #1f3a30; }
-  html[data-embed="player"] #joinButton:hover { transform:translate(-2px,-2px); box-shadow:6px 6px 0 #1f3a30; filter:none; }
-  html[data-embed="player"] #joinButton:active { transform:translate(3px,3px); box-shadow:1px 1px 0 #1f3a30; }
-  html[data-embed="player"] .drifters,
-  html[data-embed="player"] header,
-  html[data-embed="player"] .join-art,
-  html[data-embed="player"] #join h1,
-  html[data-embed="player"] .join-copy { display:none; }
-  html[data-embed="player"] main { justify-content:center; width:100%; min-height:100dvh; padding:.35rem .5rem .5rem; }
-  html[data-embed="player"] #join { display:block; width:100%; max-width:30rem; margin:0 auto; padding:.25rem .75rem; border:0; border-radius:0; background:none; box-shadow:none; }
-  html[data-embed="player"] #join form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.55rem .65rem; margin:0; }
-  html[data-embed="player"] #join label { grid-column:1 / -1; margin:0; font-size:.9rem; }
-  html[data-embed="player"] #join input { min-width:0; min-height:3.15rem; padding:.6rem .8rem; }
-  html[data-embed="player"] #roomButton,
-  html[data-embed="player"] #joinButton { width:auto; min-width:8rem; min-height:3.15rem; padding:.55rem .85rem; border-radius:.8rem; white-space:nowrap; }
-  html[data-embed="player"] #joinError { font-size:.9rem; line-height:1.35; }
-  html[data-embed="player"] #error { max-width:30rem; margin:.1rem auto .5rem; padding:0 .75rem; font-size:.9rem; }
-  html[data-player-screen="lobby"] body { min-height:100dvh; overflow:auto; }
-  html[data-player-screen="lobby"] main { width:100%; max-width:none; min-height:100dvh; padding:clamp(1rem, 3vw, 2.5rem) clamp(1rem, 5vw, 5rem); }
-  html[data-player-screen="lobby"] header { gap:1rem; margin-bottom:0; }
-  html[data-player-screen="lobby"] .player-waiting { min-height:0; place-items:start center; padding:clamp(1rem, 4vh, 2.5rem) 0 0; }
-  html[data-embed="active"][data-player-screen="lobby"] body { overflow:auto; }
-  @media (max-width:28rem) {
-    html[data-embed="player"] #join form { grid-template-columns:minmax(0,1fr); gap:.4rem; }
-    html[data-embed="player"] #join label { grid-column:auto; }
-    html[data-embed="player"] #roomButton,
-    html[data-embed="player"] #joinButton { width:100%; }
-  }
 </style>
 </head>
 <body>
@@ -196,60 +116,31 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
   </header>
 
   <section id="join">
-    <div class="join-art" aria-hidden="true">
-      <svg class="join-art-vote" viewBox="0 0 180 170">
-        <g class="join-mascot">
-          <path class="mascot-limb" d="M62 119 55 145m60-26 10 25M49 84 34 93m95-12 14-12"/>
-          <path class="mascot-body" d="M43 69c-2-14 8-27 22-30 5-17 27-23 42-12 16-4 30 8 29 24 12 12 8 31-4 40 2 18-13 32-30 30-14 13-37 8-41-8-15-5-22-20-18-34Z"/>
-          <ellipse class="mascot-eye" cx="76" cy="72" rx="4" ry="6"/><ellipse class="mascot-eye" cx="106" cy="72" rx="4" ry="6"/>
-          <path class="mascot-mouth" d="M82 89c6 7 14 7 20 0"/>
-          <path class="mascot-scarf" d="M48 101c23 15 55 16 81 0"/>
-          <path class="mascot-limb" d="m60 105-12 11 19-3" stroke="#3f7b7e"/>
-          <path class="mascot-spark" d="M133 27h20a7 7 0 0 1 7 7v12a7 7 0 0 1-7 7h-10l-8 8 1-8h-3a7 7 0 0 1-7-7V34a7 7 0 0 1 7-7Z"/>
-        </g>
-      </svg>
-      <svg class="join-art-draw" viewBox="0 0 180 170">
-        <g class="join-mascot">
-          <path class="mascot-limb" d="M62 119 55 145m60-26 10 25M49 84 34 93m95-12 14-12"/>
-          <path class="mascot-body" d="M43 69c-2-14 8-27 22-30 5-17 27-23 42-12 16-4 30 8 29 24 12 12 8 31-4 40 2 18-13 32-30 30-14 13-37 8-41-8-15-5-22-20-18-34Z"/>
-          <ellipse class="mascot-eye" cx="76" cy="72" rx="4" ry="6"/><ellipse class="mascot-eye" cx="106" cy="72" rx="4" ry="6"/>
-          <path class="mascot-mouth" d="M82 89c6 7 14 7 20 0"/>
-          <path class="mascot-scarf" d="M48 101c23 15 55 16 81 0"/>
-          <path class="mascot-limb" d="m60 105-12 11 19-3" stroke="#3f7b7e"/>
-          <path class="mascot-limb" d="m129 82 15-10"/>
-          <path class="mascot-pencil" d="m147 47 9 7-23 30-13 7 3-13Z"/>
-          <path d="m120 91 13-7-10-8Z" fill="#fffaf1" stroke="#30342f" stroke-width="2.7"/>
-        </g>
-      </svg>
-    </div>
-    <h1 data-i18n="enterName">Введи имя</h1>
-    <p class="muted join-copy" data-i18n="nameVisible">Имя будет видно на общем экране.</p>
+    <h1 class="sr-only" data-i18n="enterName">Введи имя</h1>
+    <button class="mascot-badge" type="button" data-mascot="wave"></button>
     <form id="roomForm" hidden novalidate>
       <label for="roomInput" data-i18n="roomCode">Код комнаты</label>
       <input id="roomInput" name="room" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ABCD2345" aria-describedby="joinError" required>
-      <button id="roomButton"><span data-i18n="next">Продолжить</span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button>
+      <button id="roomButton"><span data-i18n="next">Продолжить</span></button>
+      <p class="join-copy" data-i18n="codeVisible"></p>
     </form>
     <form id="joinForm">
       <label for="name" data-i18n="yourName">Твоё имя</label>
       <input id="name" name="name" maxlength="16" autocomplete="nickname" enterkeyhint="go" aria-describedby="joinError joinStatus" required>
-      <button id="joinButton" disabled><span data-i18n="joinGame">Войти в игру</span><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button>
+      <button id="joinButton" disabled><span data-i18n="joinGame">Войти</span></button>
       <p class="join-status" id="joinStatus" role="status" hidden></p>
     </form>
     <p id="joinError" role="alert"></p>
   </section>
 
-  <section id="lobby" class="player-waiting" hidden>
-    <div class="lobby-copy">
-      <h1 id="lobbyHeading">Ты в игре!</h1>
-      <div aria-live="polite">
-        <h2 id="lobbyMode" hidden></h2>
-        <p id="lobbyWait"></p>
-      </div>
-      <div class="lobby-players">
-        <p class="lobby-player-heading" data-i18n="playersInRoom">Игроки в комнате</p>
-        <ul class="roster" id="roster" aria-label="Игроки"></ul>
-      </div>
+  <section id="lobby" hidden>
+    <button class="mascot-badge" type="button" data-mascot="wave"></button>
+    <h1 id="lobbyHeading">Ты в игре</h1>
+    <div aria-live="polite">
+      <h2 id="lobbyMode" hidden></h2>
+      <p id="lobbyWait"></p>
     </div>
+    <ul id="roster" aria-label="Игроки"></ul>
   </section>
 
   <section id="question" hidden>
@@ -297,6 +188,7 @@ if (languageParameters.get('shumyEmbed') === 'player') document.documentElement.
 </dialog>
 <script src="./drawing-client.js"></script>
 <script src="./modes.js"></script>
+<script src="./mascot.js"></script>
 <script src="./vote-ui.js"></script>
 <script src="./draw-ui.js"></script>
 <script src="./dub-client.js"></script>

@@ -14,6 +14,7 @@
   }
 
   function backgroundColor(theme) {
+    if (root.dataset.look === "plain") return colors[theme];
     const mode = root.dataset.gameMode;
     if (mode === "draw") return theme === "dark" ? "#172329" : "#eef4f3";
     if (mode === "vote") return theme === "dark" ? "#241b18" : "#fff4ec";
@@ -27,7 +28,7 @@
     activeWaveLayer?.remove();
     const waveDuration = 950;
     const themeDuration = 420;
-    const shumy = document.querySelector(".mascot-badge, .qr-face");
+    const shumy = document.querySelector(".mascot-badge");
     const layer = document.createElement("div");
     layer.className = "theme-wave-layer";
     layer.setAttribute("aria-hidden", "true");
