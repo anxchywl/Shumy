@@ -7,3 +7,5 @@ const screenOf = state => {
   const mode = activeMode(state);
   return mode ? mode.screen?.(state) ?? state.mode : state.phase;
 };
+// лобби, вход и режимы с пометкой plain рисуются в новом виде, остальные пока в прежнем
+const lookOf = state => state.phase === 'lobby' || activeMode(state)?.plain ? 'plain' : '';
